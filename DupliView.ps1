@@ -14,6 +14,9 @@ $ErrorActionPreference = 'Stop'
 $MinimumSizeMB = 0
 $SkipEmptyFiles = $true
 $CreateErrorLog = $false
+$IncludeHiddenFiles = $false
+$IncludeSystemFiles = $false
+$IncludeOfficeLockFiles = $false
 $DefaultReportFolderName = 'Reports'
 $HashAlgorithm = 'SHA256'
 $ReportOnlyMode = $true
@@ -305,6 +308,9 @@ function Set-DupliViewScanControlsEnabled {
     $minimumSizeControl.Enabled = $Enabled
     $skipEmptyFilesCheckBox.Enabled = $Enabled
     $createErrorCsvCheckBox.Enabled = $Enabled
+    $includeHiddenFilesCheckBox.Enabled = $Enabled
+    $includeSystemFilesCheckBox.Enabled = $Enabled
+    $includeOfficeLockFilesCheckBox.Enabled = $Enabled
     $startScanButton.Enabled = $Enabled
     $cancelScanButton.Enabled = -not $Enabled
     $copyReportPathButton.Enabled = $Enabled -and -not [string]::IsNullOrWhiteSpace($reportPathTextBox.Text)
@@ -483,8 +489,8 @@ $mainLayout.Padding = New-DupliViewPadding 18 16 18 16
 $mainLayout.RowCount = 6
 $mainLayout.ColumnCount = 1
 Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 86
-Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 188
-Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 104
+Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 180
+Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 112
 Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 118
 Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Height 100
 Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 48
@@ -560,10 +566,11 @@ $clearAllButton = New-DupliViewButton -Text 'Clear All' -Width 92
 
 $middleLayout = New-Object System.Windows.Forms.TableLayoutPanel
 $middleLayout.Dock = 'Fill'
-$middleLayout.ColumnCount = 2
+$middleLayout.ColumnCount = 3
 $middleLayout.RowCount = 1
-Add-DupliViewColumnStyle -Layout $middleLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 62
-Add-DupliViewColumnStyle -Layout $middleLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 38
+Add-DupliViewColumnStyle -Layout $middleLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 36
+Add-DupliViewColumnStyle -Layout $middleLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 37
+Add-DupliViewColumnStyle -Layout $middleLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 27
 [void] $mainLayout.Controls.Add($middleLayout, 0, 2)
 
 $destinationGroup = New-DupliViewGroupBox -Text 'Report destination'
@@ -635,6 +642,45 @@ $createErrorCsvCheckBox.Dock = 'Fill'
 $createErrorCsvCheckBox.AutoSize = $true
 $createErrorCsvCheckBox.Margin = New-DupliViewPadding 0 8 0 0
 [void] $optionsLayout.Controls.Add($createErrorCsvCheckBox, 1, 1)
+
+$advancedOptionsGroup = New-DupliViewGroupBox -Text 'Advanced Scan Options'
+$advancedOptionsGroup.Margin = New-DupliViewPadding 8 3 0 3
+$advancedOptionsGroup.Padding = New-DupliViewPadding 12 10 12 8
+[void] $middleLayout.Controls.Add($advancedOptionsGroup, 2, 0)
+
+$advancedOptionsLayout = New-Object System.Windows.Forms.TableLayoutPanel
+$advancedOptionsLayout.Dock = 'Fill'
+$advancedOptionsLayout.ColumnCount = 1
+$advancedOptionsLayout.RowCount = 3
+Add-DupliViewColumnStyle -Layout $advancedOptionsLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
+for ($advancedRowIndex = 0; $advancedRowIndex -lt 3; $advancedRowIndex++) {
+    Add-DupliViewRowStyle -Layout $advancedOptionsLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Height 33.33
+}
+[void] $advancedOptionsGroup.Controls.Add($advancedOptionsLayout)
+
+$includeHiddenFilesCheckBox = New-Object System.Windows.Forms.CheckBox
+$includeHiddenFilesCheckBox.Text = 'Include hidden files'
+$includeHiddenFilesCheckBox.Checked = $IncludeHiddenFiles
+$includeHiddenFilesCheckBox.AutoSize = $true
+$includeHiddenFilesCheckBox.Anchor = 'Left'
+$includeHiddenFilesCheckBox.Margin = New-DupliViewPadding 0 2 0 2
+[void] $advancedOptionsLayout.Controls.Add($includeHiddenFilesCheckBox, 0, 0)
+
+$includeSystemFilesCheckBox = New-Object System.Windows.Forms.CheckBox
+$includeSystemFilesCheckBox.Text = 'Include Windows System files'
+$includeSystemFilesCheckBox.Checked = $IncludeSystemFiles
+$includeSystemFilesCheckBox.AutoSize = $true
+$includeSystemFilesCheckBox.Anchor = 'Left'
+$includeSystemFilesCheckBox.Margin = New-DupliViewPadding 0 2 0 2
+[void] $advancedOptionsLayout.Controls.Add($includeSystemFilesCheckBox, 0, 1)
+
+$includeOfficeLockFilesCheckBox = New-Object System.Windows.Forms.CheckBox
+$includeOfficeLockFilesCheckBox.Text = 'Include Office lock files'
+$includeOfficeLockFilesCheckBox.Checked = $IncludeOfficeLockFiles
+$includeOfficeLockFilesCheckBox.AutoSize = $true
+$includeOfficeLockFilesCheckBox.Anchor = 'Left'
+$includeOfficeLockFilesCheckBox.Margin = New-DupliViewPadding 0 2 0 2
+[void] $advancedOptionsLayout.Controls.Add($includeOfficeLockFilesCheckBox, 0, 2)
 
 $statusGroup = New-DupliViewGroupBox -Text 'Scan status'
 [void] $mainLayout.Controls.Add($statusGroup, 0, 3)
@@ -865,6 +911,9 @@ $startScanButton.Add_Click({
         MinimumSizeMB = [double] $minimumSizeControl.Value
         SkipEmptyFiles = [bool] $skipEmptyFilesCheckBox.Checked
         CreateErrorLog = [bool] $createErrorCsvCheckBox.Checked
+        IncludeHiddenFiles = [bool] $includeHiddenFilesCheckBox.Checked
+        IncludeSystemFiles = [bool] $includeSystemFilesCheckBox.Checked
+        IncludeOfficeLockFiles = [bool] $includeOfficeLockFilesCheckBox.Checked
         HashAlgorithm = $HashAlgorithm
         CsvColumns = $CsvColumns
     }

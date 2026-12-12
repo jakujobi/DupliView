@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added Advanced Scan Options for hidden files, Windows System files, and Office lock files.
+- Filtered hidden, System, and Office lock files before size grouping and hashing.
+- Detected Office lock files by the literal `~$` prefix plus an Office extension allowlist, with `.xlsx` included.
+- Added Pester coverage for advanced scan filters, hashing exclusion, fixture integrity, async threading, and CSV schema preservation.
+
 ## 0.2.0 - 2026-06-22
 
 - Fixed CI test failure reporting by running Pester with `-EnableExit`.

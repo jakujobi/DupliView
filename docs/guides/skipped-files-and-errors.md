@@ -15,6 +15,8 @@ DupliView is report-only. When it cannot read something, it records what happene
 
 Skipped files are not included in duplicate matching for that scan.
 
+Files excluded by the `Advanced Scan Options` checkboxes are also left out of duplicate matching. They are not counted in `Skipped`; the advanced options decide whether they take part in the scan at all.
+
 ## Use The Error CSV
 
 1. In `Scan options`, check `Create error CSV`.

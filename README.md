@@ -40,7 +40,7 @@ The app also avoids "open folder" shortcuts that launch other programs. When a s
 - Keeps one scan-location entry when the same folder is added again with different trailing slashes.
 - Live status for current phase, readable files, skipped files, duplicate groups, and final report path.
 - Live log that shows each scan step.
-- Scan options for minimum file size, empty-file handling, and optional error CSV output.
+- Scan options for minimum file size, empty-file handling, optional error CSV output, and advanced filters for hidden, Windows System, and Office lock files.
 - Background scanning so the window stays responsive during longer scans.
 - Finds exact duplicates by size plus SHA-256 hash.
 - Exports duplicate groups to CSV for Excel review.
@@ -121,6 +121,16 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0DupliView.ps1
 
 The defaults are meant for normal use. You can scan without changing them.
 
+### Advanced Scan Options
+
+These options are unchecked by default. DupliView uses Windows file attributes, not file names, to decide what is hidden or System.
+
+- `Include hidden files`: includes ordinary files marked Hidden. Office lock files still need `Include Office lock files`.
+- `Include Windows System files`: includes files marked with the Windows System attribute. Anything marked System needs this option, even when another option is also checked.
+- `Include Office lock files`: includes Office owner/lock files, such as `~$Report.xlsx`. Hidden lock files need only this option unless they are also marked System.
+
+An ordinary file marked both Hidden and System needs both `Include hidden files` and `Include Windows System files`. A visible non-Office file whose name starts with `~$` is treated as an ordinary file.
+
 ## Status And Log
 
 The status area gives a quick summary:
@@ -163,6 +173,9 @@ The current script keeps defaults inside `DupliView.ps1` near the top:
 $MinimumSizeMB = 0
 $SkipEmptyFiles = $true
 $CreateErrorLog = $false
+$IncludeHiddenFiles = $false
+$IncludeSystemFiles = $false
+$IncludeOfficeLockFiles = $false
 $DefaultReportFolderName = 'Reports'
 $HashAlgorithm = 'SHA256'
 $ReportOnlyMode = $true

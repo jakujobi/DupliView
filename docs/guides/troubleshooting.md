@@ -66,6 +66,8 @@ Possible reasons:
 - The files have the same size but different content.
 - `Minimum size (MB)` excluded the files.
 - `Skip empty files` excluded zero-byte files.
+- Hidden files, Windows System files, or Office lock files were excluded because their `Advanced Scan Options` boxes were unchecked.
+- An Office lock file marked System was excluded because `Include Windows System files` was unchecked.
 - The selected folder did not contain readable duplicate files.
 
 ## What this does not do
