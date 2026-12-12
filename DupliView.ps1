@@ -579,22 +579,24 @@ $destinationGroup.Margin = New-DupliViewPadding 0 3 8 3
 
 $destinationLayout = New-Object System.Windows.Forms.TableLayoutPanel
 $destinationLayout.Dock = 'Fill'
-$destinationLayout.ColumnCount = 2
-$destinationLayout.RowCount = 1
+$destinationLayout.ColumnCount = 1
+$destinationLayout.RowCount = 2
 Add-DupliViewColumnStyle -Layout $destinationLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
-Add-DupliViewColumnStyle -Layout $destinationLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Width 150
+Add-DupliViewRowStyle -Layout $destinationLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 34
+Add-DupliViewRowStyle -Layout $destinationLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Height 100
 [void] $destinationGroup.Controls.Add($destinationLayout)
 
 $exportFolderTextBox = New-Object System.Windows.Forms.TextBox
 $exportFolderTextBox.Dock = 'Fill'
 $exportFolderTextBox.ReadOnly = $true
 $exportFolderTextBox.Text = $defaultReportFolder
-$exportFolderTextBox.Margin = New-DupliViewPadding 0 8 8 0
+$exportFolderTextBox.Margin = New-DupliViewPadding 0 8 0 0
 [void] $destinationLayout.Controls.Add($exportFolderTextBox, 0, 0)
 
 $chooseExportButton = New-DupliViewButton -Text 'Choose Folder' -Width 132
+$chooseExportButton.Anchor = 'Right'
 $chooseExportButton.Margin = New-DupliViewPadding 0 6 0 0
-[void] $destinationLayout.Controls.Add($chooseExportButton, 1, 0)
+[void] $destinationLayout.Controls.Add($chooseExportButton, 0, 1)
 
 $optionsGroup = New-DupliViewGroupBox -Text 'Scan options'
 $optionsGroup.Margin = New-DupliViewPadding 8 3 0 3
