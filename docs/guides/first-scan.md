@@ -37,6 +37,8 @@ For setup and basic requirements, see the README.
 
 `Skipped` shows files that were not included because they were unreadable, empty, or below the `Minimum size (MB)` setting.
 
+Files left out by `Advanced Scan Options` are not counted in `Skipped`; they are excluded before the scan counts begin.
+
 `Duplicate groups` shows how many exact-match groups were found.
 
 `Final report path` shows where the CSV report was saved.

@@ -8,7 +8,7 @@ DupliView is report-only. It never deletes, moves, renames, overwrites, uploads,
 
 ## Screenshot
 
-The refreshed window keeps scan locations, report destination, scan options, scan status, and the live log on one screen.
+The refreshed window keeps scan locations, report destination, scan options, advanced scan options, scan status, and the live log on one screen.
 
 ![DupliView main window](docs/images/dupliview-main-window.png)
 

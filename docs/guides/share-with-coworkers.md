@@ -35,9 +35,10 @@ They should not need admin rights for a normal report-only scan of folders their
 5. Set `Minimum size (MB)` if needed.
 6. Choose whether `Skip empty files` should be checked.
 7. Choose whether to check `Create error CSV`.
-8. Click `Start Scan`.
-9. Watch `Phase`, `Readable files`, `Skipped`, `Duplicate groups`, and `Live log`.
-10. When finished, read `Final report path` or click `Copy Report Path`.
+8. Leave `Advanced Scan Options` unchecked unless they need hidden, Windows System, or Office lock files.
+9. Click `Start Scan`.
+10. Watch `Phase`, `Readable files`, `Skipped`, `Duplicate groups`, and `Live log`.
+11. When finished, read `Final report path` or click `Copy Report Path`.
 
 ## What This Does Not Do
 

@@ -6,6 +6,8 @@
 - Filtered hidden, System, and Office lock files before size grouping and hashing.
 - Detected Office lock files by the literal `~$` prefix plus an Office extension allowlist, with `.xlsx` included.
 - Added Pester coverage for advanced scan filters, hashing exclusion, fixture integrity, async threading, and CSV schema preservation.
+- Kept the report destination path readable by placing the Choose Folder button below it.
+- Refreshed README and guide screenshots for the new Advanced Scan Options layout.
 
 ## 0.2.0 - 2026-06-22
 

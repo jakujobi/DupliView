@@ -73,7 +73,8 @@ Check:
 - `Remove Selected` and `Clear All` work.
 - `Choose Folder` changes the report destination.
 - Leaving the default `Reports` folder selected creates it when `Start Scan` begins, not when the GUI opens.
-- `Minimum size (MB)`, `Skip empty files`, and `Create error CSV` can be changed.
+- `Minimum size (MB)`, `Skip empty files`, `Create error CSV`, and the three `Advanced Scan Options` checkboxes can be changed.
+- The three `Advanced Scan Options` checkboxes default to unchecked.
 - `Start Scan` writes a CSV report.
 - If the app folder is read-only, choosing another export folder still lets the scan start.
 - `Copy Report Path` copies the final report path.
