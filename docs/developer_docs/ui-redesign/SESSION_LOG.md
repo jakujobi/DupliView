@@ -1,5 +1,33 @@
 # UI redesign session log
 
+## 2026-12-13: independent review round
+
+**Context**
+
+Draft PR #6 was open and 79 tests passed. The user asked for additional UI/UX reports from subagents, including design research, so the next modernization pass is based on independent review rather than self-assessment.
+
+**Setup**
+
+- Added `docs/developer_docs/ui-redesign/reviews/REVIEW_BRIEF.md` with product context, screenshot inventory, source paths, review questions, and the required report format.
+- Dispatched five read-only review agents: visual modernity, UX usability for a non-programmer office user, accessibility and WinForms technical review, Windows 11 design research, and adversarial critique.
+- Reviewers were told not to modify application code, tests, or screenshots, and to write only their assigned report file.
+
+**Reports received**
+
+- `VISUAL_DESIGN_REVIEW.md`: the redesign is materially clearer than the old single screen but still reads as classic WinForms, not Fluent/WinUI. Top findings: box-and-line chrome dominates, the four results metrics compete equally, Help is a uniform text block, and minimum-size states look compressed. Recommends hierarchy and chrome changes within native WinForms, not a replatform.
+- `UX_USABILITY_REVIEW.md`: core workflow is safe and coherent, but there are high-severity trust and comprehension gaps: two pairs of same-named results actions with colliding access keys, no on-screen "no original" statement, Coverage that names counts but not the failed location, setup validation messages that can be cleared or clipped, and a launcher that leaves a PowerShell console open.
+- `ADVERSARIAL_REVIEW.md`: does not consider the branch a release candidate for the office audience. Cites misleading single-file-name group identity, Coverage that cannot name the failed location, ambiguous duplicated actions, unproven accessibility, classic chrome, and setup/results compromises at minimum size. Recommends trust and comprehension fixes before visual polish.
+- `DESIGN_RESEARCH_REVIEW.md`: researched Microsoft and W3C guidance with links. Adds a P0 window-fit blocker: 1120x760 client and 980x720 minimum cannot fit a 1366x768 laptop at 125% or a 1920x1080 display at 150%. Recommends one page title, 14px body, surface-based cards, fewer commands, human table labels, and a single honest progress line.
+
+**Synthesis**
+
+- Created `MODERNIZATION_PLAN.md` with 12 P0 work packages, P1/P2 items, a recommended implementation order, a verification gate, owner decisions, and a traceability table across the reviews.
+- Directly verified the highest-severity claims in source: duplicate `Show &folder` labels, colliding access keys, `CancelButton` on the main form, unclamped `ClientSize`/`MinimumSize`, `GroupBox` cards, 9pt base font, and the launcher's synchronous PowerShell plus `pause`.
+
+**Status**
+
+The accessibility and WinForms technical review is still being written. No application code was changed in this round. The modernization plan is a proposal; implementation has not started.
+
 ## 2026-12-13: minimum-size results layout
 
 **Context**
