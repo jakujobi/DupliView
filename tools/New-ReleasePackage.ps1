@@ -32,6 +32,13 @@ $requiredFiles = @(
     'CONTRIBUTING.md',
     'tools\New-ReleasePackage.ps1',
     'src\DupliView.Core.ps1',
+    'src\DupliView.UI.Common.ps1',
+    'src\DupliView.UI.State.ps1',
+    'src\DupliView.UI.Platform.ps1',
+    'src\DupliView.UI.Setup.ps1',
+    'src\DupliView.UI.Running.ps1',
+    'src\DupliView.UI.Results.ps1',
+    'src\DupliView.UI.ps1',
     'tests\DupliView.Tests.ps1',
     'docs\README.md',
     'docs\developer_docs\CHECKSUM_VERIFICATION.md',
@@ -46,7 +53,11 @@ $requiredFiles = @(
     'docs\guides\troubleshooting.md',
     'docs\images\.gitkeep',
     'docs\images\dupliview-main-window.png',
+    'docs\images\dupliview-advanced-options.png',
+    'docs\images\dupliview-running.png',
     'docs\images\dupliview-completed-scan.png',
+    'docs\images\dupliview-coverage.png',
+    'docs\images\dupliview-help.png',
     'Reports\.gitkeep'
 )
 

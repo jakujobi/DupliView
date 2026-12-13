@@ -1072,10 +1072,13 @@ Describe 'DupliView scan operation validation' {
 
         $result = Invoke-DupliViewScanOperation -Arguments $arguments
 
-        $result.Success | Should Be $false
+        # The primary duplicate report remains a successful result when the
+        # optional error report cannot be written.
+        $result.Success | Should Be $true
         $result.ReportPath | Should Not Be $null
         (Test-Path -LiteralPath $result.ReportPath) | Should Be $true
-        $result.Error | Should Match 'simulated error report failure'
+        $result.ErrorReportPath | Should Be $null
+        $result.ErrorReportWarning | Should Match 'simulated error report failure'
     }
 }
 
@@ -1256,125 +1259,243 @@ Describe 'DupliView CSV export' {
 
 Describe 'DupliView GUI refresh' {
     BeforeAll {
-        $script:GuiScriptPath = Join-Path $ProjectRoot 'DupliView.ps1'
-        $script:GuiScriptContent = [System.IO.File]::ReadAllText($script:GuiScriptPath)
+        $script:UiModuleNames = @(
+            'src\DupliView.UI.Common.ps1',
+            'src\DupliView.UI.State.ps1',
+            'src\DupliView.UI.Platform.ps1',
+            'src\DupliView.UI.Setup.ps1',
+            'src\DupliView.UI.Running.ps1',
+            'src\DupliView.UI.Results.ps1',
+            'src\DupliView.UI.ps1'
+        )
+
+        $script:UiSource = (@(
+            $script:UiModuleNames | ForEach-Object {
+                [System.IO.File]::ReadAllText((Join-Path $ProjectRoot $_))
+            }
+        ) -join [Environment]::NewLine)
+        $script:ShellSource = [System.IO.File]::ReadAllText((Join-Path $ProjectRoot 'DupliView.ps1'))
+        $script:CoreSource = [System.IO.File]::ReadAllText((Join-Path $ProjectRoot 'src\DupliView.Core.ps1'))
+
+        . (Join-Path $ProjectRoot 'src\DupliView.UI.Common.ps1')
+        . (Join-Path $ProjectRoot 'src\DupliView.UI.State.ps1')
+        . (Join-Path $ProjectRoot 'src\DupliView.UI.Platform.ps1')
+        . (Join-Path $ProjectRoot 'src\DupliView.UI.Running.ps1')
+        . (Join-Path $ProjectRoot 'src\DupliView.UI.Results.ps1')
     }
 
     It 'uses native layout containers for a resizable guided single-screen interface' {
-        $script:GuiScriptContent | Should Match 'TableLayoutPanel'
-        $script:GuiScriptContent | Should Match 'FlowLayoutPanel'
-        $script:GuiScriptContent | Should Match 'GroupBox'
+        $script:UiSource | Should Match 'TableLayoutPanel'
+        $script:UiSource | Should Match 'FlowLayoutPanel'
+        $script:UiSource | Should Match 'New-DupliViewCard'
+        $script:UiSource | Should Match 'AutoScaleMode\]::Dpi'
+        $script:UiSource | Should Match 'MinimumSize = New-DupliViewSize 980 720'
     }
 
     It 'exposes the planned user-facing sections and scan options' {
         $requiredText = @(
-            'Scan locations',
-            'Report destination',
-            'Scan options',
-            'Advanced Scan Options',
-            'Scan status',
-            'Live log',
-            'Minimum size \(MB\)',
+            'Choose what to scan',
+            'Where should we look',
+            'Save report to',
+            'Show advanced scan options',
+            'Finding duplicate files',
+            'Duplicate groups',
+            'Coverage',
+            'Minimum file size \(MB\)',
             'Skip empty files',
             'Create error CSV',
             'Include hidden files',
             'Include Windows System files',
             'Include Office lock files',
-            'Copy Report Path'
+            'Copy paths'
         )
 
         foreach ($text in $requiredText) {
-            $script:GuiScriptContent | Should Match $text
+            $script:UiSource | Should Match $text
         }
     }
 
-    It 'defaults the advanced scan options to off and threads them into the worker' {
-        $gui = $script:GuiScriptContent
+    It 'defaults the advanced scan options to off and threads them into worker arguments' {
+        $settings = New-DupliViewDefaultSettings -DefaultExportFolder 'C:\tmp\out' -HashAlgorithm 'SHA256' -CsvColumns @('DuplicateGroup')
+        $settings.IncludeHiddenFiles | Should Be $false
+        $settings.IncludeSystemFiles | Should Be $false
+        $settings.IncludeOfficeLockFiles | Should Be $false
 
-        $gui | Should Match '\$IncludeHiddenFiles\s*=\s*\$false'
-        $gui | Should Match '\$IncludeSystemFiles\s*=\s*\$false'
-        $gui | Should Match '\$IncludeOfficeLockFiles\s*=\s*\$false'
+        $arguments = New-DupliViewScanArguments -ScanLocations @('C:\tmp\one') -Settings $settings
+        $arguments.IncludeHiddenFiles | Should Be $false
+        $arguments.IncludeSystemFiles | Should Be $false
+        $arguments.IncludeOfficeLockFiles | Should Be $false
+        $arguments.HashAlgorithm | Should Be 'SHA256'
+        ($arguments.CsvColumns -join ',') | Should Be 'DuplicateGroup'
 
-        $gui | Should Match '\$includeHiddenFilesCheckBox\.Checked\s*=\s*\$IncludeHiddenFiles'
-        $gui | Should Match '\$includeSystemFilesCheckBox\.Checked\s*=\s*\$IncludeSystemFiles'
-        $gui | Should Match '\$includeOfficeLockFilesCheckBox\.Checked\s*=\s*\$IncludeOfficeLockFiles'
+        $script:UiSource | Should Match 'Get-DupliViewSetupSettings'
+        $script:UiSource | Should Match 'New-DupliViewScanArguments'
+    }
 
-        $gui | Should Match 'IncludeHiddenFiles\s*=\s*\[bool\]\s*\$includeHiddenFilesCheckBox\.Checked'
-        $gui | Should Match 'IncludeSystemFiles\s*=\s*\[bool\]\s*\$includeSystemFilesCheckBox\.Checked'
-        $gui | Should Match 'IncludeOfficeLockFiles\s*=\s*\[bool\]\s*\$includeOfficeLockFilesCheckBox\.Checked'
+    It 'does not query disconnected network drives while building the drive picker' {
+        $fakeNetworkDrive = [pscustomobject] @{
+            Name = 'Z:\'
+            DriveType = [System.IO.DriveType]::Network
+            IsReady = $false
+            VolumeLabel = ''
+        }
+        $fakeLocalDrive = [pscustomobject] @{
+            Name = 'D:\'
+            DriveType = [System.IO.DriveType]::Fixed
+            IsReady = $true
+            VolumeLabel = 'Data'
+        }
 
-        $gui | Should Match '\$includeHiddenFilesCheckBox\.Enabled\s*=\s*\$Enabled'
-        $gui | Should Match '\$includeSystemFilesCheckBox\.Enabled\s*=\s*\$Enabled'
-        $gui | Should Match '\$includeOfficeLockFilesCheckBox\.Enabled\s*=\s*\$Enabled'
+        $records = @(Get-DupliViewDriveRecords -Drives @($fakeNetworkDrive, $fakeLocalDrive))
+        $networkRecord = @($records | Where-Object { $_.Path -eq 'Z:\' })[0]
+        $localRecord = @($records | Where-Object { $_.Path -eq 'D:\' })[0]
 
-        $gui | Should Match "New-DupliViewGroupBox -Text 'Advanced Scan Options'"
+        $networkRecord.TypeLabel | Should Be 'Network drive'
+        $networkRecord.Status | Should Be 'Not checked'
+        $localRecord.TypeLabel | Should Be 'Local disk'
+        $localRecord.Status | Should Be 'Ready'
+        $localRecord.Label | Should Be 'Data'
     }
 
     It 'uses a runspace-backed scan runner instead of a background worker' {
-        $script:GuiScriptContent | Should Match 'Start-DupliViewAsyncScan'
-        $script:GuiScriptContent | Should Match 'Read-DupliViewAsyncScanUpdate'
-        $script:GuiScriptContent | Should Not Match 'System\.ComponentModel\.BackgroundWorker'
-        $script:GuiScriptContent | Should Not Match 'RunWorkerAsync'
+        $script:UiSource | Should Match 'Start-DupliViewAsyncScan'
+        $script:UiSource | Should Match 'Read-DupliViewAsyncScanUpdate'
+        $script:UiSource | Should Not Match 'System\.ComponentModel\.BackgroundWorker'
+        $script:UiSource | Should Not Match 'RunWorkerAsync'
+        $script:CoreSource | Should Match 'RunspaceFactory'
     }
 
     It 'does not eagerly create the default report folder during startup' {
-        $script:GuiScriptContent | Should Not Match '(?s)\$defaultReportFolder\s*=\s*Join-Path\s+\$ScriptRoot\s+\$DefaultReportFolderName\s*if\s*\(-not\s*\(Test-Path\s+-LiteralPath\s+\$defaultReportFolder\s+-PathType\s+Container\)\)\s*\{\s*\[void\]\s*\(New-Item\s+-ItemType\s+Directory\s+-Path\s+\$defaultReportFolder\s+-Force\)\s*\}'
+        $script:ShellSource | Should Not Match '(?s)\$defaultReportFolder\s*=\s*Join-Path\s+\$ScriptRoot\s+\$DefaultReportFolderName\s*if\s*\(-not\s*\(Test-Path\s+-LiteralPath\s+\$defaultReportFolder\s+-PathType\s+Container\)\)\s*\{\s*\[void\]\s*\(New-Item\s+-ItemType\s+Directory\s+-Path\s+\$defaultReportFolder\s+-Force\)\s*\}'
+        $script:CoreSource | Should Match 'Ensure-DupliViewExportFolder'
     }
 
     It 'tracks summary status fields and the final report path' {
         $requiredVariables = @(
-            'phaseValueLabel',
-            'readableValueLabel',
-            'skippedValueLabel',
-            'duplicatesValueLabel',
-            'reportPathTextBox'
+            'PhaseValueLabel',
+            'ReadableValueLabel',
+            'SkippedValueLabel',
+            'DuplicatesValueLabel',
+            'ReportPathTextBox'
         )
 
         foreach ($variableName in $requiredVariables) {
-            $script:GuiScriptContent | Should Match ([regex]::Escape('$' + $variableName))
+            $script:UiSource | Should Match ([regex]::Escape($variableName))
         }
     }
 
     It 'counts scan errors, empty-file, and minimum-size skips in the skipped status summary' {
-        $script:GuiScriptContent | Should Match 'SkippedErrorItemCount\s*\+\s*\$scanResult\.SkippedEmptyFileCount\s*\+\s*\$scanResult\.SkippedMinimumSizeFileCount'
+        $labelNames = @('FilesFoundValueLabel', 'CandidatesValueLabel', 'ReadableValueLabel', 'SkippedValueLabel', 'ErrorsValueLabel', 'DuplicatesValueLabel')
+        $labels = @{}
+        foreach ($name in $labelNames) {
+            $labels[$name] = [pscustomobject] @{ Text = '0'; ForeColor = $null }
+        }
+        $context = [pscustomobject] $labels
+
+        $scanResult = [pscustomobject] @{
+            DiscoveredFileCount = 20
+            CandidateFileCount = 15
+            ReadableFileCount = 8
+            SkippedErrorItemCount = 1
+            SkippedEmptyFileCount = 2
+            SkippedMinimumSizeFileCount = 3
+            SkippedAdvancedFilterCount = 4
+            DuplicateGroupCount = 5
+        }
+
+        Update-DupliViewRunningCountsFromResult -Context $context -ScanResult $scanResult
+        $labels.SkippedValueLabel.Text | Should Be '10'
+        $labels.ErrorsValueLabel.Text | Should Be '1'
+        $labels.ReadableValueLabel.Text | Should Be '8'
     }
 
     It 'uses hash-success count for readable files in the final status summary' {
-        $script:GuiScriptContent | Should Match 'readableValueLabel\.Text\s*=\s*\(''\{0:N0\}''\s*-f\s*\$scanResult\.ReadableFileCount\)'
+        $labelNames = @('FilesFoundValueLabel', 'CandidatesValueLabel', 'ReadableValueLabel', 'SkippedValueLabel', 'ErrorsValueLabel', 'DuplicatesValueLabel')
+        $labels = @{}
+        foreach ($name in $labelNames) {
+            $labels[$name] = [pscustomobject] @{ Text = '0'; ForeColor = $null }
+        }
+        $context = [pscustomobject] $labels
+
+        Update-DupliViewRunningCountsFromResult -Context $context -ScanResult ([pscustomobject] @{
+            DiscoveredFileCount = 10
+            CandidateFileCount = 10
+            ReadableFileCount = 7
+            SkippedErrorItemCount = 3
+            SkippedEmptyFileCount = 0
+            SkippedMinimumSizeFileCount = 0
+            SkippedAdvancedFilterCount = 0
+            DuplicateGroupCount = 2
+        })
+
+        $labels.ReadableValueLabel.Text | Should Be '7'
+        $labels.FilesFoundValueLabel.Text | Should Be '10'
+        $labels.DuplicatesValueLabel.Text | Should Be '2'
     }
 
     It 'updates live status counts from scan progress messages' {
-        $coreScriptContent = [System.IO.File]::ReadAllText((Join-Path $ProjectRoot 'src\DupliView.Core.ps1'))
+        $labelNames = @('ReadableValueLabel', 'SkippedValueLabel', 'DuplicatesValueLabel')
+        $labels = @{}
+        foreach ($name in $labelNames) {
+            $labels[$name] = [pscustomobject] @{ Text = '0'; ForeColor = $null }
+        }
+        $context = [pscustomobject] $labels
 
-        $script:GuiScriptContent | Should Match 'Update-DupliViewLiveStatusFromMessage'
-        $coreScriptContent | Should Match 'Readable files:\s*\{0:N0\}'
-        $coreScriptContent | Should Match 'Skipped files:\s*\{0:N0\}'
-        $coreScriptContent | Should Match 'Duplicate groups:\s*\{0:N0\}'
+        Update-DupliViewLiveStatusFromMessage -Context $context -Message 'Readable files: 1,234.'
+        Update-DupliViewLiveStatusFromMessage -Context $context -Message 'Skipped files: 56.'
+        Update-DupliViewLiveStatusFromMessage -Context $context -Message 'Duplicate groups: 78.'
+
+        $labels.ReadableValueLabel.Text | Should Be '1,234'
+        $labels.SkippedValueLabel.Text | Should Be '56'
+        $labels.DuplicatesValueLabel.Text | Should Be '78'
     }
 
-    It 'resets status and clears the log before start validation can fail' {
-        $startIndex = $script:GuiScriptContent.IndexOf('$startScanButton.Add_Click')
-        $resetIndex = $script:GuiScriptContent.IndexOf('Reset-DupliViewStatus', $startIndex)
-        $validationIndex = $script:GuiScriptContent.IndexOf('$locationsList.Items.Count -eq 0', $startIndex)
-        $clearIndex = $script:GuiScriptContent.IndexOf('$logTextBox.Clear()', $startIndex)
+    It 'validates the setup snapshot before resetting or starting the running view' {
+        $startIndex = $script:UiSource.IndexOf('function Start-DupliViewShellScan')
+        $snapshotIndex = $script:UiSource.IndexOf('Get-DupliViewSetupSnapshot', $startIndex)
+        $resetIndex = $script:UiSource.IndexOf('Reset-DupliViewRunningView', $startIndex)
 
-        $resetIndex -ge 0 | Should Be $true
         $startIndex -ge 0 | Should Be $true
-        $validationIndex -ge 0 | Should Be $true
-        $clearIndex -ge 0 | Should Be $true
-        $resetIndex | Should BeLessThan $validationIndex
-        $clearIndex | Should BeLessThan $validationIndex
+        $snapshotIndex -ge 0 | Should Be $true
+        $resetIndex -ge 0 | Should Be $true
+        $snapshotIndex | Should BeLessThan $resetIndex
     }
 
     It 'offers an in-window cancel action while a scan is running' {
-        $script:GuiScriptContent | Should Match 'cancelScanButton'
-        $script:GuiScriptContent | Should Match 'Cancel Scan'
-        $script:GuiScriptContent | Should Match 'Cancel-DupliViewActiveScan'
-        $script:GuiScriptContent | Should Match '\$cancelScanButton\.Add_Click'
+        $script:UiSource | Should Match 'cancelScanButton'
+        $script:UiSource | Should Match 'Cancel scan'
+        $script:UiSource | Should Match 'Request-DupliViewShellCancel'
+        $script:UiSource | Should Match '\$cancelScanButton\.Add_Click'
     }
 
     It 'keeps the close button available while a scan is running' {
-        $script:GuiScriptContent | Should Not Match '\$closeButton\.Enabled\s*=\s*\$Enabled'
+        $script:UiSource | Should Not Match '\$closeButton\.Enabled\s*=\s*\$Enabled'
+    }
+
+    It 'builds an accessible results workspace with search, filtering, and path actions' {
+        $view = New-DupliViewResultsView
+
+        $view.GroupsGrid.VirtualMode | Should Be $true
+        $view.GroupsGrid.ReadOnly | Should Be $true
+        $view.SearchTextBox.AccessibleName | Should Be 'Search files, paths, extensions, or drives'
+        $view.DriveFilterComboBox.AccessibleName | Should Be 'Filter by drive'
+        $view.GroupsGrid.AccessibleName | Should Be 'Duplicate groups'
+        $view.GroupsGrid.BackgroundColor | Should Be ([System.Drawing.SystemColors]::Window)
+        $view.SelectedPathTextBox.AccessibleName | Should Be 'Selected path'
+        $view.SelectedPathTextBox.ReadOnly | Should Be $true
+        $view.PathsListView.AccessibleName | Should Be 'Matching paths in the selected group'
+        $view.PathsListView.Columns.Count | Should Be 2
+        $view.CopyPathsButton.Text.Replace('&', '') | Should Be 'Copy paths'
+        $view.ShowFolderButton.Text.Replace('&', '') | Should Be 'Show folder'
+        $view.SortComboBox.Items.Count | Should Be 5
+        $view.Tabs.TabPages.Count | Should Be 3
+    }
+
+    It 'provides in-window help and a privacy reminder' {
+        $script:UiSource | Should Match 'Show-DupliViewHelpDialog'
+        $script:UiSource | Should Match "Help"
+        $script:UiSource | Should Match 'may include staff names'
+        $script:UiSource | Should Match 'never deletes, moves, renames, or changes'
     }
 }
 
@@ -1448,7 +1569,9 @@ Describe 'DupliView documentation set' {
     It 'uses screenshots as published docs instead of process notes' {
         $screenshots = [System.IO.File]::ReadAllText((Join-Path $ProjectRoot 'docs\SCREENSHOTS.md'))
 
-        $screenshots | Should Match 'single-screen Windows Forms utility'
+        $screenshots | Should Match 'three main states'
+        $screenshots | Should Match '!\[DupliView setup\]'
+        $screenshots | Should Match '!\[DupliView completed scan\]'
         $screenshots | Should Not Match 'Screenshots To Capture'
         $screenshots | Should Not Match 'Current Status'
         Test-Path -LiteralPath (Join-Path $ProjectRoot 'docs\images\README.md') | Should Be $false
@@ -1515,11 +1638,19 @@ Describe 'DupliView release packaging' {
             ($entries -contains 'CONTRIBUTING.md') | Should Be $true
             ($entries -contains 'tools\New-ReleasePackage.ps1') | Should Be $true
             ($entries -contains 'src\DupliView.Core.ps1') | Should Be $true
+            foreach ($uiModule in @('Common', 'State', 'Platform', 'Setup', 'Running', 'Results')) {
+                ($entries -contains ('src\DupliView.UI.{0}.ps1' -f $uiModule)) | Should Be $true
+            }
+            ($entries -contains 'src\DupliView.UI.ps1') | Should Be $true
             ($entries -contains 'tests\DupliView.Tests.ps1') | Should Be $true
             ($entries -contains 'docs\developer_docs\CHECKSUM_VERIFICATION.md') | Should Be $true
             ($entries -contains 'docs\developer_docs\RELEASE_PROCESS.md') | Should Be $true
             ($entries -contains 'docs\images\dupliview-main-window.png') | Should Be $true
+            ($entries -contains 'docs\images\dupliview-advanced-options.png') | Should Be $true
+            ($entries -contains 'docs\images\dupliview-running.png') | Should Be $true
             ($entries -contains 'docs\images\dupliview-completed-scan.png') | Should Be $true
+            ($entries -contains 'docs\images\dupliview-coverage.png') | Should Be $true
+            ($entries -contains 'docs\images\dupliview-help.png') | Should Be $true
             ($entries -contains 'Reports\.gitkeep') | Should Be $true
 
             @($entries | Where-Object { $_ -like '.git\*' }).Count | Should Be 0

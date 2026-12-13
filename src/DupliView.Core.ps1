@@ -570,6 +570,14 @@ function Get-DupliViewCandidateFiles {
         }
 
         Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'RootComplete' -Phase 'Discovering' -Message ('Finished {0}' -f $root) -EventPath $root -Count $rootResult.CandidateFileCount
+        Write-DupliViewProgressEvent `
+            -ProgressEventCallback $ProgressEventCallback `
+            -Kind 'Progress' `
+            -Phase 'Discovering' `
+            -Message ('Found {0:N0} files so far.' -f $discoveredFileCount) `
+            -Processed $discoveredFileCount `
+            -Count $files.Count `
+            -Detail ('{0:N0} eligible candidates after scan filters.' -f $files.Count)
     }
 
     return [pscustomobject] @{
@@ -661,6 +669,7 @@ function Get-DupliViewDuplicateRecords {
         -Kind 'Progress' `
         -Phase 'Discovering' `
         -Message ('Found {0:N0} files after scan filters.' -f $candidateResult.CandidateFileCount) `
+        -Processed $candidateResult.DiscoveredFileCount `
         -Count $candidateResult.CandidateFileCount `
         -Detail ('Discovered {0:N0} files; skipped {1:N0} by advanced filters.' -f $candidateResult.DiscoveredFileCount, $candidateResult.SkippedAdvancedFilterCount)
 
@@ -829,6 +838,7 @@ function Invoke-DupliViewScanOperation {
     $scanResult = $null
     $reportPath = $null
     $errorReportPath = $null
+    $errorReportWarning = $null
     $currentPhase = 'Preparing'
 
     try {
@@ -857,8 +867,16 @@ function Invoke-DupliViewScanOperation {
         $reportPath = Export-DupliViewDuplicateReport -Records $scanResult.DuplicateRecords -ExportFolder $Arguments.ExportFolder -FileName $reportFileName -CsvColumns $Arguments.CsvColumns
 
         if ($Arguments.CreateErrorLog -and $scanResult.ErrorRecords.Count -gt 0) {
-            $errorFileName = New-DupliViewReportFileName -ScanLocations $Arguments.ScanLocations -Timestamp $timestamp -ErrorReport
-            $errorReportPath = Export-DupliViewErrorReport -ErrorRecords $scanResult.ErrorRecords -ExportFolder $Arguments.ExportFolder -FileName $errorFileName
+            try {
+                $errorFileName = New-DupliViewReportFileName -ScanLocations $Arguments.ScanLocations -Timestamp $timestamp -ErrorReport
+                $errorReportPath = Export-DupliViewErrorReport -ErrorRecords $scanResult.ErrorRecords -ExportFolder $Arguments.ExportFolder -FileName $errorFileName
+            }
+            catch {
+                # The duplicate report is the primary output. A failure in the
+                # optional error report must not hide a valid saved report.
+                $errorReportWarning = ('The main report was saved, but the optional error CSV could not be written: {0}' -f $_.Exception.Message)
+                Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Warning' -Phase 'WritingReport' -Message $errorReportWarning
+            }
         }
 
         Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'ReportWritten' -Phase 'WritingReport' -Message 'Report saved.' -EventPath $reportPath -Count $scanResult.DuplicateGroupCount
@@ -868,6 +886,7 @@ function Invoke-DupliViewScanOperation {
             ScanResult = $scanResult
             ReportPath = $reportPath
             ErrorReportPath = $errorReportPath
+            ErrorReportWarning = $errorReportWarning
         }
     }
     catch {
