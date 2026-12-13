@@ -1,4 +1,4 @@
-if (-not $script:DupliViewCoreScriptPath) {
+﻿if (-not $script:DupliViewCoreScriptPath) {
     $script:DupliViewCoreScriptPath = $PSCommandPath
 }
 
@@ -11,6 +11,63 @@ $script:DupliViewOfficeLockFileExtensions = @(
     '.xls', '.xlsx', '.xlsm', '.xlsb', '.xlt', '.xltx', '.xltm',
     '.ppt', '.pptx', '.pptm', '.pot', '.potx', '.potm', '.pps', '.ppsx', '.ppsm'
 )
+
+if (-not ('DupliView.ProgressEvent' -as [type])) {
+    Add-Type -TypeDefinition @'
+namespace DupliView
+{
+    public sealed class ProgressEvent
+    {
+        public string Kind { get; set; }
+        public string Phase { get; set; }
+        public string Message { get; set; }
+        public long Processed { get; set; }
+        public long Total { get; set; }
+        public long Count { get; set; }
+        public string Detail { get; set; }
+        public string EventPath { get; set; }
+    }
+}
+'@
+}
+
+function Write-DupliViewProgressEvent {
+    param(
+        [scriptblock] $ProgressEventCallback,
+
+        [Parameter(Mandatory = $true)]
+        [string] $Kind,
+
+        [string] $Phase,
+
+        [string] $Message,
+
+        [int64] $Processed = 0,
+
+        [int64] $Total = 0,
+
+        [int64] $Count = 0,
+
+        [string] $Detail,
+
+        [string] $EventPath
+    )
+
+    if (-not $ProgressEventCallback) {
+        return
+    }
+
+    $event = New-Object DupliView.ProgressEvent
+    $event.Kind = $Kind
+    $event.Phase = $Phase
+    $event.Message = $Message
+    $event.Processed = $Processed
+    $event.Total = $Total
+    $event.Count = $Count
+    $event.Detail = $Detail
+    $event.EventPath = $EventPath
+    & $ProgressEventCallback $event
+}
 
 function Invoke-DupliViewProgress {
     param(
@@ -355,6 +412,46 @@ function Test-DupliViewFileIncludedByAdvancedOptions {
     return $true
 }
 
+function Get-DupliViewAdvancedExclusionReason {
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.IO.FileAttributes] $Attributes,
+
+        [Parameter(Mandatory = $true)]
+        [string] $FileName,
+
+        [string] $Extension,
+
+        [bool] $IncludeHiddenFiles = $false,
+
+        [bool] $IncludeSystemFiles = $false,
+
+        [bool] $IncludeOfficeLockFiles = $false
+    )
+
+    $isHidden = ($Attributes -band [System.IO.FileAttributes]::Hidden) -ne 0
+    $isSystem = ($Attributes -band [System.IO.FileAttributes]::System) -ne 0
+    $isOfficeLockFile = Test-DupliViewOfficeLockFile -FileName $FileName -Extension $Extension
+
+    if ($isSystem -and -not $IncludeSystemFiles) {
+        return 'System'
+    }
+
+    if ($isOfficeLockFile) {
+        if (-not $IncludeOfficeLockFiles) {
+            return 'OfficeLock'
+        }
+
+        return $null
+    }
+
+    if ($isHidden -and -not $IncludeHiddenFiles) {
+        return 'Hidden'
+    }
+
+    return $null
+}
+
 function Get-DupliViewCandidateFiles {
     param(
         [Parameter(Mandatory = $true)]
@@ -368,38 +465,64 @@ function Get-DupliViewCandidateFiles {
 
         [bool] $IncludeSystemFiles = $false,
 
-        [bool] $IncludeOfficeLockFiles = $false
+        [bool] $IncludeOfficeLockFiles = $false,
+
+        [scriptblock] $ProgressEventCallback
     )
 
     $files = New-Object System.Collections.ArrayList
     $errorRecords = New-Object System.Collections.ArrayList
+    $rootResults = New-Object System.Collections.ArrayList
     $seenFullPaths = @{}
     $skippedEmptyFileCount = 0
     $skippedMinimumSizeFileCount = 0
+    $skippedAdvancedFilterCount = 0
+    $skippedSystemAttributeCount = 0
+    $skippedOfficeLockCount = 0
+    $skippedHiddenAttributeCount = 0
+    $discoveredFileCount = 0
 
     foreach ($root in $ScanLocations) {
+        $rootResult = [pscustomobject] [ordered] @{
+            Root = $root
+            Exists = $false
+            ErrorCount = 0
+            DiscoveredFileCount = 0
+            CandidateFileCount = 0
+        }
+        [void] $rootResults.Add($rootResult)
+
         if (-not (Test-Path -LiteralPath $root -PathType Container)) {
+            $rootResult.ErrorCount = 1
             [void] $errorRecords.Add((New-DupliViewErrorRecord -Stage 'Scanning' -Path $root -Error 'Path does not exist or is not a folder.'))
+            Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'RootError' -Phase 'Discovering' -Message ('Could not read {0}' -f $root) -EventPath $root
             continue
         }
+
+        $rootResult.Exists = $true
+        Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Root' -Phase 'Discovering' -Message ('Scanning {0}' -f $root) -EventPath $root
 
         $scanErrors = @()
         $items = @(Get-ChildItem -LiteralPath $root -File -Recurse -Force -ErrorAction SilentlyContinue -ErrorVariable scanErrors)
 
         foreach ($scanError in $scanErrors) {
+            $rootResult.ErrorCount++
             $errorPath = [string] $scanError.TargetObject
             [void] $errorRecords.Add((New-DupliViewErrorRecord -Stage 'Scanning' -Path $errorPath -Error $scanError.Exception.Message))
         }
 
         foreach ($item in $items) {
             try {
+                $rootResult.DiscoveredFileCount++
+                $discoveredFileCount++
+
                 if ($seenFullPaths.ContainsKey($item.FullName)) {
                     continue
                 }
 
                 $seenFullPaths[$item.FullName] = $true
 
-                $isIncludedByAdvancedOptions = Test-DupliViewFileIncludedByAdvancedOptions `
+                $exclusionReason = Get-DupliViewAdvancedExclusionReason `
                     -Attributes $item.Attributes `
                     -FileName $item.Name `
                     -Extension $item.Extension `
@@ -407,7 +530,13 @@ function Get-DupliViewCandidateFiles {
                     -IncludeSystemFiles $IncludeSystemFiles `
                     -IncludeOfficeLockFiles $IncludeOfficeLockFiles
 
-                if (-not $isIncludedByAdvancedOptions) {
+                if ($exclusionReason) {
+                    $skippedAdvancedFilterCount++
+                    switch ($exclusionReason) {
+                        'System' { $skippedSystemAttributeCount++ }
+                        'OfficeLock' { $skippedOfficeLockCount++ }
+                        'Hidden' { $skippedHiddenAttributeCount++ }
+                    }
                     continue
                 }
 
@@ -423,6 +552,7 @@ function Get-DupliViewCandidateFiles {
                     continue
                 }
 
+                $rootResult.CandidateFileCount++
                 [void] $files.Add([pscustomobject] [ordered] @{
                     RootScanned = $root
                     FullPath = $item.FullName
@@ -434,17 +564,26 @@ function Get-DupliViewCandidateFiles {
                 })
             }
             catch {
+                $rootResult.ErrorCount++
                 [void] $errorRecords.Add((New-DupliViewErrorRecord -Stage 'Filtering' -Path $item.FullName -Error $_.Exception.Message))
             }
         }
+
+        Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'RootComplete' -Phase 'Discovering' -Message ('Finished {0}' -f $root) -EventPath $root -Count $rootResult.CandidateFileCount
     }
 
     return [pscustomobject] @{
         Files = $files
         ErrorRecords = $errorRecords
         CandidateFileCount = $files.Count
+        DiscoveredFileCount = $discoveredFileCount
         SkippedEmptyFileCount = $skippedEmptyFileCount
         SkippedMinimumSizeFileCount = $skippedMinimumSizeFileCount
+        SkippedAdvancedFilterCount = $skippedAdvancedFilterCount
+        SkippedSystemAttributeCount = $skippedSystemAttributeCount
+        SkippedOfficeLockCount = $skippedOfficeLockCount
+        SkippedHiddenAttributeCount = $skippedHiddenAttributeCount
+        RootResults = $rootResults
     }
 }
 
@@ -498,11 +637,14 @@ function Get-DupliViewDuplicateRecords {
             Get-FileHash -LiteralPath $Path -Algorithm $Algorithm -ErrorAction Stop
         },
 
-        [scriptblock] $ProgressCallback
+        [scriptblock] $ProgressCallback,
+
+        [scriptblock] $ProgressEventCallback
     )
 
     Assert-DupliViewHashAlgorithm -HashAlgorithm $HashAlgorithm
 
+    Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Phase' -Phase 'Discovering' -Message 'Collecting files from selected locations...'
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message 'Step 2: Collecting files from selected locations...'
     $candidateResult = Get-DupliViewCandidateFiles `
         -ScanLocations $ScanLocations `
@@ -510,15 +652,31 @@ function Get-DupliViewDuplicateRecords {
         -SkipEmptyFiles $SkipEmptyFiles `
         -IncludeHiddenFiles $IncludeHiddenFiles `
         -IncludeSystemFiles $IncludeSystemFiles `
-        -IncludeOfficeLockFiles $IncludeOfficeLockFiles
+        -IncludeOfficeLockFiles $IncludeOfficeLockFiles `
+        -ProgressEventCallback $ProgressEventCallback
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Found {0:N0} files after scan filters.' -f $candidateResult.CandidateFileCount)
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Scan errors before hashing: {0:N0}.' -f $candidateResult.ErrorRecords.Count)
+    Write-DupliViewProgressEvent `
+        -ProgressEventCallback $ProgressEventCallback `
+        -Kind 'Progress' `
+        -Phase 'Discovering' `
+        -Message ('Found {0:N0} files after scan filters.' -f $candidateResult.CandidateFileCount) `
+        -Count $candidateResult.CandidateFileCount `
+        -Detail ('Discovered {0:N0} files; skipped {1:N0} by advanced filters.' -f $candidateResult.DiscoveredFileCount, $candidateResult.SkippedAdvancedFilterCount)
 
+    Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Phase' -Phase 'GroupingBySize' -Message 'Grouping files by size...'
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message 'Step 3: Grouping files by size...'
     $sizeGroups = @($candidateResult.Files | Group-Object -Property SizeBytes | Where-Object { $_.Count -gt 1 })
     $matchingSizeFiles = @($sizeGroups | ForEach-Object { $_.Group })
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Found {0:N0} files with matching sizes.' -f $matchingSizeFiles.Count)
+    Write-DupliViewProgressEvent `
+        -ProgressEventCallback $ProgressEventCallback `
+        -Kind 'Progress' `
+        -Phase 'GroupingBySize' `
+        -Message ('Found {0:N0} files with matching sizes.' -f $matchingSizeFiles.Count) `
+        -Count $matchingSizeFiles.Count
 
+    Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Phase' -Phase 'Hashing' -Message 'Comparing file contents...' -Total $matchingSizeFiles.Count
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message 'Step 4: Hashing candidate files...'
     $hashRecords = New-Object System.Collections.ArrayList
     $errorRecords = New-Object System.Collections.ArrayList
@@ -570,6 +728,16 @@ function Get-DupliViewDuplicateRecords {
             else {
                 Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Hashing progress: processed {0:N0} of {1:N0} files; hashed {2:N0}.' -f $processedHashCandidateCount, $hashCandidateCount, $successfulHashCandidateCount)
             }
+
+            Write-DupliViewProgressEvent `
+                -ProgressEventCallback $ProgressEventCallback `
+                -Kind 'Progress' `
+                -Phase 'Hashing' `
+                -Message ('Comparing file contents: {0:N0} of {1:N0}.' -f $processedHashCandidateCount, $hashCandidateCount) `
+                -Processed $processedHashCandidateCount `
+                -Total $hashCandidateCount `
+                -Count $successfulHashCandidateCount `
+                -EventPath $file.FullPath
         }
     }
 
@@ -578,6 +746,7 @@ function Get-DupliViewDuplicateRecords {
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Readable files: {0:N0}.' -f $readableFileCount)
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Skipped files: {0:N0}.' -f $skippedFileCount)
 
+    Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Phase' -Phase 'GroupingByHash' -Message 'Grouping files with matching contents...'
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message 'Step 5: Grouping files by hash...'
     $duplicateHashGroups = @(
         $hashRecords |
@@ -618,15 +787,27 @@ function Get-DupliViewDuplicateRecords {
 
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Found {0:N0} duplicate groups.' -f $duplicateHashGroups.Count)
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Duplicate groups: {0:N0}.' -f $duplicateHashGroups.Count)
+    Write-DupliViewProgressEvent `
+        -ProgressEventCallback $ProgressEventCallback `
+        -Kind 'Progress' `
+        -Phase 'GroupingByHash' `
+        -Message ('Found {0:N0} duplicate groups.' -f $duplicateHashGroups.Count) `
+        -Count $duplicateHashGroups.Count
 
     return [pscustomobject] @{
         DuplicateRecords = $duplicateRecords
         ErrorRecords = $errorRecords
         CandidateFileCount = $candidateResult.CandidateFileCount
+        DiscoveredFileCount = $candidateResult.DiscoveredFileCount
         ReadableFileCount = $readableFileCount
         FailedHashFileCount = $failedHashFileCount
         SkippedEmptyFileCount = $candidateResult.SkippedEmptyFileCount
         SkippedMinimumSizeFileCount = $candidateResult.SkippedMinimumSizeFileCount
+        SkippedAdvancedFilterCount = $candidateResult.SkippedAdvancedFilterCount
+        SkippedSystemAttributeCount = $candidateResult.SkippedSystemAttributeCount
+        SkippedOfficeLockCount = $candidateResult.SkippedOfficeLockCount
+        SkippedHiddenAttributeCount = $candidateResult.SkippedHiddenAttributeCount
+        RootResults = $candidateResult.RootResults
         MatchingSizeFileCount = $matchingSizeFiles.Count
         HashedFileCount = $hashRecords.Count
         DuplicateGroupCount = $duplicateHashGroups.Count
@@ -640,17 +821,22 @@ function Invoke-DupliViewScanOperation {
         [Parameter(Mandatory = $true)]
         $Arguments,
 
-        [scriptblock] $ProgressCallback
+        [scriptblock] $ProgressCallback,
+
+        [scriptblock] $ProgressEventCallback
     )
 
     $scanResult = $null
     $reportPath = $null
     $errorReportPath = $null
+    $currentPhase = 'Preparing'
 
     try {
+        Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Phase' -Phase 'Preparing' -Message 'Preparing scan...'
         Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message 'Step 1: Preparing scan...'
 
         $minimumSizeBytes = Convert-DupliViewMinimumSizeToBytes -MinimumSizeMB $Arguments.MinimumSizeMB
+        $currentPhase = 'Discovering'
         $scanResult = Get-DupliViewDuplicateRecords `
             -ScanLocations $Arguments.ScanLocations `
             -MinimumSizeBytes $minimumSizeBytes `
@@ -659,8 +845,11 @@ function Invoke-DupliViewScanOperation {
             -IncludeSystemFiles ([bool] $Arguments.IncludeSystemFiles) `
             -IncludeOfficeLockFiles ([bool] $Arguments.IncludeOfficeLockFiles) `
             -HashAlgorithm $Arguments.HashAlgorithm `
-            -ProgressCallback $ProgressCallback
+            -ProgressCallback $ProgressCallback `
+            -ProgressEventCallback $ProgressEventCallback
 
+        $currentPhase = 'WritingReport'
+        Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Phase' -Phase 'WritingReport' -Message 'Writing CSV report...'
         Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message 'Step 6: Writing CSV report...'
 
         $timestamp = Get-Date
@@ -671,6 +860,8 @@ function Invoke-DupliViewScanOperation {
             $errorFileName = New-DupliViewReportFileName -ScanLocations $Arguments.ScanLocations -Timestamp $timestamp -ErrorReport
             $errorReportPath = Export-DupliViewErrorReport -ErrorRecords $scanResult.ErrorRecords -ExportFolder $Arguments.ExportFolder -FileName $errorFileName
         }
+
+        Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'ReportWritten' -Phase 'WritingReport' -Message 'Report saved.' -EventPath $reportPath -Count $scanResult.DuplicateGroupCount
 
         return [pscustomobject] @{
             Success = $true
@@ -697,6 +888,8 @@ function Invoke-DupliViewScanOperation {
             $failure.ErrorReportPath = $errorReportPath
         }
 
+        Write-DupliViewProgressEvent -ProgressEventCallback $ProgressEventCallback -Kind 'Failed' -Phase $currentPhase -Message $_.Exception.Message
+
         return [pscustomobject] $failure
     }
 }
@@ -714,6 +907,7 @@ function Start-DupliViewAsyncScan {
     }
 
     $progressQueue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+    $eventQueue = [System.Collections.Concurrent.ConcurrentQueue[object]]::new()
     $runspace = [System.Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace()
     $runspace.ApartmentState = [System.Threading.ApartmentState]::MTA
     $runspace.ThreadOptions = [System.Management.Automation.Runspaces.PSThreadOptions]::ReuseThread
@@ -723,7 +917,7 @@ function Start-DupliViewAsyncScan {
     $powershell.Runspace = $runspace
 
     $scriptText = @'
-param($CoreScriptPath, $ScanArguments, $ProgressQueue)
+param($CoreScriptPath, $ScanArguments, $ProgressQueue, $EventQueue)
 
 try {
     . $CoreScriptPath
@@ -733,7 +927,21 @@ try {
         $ProgressQueue.Enqueue([string] $Message)
     }
 
-    Invoke-DupliViewScanOperation -Arguments $ScanArguments -ProgressCallback $progressCallback
+    $progressEventCallback = {
+        param($ProgressEvent)
+        $EventQueue.Enqueue([pscustomobject] @{
+            Kind = [string] $ProgressEvent.Kind
+            Phase = [string] $ProgressEvent.Phase
+            Message = [string] $ProgressEvent.Message
+            Processed = [int64] $ProgressEvent.Processed
+            Total = [int64] $ProgressEvent.Total
+            Count = [int64] $ProgressEvent.Count
+            Detail = [string] $ProgressEvent.Detail
+            EventPath = [string] $ProgressEvent.EventPath
+        })
+    }
+
+    Invoke-DupliViewScanOperation -Arguments $ScanArguments -ProgressCallback $progressCallback -ProgressEventCallback $progressEventCallback
 }
 catch {
     [pscustomobject] @{
@@ -747,6 +955,7 @@ catch {
     [void] $powershell.AddArgument($CoreScriptPath)
     [void] $powershell.AddArgument($Arguments)
     [void] $powershell.AddArgument($progressQueue)
+    [void] $powershell.AddArgument($eventQueue)
 
     try {
         $asyncResult = $powershell.BeginInvoke()
@@ -763,6 +972,7 @@ catch {
         Runspace = $runspace
         AsyncResult = $asyncResult
         ProgressQueue = $progressQueue
+        EventQueue = $eventQueue
     }
 }
 
@@ -783,6 +993,30 @@ function Receive-DupliViewAsyncScanProgress {
     return $messages
 }
 
+function Receive-DupliViewAsyncScanEvents {
+    param(
+        [Parameter(Mandatory = $true)]
+        $ScanOperation
+    )
+
+    $events = New-Object System.Collections.ArrayList
+    $eventQueue = $ScanOperation.EventQueue
+
+    if (-not $eventQueue) {
+        return $events
+    }
+
+    $eventItem = $null
+    while ($eventQueue.TryDequeue([ref] $eventItem)) {
+        if ($eventItem) {
+            [void] $events.Add($eventItem)
+        }
+        $eventItem = $null
+    }
+
+    return $events
+}
+
 function Read-DupliViewAsyncScanUpdate {
     param(
         [Parameter(Mandatory = $true)]
@@ -792,16 +1026,23 @@ function Read-DupliViewAsyncScanUpdate {
     $messages = @(
         Receive-DupliViewAsyncScanProgress -ScanOperation $ScanOperation
     )
+    $events = @(
+        Receive-DupliViewAsyncScanEvents -ScanOperation $ScanOperation
+    )
     $isCompleted = $false
     $result = $null
 
     if ($ScanOperation.AsyncResult.IsCompleted) {
         $isCompleted = $true
         $result = Complete-DupliViewAsyncScan -ScanOperation $ScanOperation
+        $events = @($events) + @(
+            Receive-DupliViewAsyncScanEvents -ScanOperation $ScanOperation
+        )
     }
 
     return [pscustomobject] @{
         Messages = $messages
+        Events = $events
         IsCompleted = $isCompleted
         Result = $result
     }
