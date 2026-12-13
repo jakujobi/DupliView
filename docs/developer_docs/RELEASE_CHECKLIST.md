@@ -2,6 +2,19 @@
 
 Use this checklist before publishing a DupliView ZIP.
 
+## UI Redesign Review Candidate
+
+Status: implementation and screenshot review on branch `ui-ux-redesign` as of 2026-12-13. Not merged and not released.
+
+The redesign branch changes the interface, adds `src/DupliView.UI.*.ps1` modules, and extends the packaging manifest with four new screenshots. Before this branch can become a release:
+
+- [ ] Owner approves the interface and the branch merge.
+- [ ] The full release checklist below is rerun on the merged branch.
+- [ ] Minimum-window results layout is either fixed or accepted as a documented limitation.
+- [ ] Network add and scan wait behavior is exercised with an unavailable mapped drive.
+- [ ] High DPI, high contrast, and Narrator behavior are checked on target office hardware.
+- [ ] Reparse point, hard link, and cloud placeholder behavior is tested or explicitly accepted as unknown.
+
 ## 0.2.0 Release Status
 
 Status: release package built and locally verified on 2026-06-22.
@@ -35,7 +48,7 @@ Not completed by this local checklist:
 
 ## Version Check
 
-- Confirm the version or release name. The current release candidate is `0.2.0`.
+- Confirm the version or release name. The redesign branch must not reuse the published `0.2.0` package.
 - Update `CHANGELOG.md`.
 - Confirm `LICENSE` uses the correct copyright name.
 - Confirm `README.md` matches the current GUI.
@@ -66,20 +79,27 @@ C:\Users\Example\Documents\TestDuplicates
 
 Check:
 
-- `Run DupliView.cmd` opens the GUI.
-- `Add Folder` adds a folder.
-- `Add Manual Path` accepts a valid existing path.
+- `Run DupliView.cmd` opens the GUI at the setup screen.
+- `Add folders...` adds a folder and the location shows `Ready`.
+- `Enter path...` accepts a valid existing folder, mapped drive, or UNC path.
 - Entering the same location again with a trailing-slash difference keeps one list entry.
-- `Remove Selected` and `Clear All` work.
-- `Choose Folder` changes the report destination.
-- Leaving the default `Reports` folder selected creates it when `Start Scan` begins, not when the GUI opens.
-- `Minimum size (MB)`, `Skip empty files`, `Create error CSV`, and the three `Advanced Scan Options` checkboxes can be changed.
-- The three `Advanced Scan Options` checkboxes default to unchecked.
-- `Start Scan` writes a CSV report.
-- If the app folder is read-only, choosing another export folder still lets the scan start.
-- `Copy Report Path` copies the final report path.
+- `Add drives...` lists local, removable, and network drives. A network drive shows `Not checked` until it is added.
+- `Remove selected` and `Clear all` work.
+- `Browse...` changes the report folder. The path is visible and can be copied.
+- Leaving the default `Reports` folder selected creates it when `Start scan` begins, not when the GUI opens.
+- `Show advanced scan options` expands the settings. `Minimum file size (MB)`, `Skip empty files`, `Create error CSV`, and the three attribute checkboxes can be changed.
+- The three attribute checkboxes default to unchecked. `Reset to defaults` restores them.
+- `Start scan` writes a CSV report.
+- The progress screen shows the four phases and the counts update. `Show technical details` reveals the log.
+- `Cancel scan` stops an active scan and opens a stopped-results screen.
+- The results screen shows metrics, the `Duplicate groups`, `By location`, and `Coverage` tabs, search, drive filter, and sort.
+- Selecting a group shows every matching path. Selecting a path fills the `Selected path` box.
+- `Copy paths`, `Show folder`, `Open CSV`, and `Copy path` work.
+- `New scan` returns to setup with the previous locations still available.
+- If the app folder is read-only, choosing another report folder still lets the scan start.
 - The window stays responsive during a scan.
 - The final CSV opens in Excel or a text editor.
+- At the minimum window size, the main actions remain reachable and the results window remains usable, with the known path-list height limitation documented.
 
 ## Safety Check
 

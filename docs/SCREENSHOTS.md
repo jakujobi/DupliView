@@ -1,18 +1,42 @@
 # DupliView screenshots
 
-The DupliView window is a single-screen Windows Forms utility.
+DupliView uses three main states: choose locations, watch progress, and review results. Screenshots use synthetic test files and a temporary folder.
 
-## Main window
+## Setup
 
-The main window keeps the scan locations, report destination, scan options, advanced scan options, status summary, and live log on one screen. The three advanced options are unchecked by default. The default `Reports` folder is created when a scan starts, not when the window opens.
+The setup screen keeps scan locations, the report destination, and scan options together. The three advanced attribute options are unchecked by default.
 
-![DupliView main window](images/dupliview-main-window.png)
+![DupliView setup](images/dupliview-main-window.png)
+
+## Advanced scan options
+
+Advanced options stay collapsed until they are needed. Descriptions are written for people who do not work with Windows file attributes.
+
+![DupliView advanced options](images/dupliview-advanced-options.png)
+
+## Scan progress
+
+The progress screen shows discovery, grouping, content comparison, and report writing as separate phases. Duplicate group counts are shown only when they are calculated.
+
+![DupliView scan progress](images/dupliview-running.png)
 
 ## Completed scan
 
-A completed scan shows readable files, skipped files, duplicate groups, the final report path, and recent log messages.
+A completed scan shows duplicate groups, extra paths, logical extra-copy size, and files compared. The first group is selected so its paths are visible immediately.
 
 ![DupliView completed scan](images/dupliview-completed-scan.png)
+
+## Coverage
+
+Coverage separates intentional exclusions from files that could not be read. An inaccessible subtree is unknown, not zero.
+
+![DupliView coverage](images/dupliview-coverage.png)
+
+## Help
+
+The built-in help explains the workflow, results, coverage, and report privacy.
+
+![DupliView help](images/dupliview-help.png)
 
 ## What this does not do
 

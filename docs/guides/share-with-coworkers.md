@@ -14,7 +14,7 @@ DupliView makes CSV reports of exact duplicate files in folders you choose. It d
 
 ## What To Include
 
-Give coworkers the DupliView folder with its launchers and project files together. They should keep the files together in one folder.
+Give coworkers the full DupliView release ZIP or the complete DupliView folder. They should keep the files together in one folder.
 
 They can start DupliView with:
 
@@ -26,19 +26,17 @@ They should not need admin rights for a normal report-only scan of folders their
 ## Basic Instructions For Coworkers
 
 1. Open DupliView.
-2. Click `Add Folder` for a normal folder, or `Add Manual Path` for a path such as `L:\` or `\\server\share`.
+2. Click `Add folders...` for a normal folder, `Add drives...` for a whole drive, or `Enter path...` for a path such as `L:\` or `\\server\share`.
    If they add the same location again with a trailing-slash difference, DupliView keeps one entry.
-3. Check `Report destination`.
-   They can keep the default `Reports` folder or choose another writable folder.
-   If the DupliView folder is read-only, they should click `Choose Folder` before starting the scan.
-4. Review `Scan options`.
-5. Set `Minimum size (MB)` if needed.
-6. Choose whether `Skip empty files` should be checked.
-7. Choose whether to check `Create error CSV`.
-8. Leave `Advanced Scan Options` unchecked unless they need hidden, Windows System, or Office lock files.
-9. Click `Start Scan`.
-10. Watch `Phase`, `Readable files`, `Skipped`, `Duplicate groups`, and `Live log`.
-11. When finished, read `Final report path` or click `Copy Report Path`.
+3. Check that each location shows `Ready`.
+4. Check `Save report to`.
+   They can keep the default `Reports` folder or click `Browse...` to choose another writable folder.
+5. Leave `Show advanced scan options` collapsed unless they need hidden files, Windows System files, Office lock files, empty files, a minimum size, or a separate error CSV.
+6. Click `Start scan`.
+7. Watch the progress screen. Use `Cancel scan` if a scan needs to stop.
+8. When finished, select a duplicate group to see every matching path.
+9. Use `Copy paths`, `Show folder`, `Open CSV`, or `Copy path` as needed.
+10. Open `Coverage` if they need to check whether every location could be read.
 
 ## What This Does Not Do
 

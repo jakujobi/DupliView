@@ -12,7 +12,7 @@ Common causes:
 
 - Windows blocked the PowerShell script because the folder came from a downloaded ZIP.
 - Antivirus or endpoint security blocked the PowerShell command line.
-- The DupliView folder was copied without all project files.
+- The DupliView folder was copied without all project files, including the `src` folder.
 - The user account cannot read the DupliView folder or one of its required files.
 
 Do not disable antivirus to run DupliView. If a work computer blocks PowerShell scripts, ask IT to review the DupliView folder and the source files.
@@ -21,12 +21,22 @@ Do not disable antivirus to run DupliView. If a work computer blocks PowerShell 
 
 If the DupliView folder is read-only, the window can still open. DupliView tries to create the default `Reports` folder only when the scan starts.
 
-If the live log or warning says DupliView could not create the default `Reports` folder:
+If the footer or `Cannot start:` message says the report folder is not writable:
 
-1. Click `Choose Folder`.
+1. Click `Browse...` beside `Save report to`.
 2. Pick another writable folder for the report.
-3. Click `Start Scan` again.
-4. If a custom export folder also fails, check that your Windows account can write there.
+3. Click `Start scan` again.
+4. If a custom report folder also fails, check that your Windows account can write there.
+
+## A location does not show Ready
+
+Check the `Status` column in the location list.
+
+- `Not found` means Windows could not find the folder or drive.
+- `Not ready` means the drive exists but is not available, such as an unplugged USB drive.
+- `Not checked` on a network drive means DupliView did not contact it while building the drive list. The status is checked when the location is added and when the scan starts.
+
+Remove the location with `Remove selected`, reconnect the drive, or check the path with `Enter path...`.
 
 ## Antivirus reports suspicious PowerShell activity
 
@@ -43,18 +53,19 @@ If security software blocks the app:
 
 ## A scan seems stuck
 
-Large folders and shared drives can take time. A scan may spend a long time collecting files or hashing large matching-size groups.
+Large folders and shared drives can take time. A scan may spend a long time discovering files or comparing large same-size groups.
 
 Check:
 
-- `Phase` to see the current scan step.
-- `Readable files` to see how many files passed the selected filters.
-- `Skipped` to see whether unreadable, empty, or below-minimum-size files were excluded.
-- `Live log` for the latest scan message.
+- The current phase under `Progress`.
+- `Eligible candidates` to see how many files passed the scan settings.
+- `Contents compared` to see whether hashing is moving.
+- `Current location` to see which drive or folder is being read.
+- `Show technical details` for the latest scan message.
 
 For a first test, scan a small folder before scanning a full shared drive.
 
-If you need to stop waiting, click `Cancel Scan`. DupliView stops the active scan and changes `Phase` to `Stopped`. A cancelled scan is not a complete report; start the scan again later if you still need the results.
+If you need to stop waiting, click `Cancel scan`. DupliView stops the active scan and opens a stopped-results screen. A cancelled scan is not a complete report. Start a new scan later if you still need the results.
 
 ## The CSV is empty
 
@@ -64,11 +75,17 @@ Possible reasons:
 
 - The files have the same name but different content.
 - The files have the same size but different content.
-- `Minimum size (MB)` excluded the files.
+- `Minimum file size (MB)` excluded the files.
 - `Skip empty files` excluded zero-byte files.
-- Hidden files, Windows System files, or Office lock files were excluded because their `Advanced Scan Options` boxes were unchecked.
+- Hidden files, Windows System files, or Office lock files were excluded because their advanced options were unchecked.
 - An Office lock file marked System was excluded because `Include Windows System files` was unchecked.
 - The selected folder did not contain readable duplicate files.
+
+Open `Coverage` to see which exclusions applied and whether any location could not be read.
+
+## The results are hard to read in a small window
+
+At the minimum window size, the path list under a duplicate group has very little height. Enlarge the window, or use `Copy paths` and review the CSV in Excel. This is a known layout limitation of the review candidate.
 
 ## What this does not do
 

@@ -8,6 +8,17 @@
 - Added Pester coverage for advanced scan filters, hashing exclusion, fixture integrity, async threading, and CSV schema preservation.
 - Kept the report destination path readable by placing the Choose Folder button below it.
 - Refreshed README and guide screenshots for the new Advanced Scan Options layout.
+- Redesigned the GUI around setup, progress, and results views, with native WinForms controls and system colors.
+- Added a drive picker for local, removable, and network drives; network drives are not contacted while the list is built.
+- Added structured scan progress events for phases, observed counts, elapsed time, cancellation, and report completion.
+- Added a virtualized results viewer with duplicate groups, path detail, search, drive filter, sort, and copy and reveal actions.
+- Added By location summaries and a Coverage view that separates intentional exclusions, unreadable items, and unknown inaccessible subtree sizes.
+- Added collapsed advanced settings with summaries and reset, a report-folder picker, a built-in Help dialog, and a path-privacy reminder.
+- Split the UI into `src/DupliView.UI.*.ps1` modules while keeping the scanner and CSV contract in `src/DupliView.Core.ps1`.
+- Added six documented screenshots and updated the user guides, release checklist, and packaging manifest.
+- Expanded the Pester suite from 74 to 77 tests, including UI state, progress, results, setup validation, drive records, help, and packaging coverage.
+
+The UI redesign is a review candidate on the `ui-ux-redesign` branch. It is not merged and not released.
 
 ## 0.2.0 - 2026-06-22
 

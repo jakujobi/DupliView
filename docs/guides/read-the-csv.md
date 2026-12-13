@@ -6,11 +6,21 @@ The CSV is the main DupliView output. DupliView is report-only. It does not chan
 
 ## Open The Report
 
-1. After a scan finishes, read `Final report path`.
-2. Click `Copy Report Path` if you want to paste the path somewhere else.
-3. Open the CSV in Excel.
+1. After a scan finishes, read the `Report file` path at the bottom of the results window.
+2. Click `Open CSV` to open the report in Excel.
+3. Click `Copy path` if you want to paste the report path somewhere else.
+4. Use `Show folder` to open the report folder in File Explorer.
 
 If the scan used a folder such as `C:\Users\Example\Documents\TestDuplicates`, the report rows will show full Windows paths from that folder.
+
+## Review Results In DupliView First
+
+The `Duplicate groups` tab is usually faster than the CSV for a first review.
+
+1. Select a group to see every matching path.
+2. Use the search box to find a file name, folder, extension, or drive.
+3. Use the drive list to show only one drive, or change the sort order.
+4. Open `Coverage` if some files or folders could not be read.
 
 ## Columns To Know
 

@@ -1,6 +1,6 @@
 # First Scan
 
-Expected result: You run a small local scan and get a CSV report path you can open later.
+Expected result: You run a small local scan and get a CSV report you can open in Excel.
 
 Use a small test folder first, such as `C:\Users\Example\Documents\TestDuplicates`. This helps you see how DupliView reports results before you scan a larger place.
 
@@ -12,38 +12,51 @@ For setup and basic requirements, see the README.
 
 ## Steps
 
-1. Open DupliView.
-2. Click `Add Folder`.
+1. Open DupliView with `Run DupliView.cmd`.
+2. Click `Add folders...`.
 3. Choose `C:\Users\Example\Documents\TestDuplicates`.
-4. Check `Report destination`.
-   You can keep the default `Reports` folder or choose a different export folder.
+4. Check the location list. The folder should show `Ready` in the `Status` column.
+5. Check `Save report to`.
+   You can keep the default `Reports` folder or click `Browse...` to choose another folder.
    DupliView creates the default `Reports` folder when the scan starts.
-   If the DupliView folder is read-only, click `Choose Folder` and pick a writable place you can find later.
-5. In `Scan options`, leave `Minimum size (MB)` at the value you want for this first test.
-6. Leave `Skip empty files` checked if you do not want zero-byte files included.
-7. Check `Create error CSV` only if you want a separate report for files DupliView could not read.
-8. In `Advanced Scan Options`, leave all three boxes unchecked for a normal first scan.
-   Check them only when you need hidden files, Windows System files, or Office lock files included.
-9. Click `Start Scan`.
-10. Watch `Phase`, `Readable files`, `Skipped`, and `Duplicate groups` while the scan runs.
-11. When the scan finishes, read `Final report path`.
-12. Click `Copy Report Path` if you want to paste the report path into File Explorer, an email, or a note.
+   If the DupliView folder is read-only, click `Browse...` and pick a writable folder you can find later.
+6. Leave `Show advanced scan options` collapsed for a normal first scan. The defaults skip empty files, include no hidden or System files, and do not write a separate error CSV.
+7. Click `Start scan`.
 
-## What The Status Area Means
+## While The Scan Runs
 
-`Phase` shows what DupliView is doing now.
+The progress screen shows four phases:
 
-`Readable files` shows how many files passed the selected filters.
+- `Discovering files`
+- `Grouping by size`
+- `Comparing contents`
+- `Writing report`
 
-`Skipped` shows files that were not included because they were unreadable, empty, or below the `Minimum size (MB)` setting.
+The counts are:
 
-Files left out by `Advanced Scan Options` are not counted in `Skipped`; they are excluded before the scan counts begin.
+- `Files found`: files DupliView has seen.
+- `Eligible candidates`: files that passed the current filters.
+- `Contents compared`: same-size files whose contents have been checked.
+- `Skipped`: files left out because they were empty, too small, filtered, or unreadable.
+- `Problems`: files DupliView could not read.
+- `Duplicate groups`: shown when the groups have been calculated.
+- `Elapsed`: time since the scan started.
 
-`Duplicate groups` shows how many exact-match groups were found.
+Click `Show technical details` only if you need the detailed log. Use `Cancel scan` if you need to stop.
 
-`Final report path` shows where the CSV report was saved.
+## When The Scan Finishes
 
-`Live log` shows the scan steps as they happen. It is useful if a scan takes longer than expected.
+The results screen opens on the `Duplicate groups` tab.
+
+1. Read the summary numbers: duplicate groups, extra paths, logical extra-copy size, and files compared.
+2. Select a group in the list. Every matching path for that group appears below.
+3. Click a path to see its full location in the `Selected path` box.
+4. Use `Copy paths` if you want to paste the matching paths into an email or note.
+5. Use `Show folder` to open the folder for the selected path in File Explorer.
+6. Open the `By location` tab to see matching paths summarized by drive or folder.
+7. Open the `Coverage` tab to see whether every location could be read completely.
+8. Read the `Report file` path at the bottom of the window.
+9. Click `Open CSV` to open the report in Excel, or `Copy path` to copy the report path.
 
 ## What This Does Not Do
 

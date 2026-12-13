@@ -1,49 +1,51 @@
 # Backlog status
 
-Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test suite. "Planned" means in scope for P1 but not implemented yet. "Promoted" means the original P2 item is required for the first office operator.
+Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 77-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
+
+Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`. It is not merged and not released.
 
 | ID | Priority | Status | Notes |
 |---|---|---|---|
 | DV-001 | P0 | Baseline | Report-only, portable, local, CSV contracts covered by tests. |
-| DV-002 | P0 | Tested | Filter chain verified by 74 tests and desktop smoke; PR #5 open. |
-| DV-003 | P1 | Planned | Separate setup, running, and results views. |
-| DV-004 | P1 | Planned | Clear hierarchy, readable typography, native controls, resizing. |
-| DV-005 | P1 | Planned | Guided empty state; drag/drop only if reliable. |
-| DV-006 | P1 | Planned | Native drive picker with labels, types, readiness, refresh. |
-| DV-007 | P1 | Baseline partial | Folders and manual paths work; redesign will add drives and clearer mixing. |
-| DV-008 | P0 | Baseline partial | Exact paths deduplicated; nested roots need warning and attribution documentation. |
-| DV-009 | P1 | Planned | Refresh and validate unavailable roots. |
-| DV-010 | P1 | Planned | Collapsed advanced settings with summary and reset. |
-| DV-011 | P1 | Planned | Plain-language independent filter descriptions. |
-| DV-012 | P1 | Baseline partial | Output folder validation, lazy default, no overwrite work; redesign adds readable path and copy. |
-| DV-013 | P1 | Planned | Real phases, elapsed time, truthful progress. |
-| DV-014 | P1 | Baseline partial | Cancel and close confirmation work; redesign adds cancelling state and terminal clarity. |
-| DV-015 | P1 | Planned | Technical log behind an expander. |
-| DV-016 | P1 | Planned | Groups, extra paths, logical extra-copy bytes, coverage. |
-| DV-017 | P1 | Planned | Open CSV, show report folder, copy path. |
-| DV-018 | P1 | Planned | No duplicates, partial coverage, failure, output failure states. |
-| DV-019 | P2 promoted | Planned | Native grouped result viewer. |
-| DV-020 | P2 promoted | Planned | Search, sort, filter with filtered versus global counts. |
-| DV-021 | P2 promoted | Planned | Copy paths and reveal in Explorer with existence checks. |
-| DV-022 | P2 | Deferred | Optional subfolder or file-type filters require new scan semantics approval. |
-| DV-023 | P2 | Deferred | Recent locations or presets are opt-in and out of P1. |
-| DV-024 | P0 | Investigating | Junction, symlink, mount point, hard-link, and alias policy needs controlled tests. No semantic change without approval. |
-| DV-025 | P0 | Investigating | Cloud placeholder hydration risk. No claim of prevention without a verified policy. |
-| DV-026 | P1 | Planned | Coverage breakdown: exclusions, inaccessible roots, hash failures, output errors. |
-| DV-027 | P2 | Planned | Measure scale; targeted fixes only if essential. |
-| DV-028 | P2 | Deferred | Presets are out of P1. |
-| DV-029 | P2 promoted | Planned | By drive and folder matching-content summaries. |
+| DV-002 | P0 | Tested | Filter chain verified by the baseline tests and desktop smoke; filter PR #5 remains open. |
+| DV-003 | P1 | Done | Setup, running, and results are separate views. |
+| DV-004 | P1 | Done | System fonts and colors, grouped cards, clear headings, resizable layout. |
+| DV-005 | P1 | Done | Empty location list, privacy reminder, disabled Start with footer guidance. Drag and drop is not implemented. |
+| DV-006 | P1 | Done | Drive picker with path, label, type, status, and refresh. Network drives are not contacted while the list is built. |
+| DV-007 | P1 | Done | Drives, folders, and manual paths can be mixed in one location list. |
+| DV-008 | P0 | Done | Exact paths are deduplicated. Overlapping roots are kept and warned about. |
+| DV-009 | P1 | Done | Status refreshes on setup entry and before start. Missing or unavailable locations block Start. |
+| DV-010 | P1 | Done | Advanced settings are collapsed, summarized, and resettable. |
+| DV-011 | P1 | Done | Attribute options have independent plain-language descriptions. |
+| DV-012 | P1 | Done | Report folder is validated, the default is created lazily, the path is visible and copyable, and existing reports are not overwritten. |
+| DV-013 | P1 | Done | Four real phases, observed counts, elapsed time, and honest "not calculated yet" states. |
+| DV-014 | P1 | Done | Cancel scan, cancelling state, close confirmation, and stopped-results outcome. |
+| DV-015 | P1 | Done | Technical log is behind `Show technical details` on the progress screen. |
+| DV-016 | P1 | Done | Duplicate groups, extra paths, logical extra-copy size, and files compared. |
+| DV-017 | P1 | Done | Open CSV, show report folder, and copy report path are explicit output actions. |
+| DV-018 | P1 | Done | No duplicates, partial coverage, failure, cancellation, and report-write failure have separate messages. |
+| DV-019 | P2 promoted | Done | Native grouped results grid with a master path list and selected-path preview. |
+| DV-020 | P2 promoted | Done | Search, drive filter, sort, filtered versus global group count, and clear filters. |
+| DV-021 | P2 promoted | Done | Copy paths and reveal in Explorer with literal paths and existence checks. |
+| DV-022 | P2 | Deferred | Subfolder or file-type filters require new scan semantics approval. |
+| DV-023 | P2 | Deferred | Recent locations or presets are out of scope. |
+| DV-024 | P0 | Investigating | Junction, symlink, mount point, hard-link, and alias policy needs controlled tests. No semantic change without owner approval. |
+| DV-025 | P0 | Investigating | Cloud placeholder hydration risk is disclosed but not prevented or measured. |
+| DV-026 | P1 | Done | Coverage separates scope, intentional exclusions, problems, and unknown inaccessible subtree size. Output error-report state is also shown. |
+| DV-027 | P2 | Partial | The view is virtualized and was exercised with 1,203 groups. Large-share scale and memory use are not measured. |
+| DV-028 | P2 | Deferred | Presets are out of scope. |
+| DV-029 | P2 promoted | Done | `By location` summarizes matching paths by drive or folder and can show the matching groups. |
 | DV-030 | P2 | Deferred | Inventory comparison needs a separate engine and denominator design. |
-| DV-031 | P3 | Deferred | Pause/resume and checkpoints. |
-| DV-032 | P2 | Deferred | Open previous CSV offline, marked stale. |
-| DV-033 | P2 | Deferred | Separate human-readable summary export. |
-| DV-034 | P0 | Planned | Keyboard, focus, Narrator, high contrast, DPI, long labels and paths. |
-| DV-035 | P1 | In progress | Two concepts produced; two actual screenshot critique cycles pending. |
-| DV-036 | P2 | Partial | Privacy reminder planned in setup and results; no redacted export in P1. |
-| DV-037 | P2 | Deferred | Native viewer displays data safely; CSV formula handling unchanged. |
-| DV-038 | P2 promoted | Planned | Scalable results and drive-by-drive summaries. |
-| DV-039 | P3 | Deferred | Optional diagnostics. |
-| DV-040 | P1 | Planned | Small built-in help and privacy guidance. |
-| DV-041 | P2 | Investigating | Files changing mid-scan; report uncertainty rather than false duplicates. |
-| DV-042 | P2 | Planned | Label logical path-based bytes, not physical reclaimable space. |
-| DV-043 | P3 | Deferred | Low-impact or background mode. |
+| DV-031 | P3 | Deferred | Pause and resume are not implemented. |
+| DV-032 | P2 | Deferred | Opening a previous CSV offline is not implemented. |
+| DV-033 | P2 | Deferred | A separate human-readable summary export is not implemented. |
+| DV-034 | P0 | Partial | Access keys, tab order, accessible names, and minimum-size reachability exist. Narrator, high contrast, and high DPI are not tested on target hardware. |
+| DV-035 | P1 | Done | Two competing concepts and two screenshot-based review cycles are recorded in `DESIGN_REVIEW.md`. |
+| DV-036 | P2 | Done | Setup has a path-privacy reminder and Help repeats the sharing caution. No redacted export in this candidate. |
+| DV-037 | P2 | Deferred | The native viewer displays data safely; CSV formula handling is unchanged. |
+| DV-038 | P2 promoted | Partial | Results are virtualized and location summaries exist. Scale is not proven beyond the synthetic 1,203-group run. |
+| DV-039 | P3 | Deferred | Optional diagnostics are not implemented. |
+| DV-040 | P1 | Done | Built-in Help covers setup, progress, results, coverage, report-only behavior, and privacy. |
+| DV-041 | P2 | Investigating | Files changing mid-scan are still a known uncertainty. The UI does not claim a consistent snapshot. |
+| DV-042 | P2 | Done | The results label says `Logical extra-copy size` and explains that it is not guaranteed recoverable storage. |
+| DV-043 | P3 | Deferred | Low-impact or background mode is not implemented. |
