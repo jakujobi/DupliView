@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 
-Status: synthesized from four completed independent reviews. The accessibility and WinForms technical review is still being finalized; its findings will be integrated before any implementation pass begins. This document does not authorize a merge or a release.
+Status: synthesized from all five independent reviews. The plan is a proposal; implementation has not started. No merge or release is authorized.
 
 ## Sources
 
@@ -10,7 +10,7 @@ Status: synthesized from four completed independent reviews. The accessibility a
 - `reviews/UX_USABILITY_REVIEW.md`
 - `reviews/ADVERSARIAL_REVIEW.md`
 - `reviews/DESIGN_RESEARCH_REVIEW.md`
-- Pending: `reviews/ACCESSIBILITY_TECHNICAL_REVIEW.md`
+- `reviews/ACCESSIBILITY_TECHNICAL_REVIEW.md`
 
 All reviews inspected the six product screenshots, the eleven cycle-2 screenshots, and the UI source. None used real office data, and none performed user testing, Narrator, high-contrast, or scaled-DPI verification.
 
@@ -26,6 +26,7 @@ The UI is not yet modern in the Windows 11 sense, and it is not yet trustworthy 
 4. Coverage reports counts but does not name the location that failed.
 5. Repeated chrome, etched GroupBoxes, dense grids, and a wall-of-text Help make it read as an older utility.
 6. Accessibility remains an intention, not evidence.
+7. Keyboard behavior has concrete defects: all three results grids trap Tab, Escape closes the main window, the flat primary buttons may not show focus, and setup/dialog feedback is neither persistent nor announced.
 
 ## Priority definitions
 
@@ -37,30 +38,34 @@ The UI is not yet modern in the Windows 11 sense, and it is not yet trustworthy 
 
 ### P0-1 Fit the window to the real work area and decide the supported minimum
 
-Evidence: `src/DupliView.UI.ps1` sets `ClientSize` 1120x760 and `MinimumSize` 980x720 with no `Screen.WorkingArea` clamp. `DESIGN.md` targets 960x680, so design and code already disagree. A 1366x768 laptop at 125% has roughly 582 effective pixels of work-area height; a 1920x1080 display at 150% has roughly 688. The default and minimum can open with the footer offscreen. At minimum size, setup puts scan settings below the fold and the results path list clips its third row.
+Evidence: `src/DupliView.UI.ps1` sets `ClientSize` 1120x760 and `MinimumSize` 980x720 with no `Screen.WorkingArea` clamp. `DESIGN.md` targets 960x680, so design and code already disagree. A headless `Form.Scale` check shows `MinimumSize` grows to about 1221x890 at 125% and 1470x1080 at 150%, so the minimum itself does not fit a 1366x768 or 1920x1080 laptop. The results panel has `AutoScroll=false`, so it has no fallback when content exceeds the window. The footer is a fixed 54px row whose action strip grows with DPI. At minimum size, setup puts scan settings below the fold and the results path list clips its third row.
 
 Changes:
 
 - Compute the target monitor work area at startup, clamp the outer window to it, and center it.
 - Choose and document a real supported minimum that fits the smallest target display at its scaling. Do not simply lower the number without checking both states.
+- Make the results view scrollable or responsive at short heights, and keep footer actions reachable at every supported size.
 - Recover vertical space with P0-4 and P0-5 before shrinking the layout.
 - Keep maximize available and the native frame intact.
 
-Verification: launch on a 1366x768 display at 100% and 125%, and a 1920x1080 display at 150%; confirm footer actions are visible, setup can reach every setting, and results shows usable rows.
+Verification: launch on a 1366x768 display at 100% and 125%, and a 1920x1080 display at 150%; confirm footer actions are visible, setup can reach every setting, and results shows usable rows. Capture screenshots at 100%, 125%, 150%, and 200%.
 
 ### P0-2 Disambiguate report actions, file actions, and access keys
 
-Evidence: results has `Copy paths` and `Show folder` in the detail pane and `Copy path` and `Show folder` in the footer with different targets. Access keys collide: `&Open CSV` and `Cl&ose` both use O, `Copy &path` and `Copy &paths` both use P, and `Show &folder` appears twice. The footer `Close` duplicates the title bar X.
+Evidence: results has `Copy paths` and `Show folder` in the detail pane and `Copy path` and `Show folder` in the footer with different targets. Access keys collide: `&Open CSV` and `Cl&ose` both use O, `Copy &path` and `Copy &paths` both use P, and `Show &folder` appears twice plus `Clear &filters` uses F. `Form.CancelButton` is wired to `Close`, so Escape closes the main window outside a running scan. All three results grids leave `StandardTab=false`, so Tab walks cells and never leaves the read-only grid. The drive picker sets no `AcceptButton` or `CancelButton`, and its buttons have no mnemonics. The footer uses `RightToLeft` flow but add-order tab indexes, so Tab runs opposite the visual order.
 
 Changes:
 
 - Rename report actions to `Show report folder` and `Copy report path`, and place them next to the report path.
-- Keep `Copy paths` and `Show folder` scoped to the selected group or path in the detail pane.
+- Rename detail actions to `Show path folder` and `Copy group paths`; keep them scoped to the selected group or path.
 - Remove the footer `Close`; the title bar already closes the window.
-- Assign unique access keys across the whole results view.
-- Add a source test that fails on duplicate access keys within a screen.
+- Remove `Form.CancelButton` from the main form and handle Escape contextually: dialogs dismiss, running prompts as today, setup and results do nothing or return focus to the state heading.
+- Set `StandardTab=true` on all three results grids.
+- Assign unique access keys from one documented table per state, and add a Pester test that fails on duplicates across visible controls.
+- Set explicit `TabIndex` on footer and dialog action buttons so keyboard order matches visual order. Add `AcceptButton`/`CancelButton` and mnemonics to the drive picker and manual path dialog.
+- Set `AcceptButton=Start scan` on setup only, and clear it when the scan starts.
 
-Verification: keyboard-only pass over every results control; click each action and confirm its target; source test for duplicate keys.
+Verification: keyboard-only pass over setup, scan, results, tabs, filters, copy, and close; confirm no trap, no unintended close, unique Alt keys, and Enter/Escape behavior in every dialog. Source tests for `StandardTab`, mnemonic uniqueness, and button labels.
 
 ### P0-3 Explain group identity and the no-original rule at the decision point
 
@@ -163,13 +168,14 @@ Evidence: adding a duplicate location sets a message and immediately clears it i
 
 Changes:
 
-- Use a persistent, wrapping, auto-sizing message area in the locations card.
-- Do not clear a user-triggered message in the same event that adds a location.
-- Mark and select the offending location when Start validation fails.
-- Validate manual paths inside the dialog and keep it open on failure.
-- Accept a highlighted drive row as well as checked rows; explain `Not checked`.
+- Use a persistent, wrapping, auto-sizing message area per card, or one status region above the content.
+- Do not clear a user-triggered message in the same event that adds a location; keep it until the next successful action. Do not replace a duplicate or add error with a generic validation error.
+- Mark and select the offending location when Start validation fails; move export-folder errors next to the report folder field.
+- Set `AccessibleName`, `AccessibleRole=Alert`, and `LiveSetting` (`Assertive` for errors, `Polite` for routine validation) on message labels. Set `StartScanButton.AccessibleDescription` to the current disabled reason.
+- Add accessible names and descriptions to the setup locations list and drive-picker list.
+- Map raw exception text to plain language with a next step, and keep technical detail in a copyable secondary area.
 
-Verification: duplicate add, long UNC path, two overlapping roots, invalid manual path, keyboard-only dialogs.
+Verification: duplicate add, long UNC path, two overlapping roots, invalid manual path, unwritable report folder, and keyboard-only dialogs. Confirm messages survive state refresh, wrap instead of clipping, and are announced by Narrator.
 
 ### P0-11 Quiet the launcher and align cancellation copy
 
@@ -186,17 +192,21 @@ Verification: double-click launch and close; cancelled scan; report-write failur
 
 ### P0-12 Verify accessibility before claiming it
 
-Evidence: the app uses native controls, system colors, `AutoScaleMode.Dpi`, and accessible names, but has no high-contrast branch, no per-monitor DPI configuration, and no Narrator, keyboard-only, high-contrast, or scaled-DPI evidence. `AutoScaleMode.Dpi` alone is not per-monitor awareness under the PowerShell host.
+Evidence: the app uses native controls, system colors, `AutoScaleMode.Dpi`, and accessible names, but has no high-contrast branch, no per-monitor DPI configuration, no `EnableVisualStyles` call, and no Narrator, keyboard-only, high-contrast, or scaled-DPI evidence. `AutoScaleMode.Dpi` alone is not per-monitor awareness under the PowerShell host. The flat primary buttons use `BorderSize=0` with no focus paint, and the focused Close button shows no visible focus cue in the Help screenshot. Dialogs have no `AutoScaleMode`, and ListView columns and DataGridView row/header heights do not scale.
 
 Changes:
 
 - Decide and implement DPI awareness for the PowerShell host, or document the limitation honestly.
+- Add `Application.EnableVisualStyles()` and `SetCompatibleTextRenderingDefault($false)` before any control is created, as a tested spike; revert if the host does not honor it or the layout regresses.
 - Branch on `SystemInformation.HighContrast` and use native rendering for buttons, grids, and cards.
-- Verify focus order, focus visibility, access-key uniqueness, and screen-reader names, values, and states.
-- Test 100%, 125%, 150%, and 200%, the four contrast themes, Narrator, and text-only scaling on target hardware.
+- Confirm and fix visible focus on every primary button, at 100% and 150%, in default and at least two contrast themes. Use a standard button or an explicit focus border rather than relying on a zero-border flat style.
+- Add `AutoScaleMode` and `AutoScaleDimensions` to Help, manual path, and drive picker dialogs; replace absolute rows with AutoSize/Percent rows.
+- Scale ListView columns and DataGridView header/row heights with DPI, or allow auto-size.
+- Add live announcements for results outcome, progress phase changes, cancellation, copy success, and filter counts, with `LiveSetting` and a UIA notification fallback. Put the outcome summary in the tabs' `AccessibleDescription`.
 - Replace `GrayText` for essential text; compute primary-button contrast against the actual accent.
+- Verify focus order, focus visibility, access-key uniqueness, and screen-reader names, values, and states.
 
-Verification: recorded checklist and screenshots; accessibility report findings integrated.
+Verification: recorded checklist and screenshots at 100%, 125%, 150%, and 200%, the four contrast themes, Narrator, keyboard-only, and text-only scaling on target hardware.
 
 ## P1 work packages
 
@@ -243,12 +253,13 @@ This order fixes user-facing ambiguity before changing the visual system, keeps 
 
 ## Verification gate before calling the redesign finished
 
-- Pester suite passes, including new tests for access-key uniqueness, action scoping, compact layout, and no-original copy.
+- Pester suite passes, including new tests for access-key uniqueness, action scoping, `StandardTab`, compact layout, and no-original copy.
 - Portable package rebuilt and launched from the real launcher, with no console window on success.
 - Full desktop flow recaptured at normal and minimum size.
 - 100%, 125%, 150%, and 200% scaling checked on 1366x768 and 1920x1080.
-- Keyboard-only pass through setup, progress, results, Help, and close confirmation.
-- Narrator pass over the same flows, including dynamic status changes.
+- Keyboard-only pass through setup, progress, results, Help, and close confirmation; no Tab trap and no unintended Escape close.
+- Narrator pass over the same flows, including dynamic status changes and result outcomes.
+- Every primary button shows a visible focus cue at 100% and 150%, in default and at least two contrast themes.
 - Four Windows contrast themes checked.
 - Cancelled, no-duplicates, partial-coverage, report-write-failure, and scan-failure states inspected.
 - Network share and disconnected mapped drive behavior observed, or explicitly documented as untested.
@@ -264,17 +275,19 @@ This order fixes user-facing ambiguity before changing the visual system, keeps 
 
 ## Traceability
 
-| Theme | Visual | UX | Adversarial | Research |
-|---|---|---|---|---|
-| Window fit / minimum size | Finding 4 | Finding 8 | Finding 8 | P0-1 |
-| Ambiguous report actions | - | Finding 2 | Finding 3 | P0-4 |
-| No-original / group identity | - | Finding 3 | Finding 1 | P0-5 |
-| Coverage not actionable | - | Finding 4 | Finding 2 | P1-5 |
-| Classic chrome / hierarchy | Findings 1, 2, 5 | Finding 15 | Finding 5 | P0-2, P0-3 |
-| Results table noise | Finding 2 | Finding 17 | Finding 7 | P0-5 |
-| Progress density | - | - | Finding 11 | P0-6 |
-| Help wall of text | Finding 3 | Finding 14 | Finding 6 | P1-3 |
-| Setup feedback | - | Finding 5 | - | - |
-| Launcher console | - | Finding 1 | - | - |
-| Accessibility evidence | - | - | Finding 4 | P1-4 |
-| Network freeze | - | Finding 7 | Finding 9 | - |
+| Theme | Visual | UX | Adversarial | Research | Accessibility |
+|---|---|---|---|---|---|
+| Window fit / minimum size | Finding 4 | Finding 8 | Finding 8 | P0-1 | Findings 1, 12 |
+| Ambiguous report actions | - | Finding 2 | Finding 3 | P0-4 | Finding 5 |
+| No-original / group identity | - | Finding 3 | Finding 1 | P0-5 | Finding 14 |
+| Coverage not actionable | - | Finding 4 | Finding 2 | P1-5 | Findings 13, 14 |
+| Classic chrome / hierarchy | Findings 1, 2, 5 | Finding 15 | Finding 5 | P0-2, P0-3 | Finding 10 |
+| Results table noise | Finding 2 | Finding 17 | Finding 7 | P0-5 | Finding 13 |
+| Progress density | - | - | Finding 11 | P0-6 | Finding 7 |
+| Help wall of text | Finding 3 | Finding 14 | Finding 6 | P1-3 | Findings 10, 12 |
+| Setup feedback | - | Finding 5 | - | - | Findings 6, 15, 17 |
+| Launcher console | - | Finding 1 | - | - | Open question 10 |
+| Accessibility evidence | - | - | Finding 4 | P1-4 | All findings |
+| Keyboard traps / Escape | - | - | - | P1-1 | Findings 2, 3, 8 |
+| Focus visibility | - | - | - | P1-2 | Finding 9 |
+| Network freeze | - | Finding 7 | Finding 9 | - | Finding 4 |
