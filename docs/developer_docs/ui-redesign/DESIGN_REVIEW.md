@@ -38,15 +38,17 @@ Reviewed: rebuilt package, full synthetic scan, By location, Coverage, Help, min
 
 Findings:
 
-- At minimum height, the results path list has very little room and setup requires scrolling to reach scan settings.
-- The results grid shows a horizontal scrollbar at the minimum width.
+- At minimum height, the results split was only 180 pixels tall, and the detail pane's fixed rows left the path list with only its header.
+- The results grid showed a horizontal scrollbar at the minimum width because six fixed-width columns did not fit.
 - The drive picker intentionally reports network drives as `Not checked`, but this was not exercised with a real unavailable mapped drive.
 - High DPI, high contrast, and Narrator were not available for direct testing.
 
 Fixes and decisions:
 
-- Kept the known minimum-size limitation and documented it in README, Help text, Troubleshooting, and the release checklist.
-- Confirmed the main actions remain reachable at minimum size.
+- Set the group grid to fill the available width with weighted columns, removing the horizontal scrollbar.
+- Added compact detail mode below 240 pixels of split height: hide the group metadata and path hint, keep the title, selected-path preview, and path actions.
+- Verified the minimum-size path list now shows three rows, with the third clipped, instead of no rows.
+- Kept the remaining minimum-height limitation documented in README, Troubleshooting, and the release checklist.
 - Recorded the network and accessibility gaps as review blockers for release.
 
 ## Remaining risks

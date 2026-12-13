@@ -16,7 +16,8 @@
 - Added collapsed advanced settings with summaries and reset, a report-folder picker, a built-in Help dialog, and a path-privacy reminder.
 - Split the UI into `src/DupliView.UI.*.ps1` modules while keeping the scanner and CSV contract in `src/DupliView.Core.ps1`.
 - Added six documented screenshots and updated the user guides, release checklist, and packaging manifest.
-- Expanded the Pester suite from 74 to 77 tests, including UI state, progress, results, setup validation, drive records, help, and packaging coverage.
+- Made the duplicate-group columns fill the available width and added compact results detail at short heights.
+- Expanded the Pester suite from 74 to 79 tests, including UI state, progress, results, setup validation, drive records, help, compact layout, and packaging coverage.
 
 The UI redesign is a review candidate on the `ui-ux-redesign` branch. It is not merged and not released.
 

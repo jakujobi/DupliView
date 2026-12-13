@@ -199,7 +199,7 @@ The GUI exposes the common options directly. The script configuration remains us
 ## Known Limitations
 
 - The redesigned UI is a review candidate on the `ui-ux-redesign` branch, not a released version.
-- At the minimum window size, the results path list has very little vertical space. Enlarging the window is recommended for comparing long path lists.
+- At the minimum window size, the results detail pane is compact: group metadata and the double-click hint are hidden, and the path list still has limited height. Enlarging the window is recommended for comparing long path lists.
 - Whole-drive scanning can take a long time and may include junctions, mount points, or cloud placeholders depending on Windows and policy. Those behaviors are not certified by this branch.
 - Disconnected network drives are not queried while the drive picker is being built. Adding or scanning a network path can still wait for Windows to answer.
 - Locked or unreadable files may be skipped.

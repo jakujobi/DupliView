@@ -85,7 +85,7 @@ Open `Coverage` to see which exclusions applied and whether any location could n
 
 ## The results are hard to read in a small window
 
-At the minimum window size, the path list under a duplicate group has very little height. Enlarge the window, or use `Copy paths` and review the CSV in Excel. This is a known layout limitation of the review candidate.
+At the minimum window size, the results detail pane hides the group metadata and the double-click hint so the path list keeps some height. The path list is still short. Enlarge the window, or use `Copy paths` and review the CSV in Excel.
 
 ## What this does not do
 

@@ -9,7 +9,7 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-001 | P0 | Baseline | Report-only, portable, local, CSV contracts covered by tests. |
 | DV-002 | P0 | Tested | Filter chain verified by the baseline tests and desktop smoke; filter PR #5 remains open. |
 | DV-003 | P1 | Done | Setup, running, and results are separate views. |
-| DV-004 | P1 | Done | System fonts and colors, grouped cards, clear headings, resizable layout. |
+| DV-004 | P1 | Done | System fonts and colors, grouped cards, clear headings, resizable layout, fill-width result columns, and compact detail mode at short heights. |
 | DV-005 | P1 | Done | Empty location list, privacy reminder, disabled Start with footer guidance. Drag and drop is not implemented. |
 | DV-006 | P1 | Done | Drive picker with path, label, type, status, and refresh. Network drives are not contacted while the list is built. |
 | DV-007 | P1 | Done | Drives, folders, and manual paths can be mixed in one location list. |
@@ -39,7 +39,7 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-031 | P3 | Deferred | Pause and resume are not implemented. |
 | DV-032 | P2 | Deferred | Opening a previous CSV offline is not implemented. |
 | DV-033 | P2 | Deferred | A separate human-readable summary export is not implemented. |
-| DV-034 | P0 | Partial | Access keys, tab order, accessible names, and minimum-size reachability exist. Narrator, high contrast, and high DPI are not tested on target hardware. |
+| DV-034 | P0 | Partial | Access keys, tab order, accessible names, and minimum-size reachability exist. Compact results mode is verified at 96 DPI. Narrator, high contrast, and high DPI are not tested on target hardware. |
 | DV-035 | P1 | Done | Two competing concepts and two screenshot-based review cycles are recorded in `DESIGN_REVIEW.md`. |
 | DV-036 | P2 | Done | Setup has a path-privacy reminder and Help repeats the sharing caution. No redacted export in this candidate. |
 | DV-037 | P2 | Deferred | The native viewer displays data safely; CSV formula handling is unchanged. |

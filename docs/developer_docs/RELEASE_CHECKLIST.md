@@ -6,11 +6,11 @@ Use this checklist before publishing a DupliView ZIP.
 
 Status: implementation and screenshot review on branch `ui-ux-redesign` as of 2026-12-13. Not merged and not released.
 
-The redesign branch changes the interface, adds `src/DupliView.UI.*.ps1` modules, and extends the packaging manifest with four new screenshots. Before this branch can become a release:
+The redesign branch changes the interface, adds `src/DupliView.UI.*.ps1` modules, and extends the packaging manifest with six screenshots. Before this branch can become a release:
 
 - [ ] Owner approves the interface and the branch merge.
 - [ ] The full release checklist below is rerun on the merged branch.
-- [ ] Minimum-window results layout is either fixed or accepted as a documented limitation.
+- [x] Minimum-window results layout improved with compact detail chrome and fill-width group columns; the remaining path-list height is documented.
 - [ ] Network add and scan wait behavior is exercised with an unavailable mapped drive.
 - [ ] High DPI, high contrast, and Narrator behavior are checked on target office hardware.
 - [ ] Reparse point, hard link, and cloud placeholder behavior is tested or explicitly accepted as unknown.
@@ -99,7 +99,7 @@ Check:
 - If the app folder is read-only, choosing another report folder still lets the scan start.
 - The window stays responsive during a scan.
 - The final CSV opens in Excel or a text editor.
-- At the minimum window size, the main actions remain reachable and the results window remains usable, with the known path-list height limitation documented.
+- At the minimum window size, the main actions remain reachable, the group columns fit without a horizontal scrollbar, the detail pane hides its metadata and hint rows, and the remaining path-list height limitation is documented.
 
 ## Safety Check
 

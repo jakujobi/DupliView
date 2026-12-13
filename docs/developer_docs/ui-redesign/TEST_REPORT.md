@@ -10,7 +10,7 @@ Status: review candidate. Not merged and not released.
 
 ## Summary
 
-- Automated suite: 77 passed, 0 failed, 0 skipped.
+- Automated suite: 79 passed, 0 failed, 0 skipped.
 - Baseline suite before the redesign: 74 passed.
 - Desktop flow exercised with a portable package and synthetic fixtures only.
 - Final portable package contains 38 files and passed a launch and close smoke test.
@@ -40,10 +40,10 @@ Final result:
 
 ```text
 Tests completed in 45.47s
-Tests Passed: 77, Failed: 0, Skipped: 0, Pending: 0, Inconclusive: 0
+Tests Passed: 79, Failed: 0, Skipped: 0, Pending: 0, Inconclusive: 0
 ```
 
-A prior run reported 76 passed and 1 failed. The failure was a stale documentation assertion that still expected the old phrase `single-screen Windows Forms utility` in `docs/SCREENSHOTS.md`. The assertion was updated to check the new three-state screenshot document and the setup and completed-scan images. The suite then passed 77/77.
+A prior run reported 76 passed and 1 failed. The failure was a stale documentation assertion that still expected the old phrase `single-screen Windows Forms utility` in `docs/SCREENSHOTS.md`. The assertion was updated to check the new three-state screenshot document and the setup and completed-scan images. The suite then passed 77/77 before the later layout tests were added.
 
 ### Covered areas
 
@@ -73,17 +73,18 @@ The desktop flow was exercised through a portable package with the synthetic fix
 | By location | `07-results-by-location.png` | Drive and folder summaries render |
 | Coverage | `08-results-coverage.png` | Scope, exclusions, problems, and unknown subtree size render |
 | Help | `09-help-dialog.png` | Workflow and privacy text wrap correctly; Close is focused |
-| Minimum results | `10-results-minimum-size.png` | Main actions remain reachable; path list height is limited |
+| Minimum results | `10-results-minimum-size.png` | Main actions reachable; group columns fit; detail pane compact; path list shows three rows with the third clipped |
 | Minimum setup | `11-setup-minimum-size.png` | Set or: scan settings require scrolling at the minimum height |
 
 Fixture totals: 2,417 files, 29,930,381 bytes. The scan compared 2,409 files and found 1,203 duplicate groups with 1,204 extra paths. The logical extra-copy estimate was 14.4 MiB.
 
 ### Package checks
 
-- `DupliView-ui-test.5.zip` was the package used for the full desktop flow. It contained 34 files.
-- `DupliView-ui-test.6.zip` was rebuilt after the documentation and image changes. It contains 38 files, including all seven UI modules and six screenshots.
+- `DupliView-ui-test.5.zip` was the package used for the first full desktop flow. It contained 34 files.
+- `DupliView-ui-test.6.zip` was rebuilt after the documentation and image changes. It contained 38 files.
+- `DupliView-ui-test.13.zip` is the final layout-fix package. It contains 38 files, all seven UI modules, and six screenshots.
 - The extracted `ui-test.6` package launched with a `DupliView` main window and exited cleanly with code 0 after `CloseMainWindow`.
-- The flow was not recaptured from `ui-test.6` because the changes after `ui-test.5` were documentation, tests, and packaging metadata. The scanner and UI source were unchanged.
+- The full desktop flow was recaptured from `ui-test.13` after the compact-layout change. The path list measured 82 pixels tall at the minimum window size and showed three rows, with the third clipped.
 
 ## Screenshot Review
 
@@ -96,6 +97,7 @@ Two review cycles were completed. The defects found and fixed are recorded in `D
 - Added `Escape` handling through the close confirmation path.
 - Prevented the drive picker from querying disconnected network drives.
 - Kept the report destination path visible and copyable.
+- Made the group grid columns fill the available width and collapse detail metadata and the path hint at short heights.
 
 ## Known Gaps
 
@@ -108,4 +110,4 @@ These items are not verified by this report:
 - Actual recovery of disk space. The extra-copy size is a logical estimate only.
 - User testing with office staff. The review is an expert walkthrough, not formative user research.
 
-The minimum-window results layout and the network add/scan wait are documented limitations, not hidden behavior.
+The remaining minimum-window path-list height and the network add/scan wait are documented limitations, not hidden behavior.
