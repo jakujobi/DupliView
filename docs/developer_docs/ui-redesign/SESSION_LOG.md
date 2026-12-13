@@ -39,3 +39,10 @@ The first harness runs appeared to ignore the new code. The harness launches a h
 **Known limits**
 
 The minimum-size path list shows three rows with the third clipped, and setup still requires scrolling to reach scan settings. The compact threshold is in pixels, so high-DPI behavior still needs a target-hardware check.
+
+**Commits and push**
+
+- `bd9a50c fix(ui): compact results detail at short heights`
+- `6db258d docs: record compact results layout verification`
+- `a96543b docs: update backlog test count`
+- Pushed to `origin/ui-ux-redesign`. Not merged and not released.
