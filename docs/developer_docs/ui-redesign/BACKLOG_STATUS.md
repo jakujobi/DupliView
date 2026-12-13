@@ -1,6 +1,6 @@
 # Backlog status
 
-Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 77-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
+Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 79-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
 
 Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`. It is not merged and not released.
 
