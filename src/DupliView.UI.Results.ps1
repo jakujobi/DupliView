@@ -204,6 +204,17 @@ function New-DupliViewResultsView {
     $splitContainer.Margin = New-DupliViewPadding 0 4 0 0
     [void] $groupsLayout.Controls.Add($splitContainer, 0, 2)
 
+    # Keep the detail pane compact when the results area is short. The split
+    # container resizes with the window, so this also covers live resizing.
+    $splitContainer.Add_SizeChanged({
+        param($sender, $eventArgs)
+
+        $state = $script:DupliViewResultsState
+        if ($state) {
+            Update-DupliViewResultsLayout -Context $state.Context
+        }
+    })
+
     $groupsGrid = New-Object System.Windows.Forms.DataGridView
     $groupsGrid.Dock = 'Fill'
     $groupsGrid.VirtualMode = $true
@@ -214,7 +225,7 @@ function New-DupliViewResultsView {
     $groupsGrid.MultiSelect = $false
     $groupsGrid.SelectionMode = [System.Windows.Forms.DataGridViewSelectionMode]::FullRowSelect
     $groupsGrid.RowHeadersVisible = $false
-    $groupsGrid.AutoSizeColumnsMode = [System.Windows.Forms.DataGridViewAutoSizeColumnsMode]::None
+    $groupsGrid.AutoSizeColumnsMode = [System.Windows.Forms.DataGridViewAutoSizeColumnsMode]::Fill
     $groupsGrid.ColumnHeadersHeightSizeMode = [System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode]::DisableResizing
     $groupsGrid.ColumnHeadersHeight = 30
     $groupsGrid.RowTemplate.Height = 28
@@ -226,28 +237,19 @@ function New-DupliViewResultsView {
     [void] $splitContainer.Panel1.Controls.Add($groupsGrid)
 
     $groupColumns = @(
-        @{ Name = 'Group'; Header = 'Group'; Weight = 12; Align = 'MiddleLeft' },
-        @{ Name = 'FileName'; Header = 'File name'; Weight = 44; Align = 'MiddleLeft' },
+        @{ Name = 'Group'; Header = 'Group'; Weight = 16; Align = 'MiddleLeft' },
+        @{ Name = 'FileName'; Header = 'File name'; Weight = 40; Align = 'MiddleLeft' },
         @{ Name = 'Size'; Header = 'Size'; Weight = 13; Align = 'MiddleRight' },
         @{ Name = 'Copies'; Header = 'Copies'; Weight = 11; Align = 'MiddleRight' },
         @{ Name = 'ExtraSize'; Header = 'Extra size'; Weight = 16; Align = 'MiddleRight' },
-        @{ Name = 'Drives'; Header = 'Drives'; Weight = 20; Align = 'MiddleLeft' }
+        @{ Name = 'Drives'; Header = 'Drives'; Weight = 14; Align = 'MiddleLeft' }
     )
-
-    $columnWidths = @{
-        Group = 60
-        FileName = 210
-        Size = 78
-        Copies = 56
-        ExtraSize = 88
-        Drives = 66
-    }
 
     foreach ($columnDefinition in $groupColumns) {
         $column = New-Object System.Windows.Forms.DataGridViewTextBoxColumn
         $column.Name = $columnDefinition.Name
         $column.HeaderText = $columnDefinition.Header
-        $column.Width = $columnWidths[$columnDefinition.Name]
+        $column.FillWeight = $columnDefinition.Weight
         $column.MinimumWidth = 40
         $column.SortMode = [System.Windows.Forms.DataGridViewColumnSortMode]::NotSortable
         $column.DefaultCellStyle.Alignment = $columnDefinition.Align
@@ -734,6 +736,13 @@ function Update-DupliViewResultsLayout {
     if ($distance -ne $split.SplitterDistance) {
         $split.SplitterDistance = $distance
     }
+
+    # The results area is only about 180 pixels tall at the minimum window
+    # size. The metadata and hint rows would leave the path list with just its
+    # header, so collapse them when space is short.
+    $compact = $split.Height -lt 240
+    $Context.GroupDetailMetaLabel.Visible = -not $compact
+    $Context.PathHintLabel.Visible = -not $compact
 }
 
 function Set-DupliViewSelectedPathPreview {

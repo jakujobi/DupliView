@@ -1491,6 +1491,31 @@ Describe 'DupliView GUI refresh' {
         $view.Tabs.TabPages.Count | Should Be 3
     }
 
+    It 'compacts the results detail pane when the split is short' {
+        $split = New-Object System.Windows.Forms.SplitContainer
+        $split.Width = 892
+        $split.Height = 180
+        $context = [pscustomobject] @{
+            SplitContainer = $split
+            GroupDetailMetaLabel = (New-Object System.Windows.Forms.Label)
+            PathHintLabel = (New-Object System.Windows.Forms.Label)
+        }
+
+        Update-DupliViewResultsLayout -Context $context
+        $context.GroupDetailMetaLabel.Visible | Should Be $false
+        $context.PathHintLabel.Visible | Should Be $false
+
+        $split.Height = 300
+        Update-DupliViewResultsLayout -Context $context
+        $context.GroupDetailMetaLabel.Visible | Should Be $true
+        $context.PathHintLabel.Visible | Should Be $true
+    }
+
+    It 'fills the duplicate group columns instead of forcing a horizontal scrollbar' {
+        $script:UiSource | Should Match 'AutoSizeColumnsMode\]::Fill'
+        $script:UiSource | Should Match '\$column\.FillWeight = \$columnDefinition\.Weight'
+    }
+
     It 'provides in-window help and a privacy reminder' {
         $script:UiSource | Should Match 'Show-DupliViewHelpDialog'
         $script:UiSource | Should Match "Help"
