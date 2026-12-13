@@ -1,0 +1,188 @@
+Creating smoke fixtures...
+Creating cancellation fixture (20,000 files)...
+Launching DupliView...
+PASS: Checkbox exists: Include hidden files
+PASS: Checkbox exists: Include Windows System files
+PASS: Checkbox exists: Include Office lock files
+PASS: Skip empty files checkbox exists
+PASS: Report destination text box found
+Saved 01-defaults.png
+Running matrix case 000 (Hidden=0 System=0 Office=0)...
+PASS: Include hidden files is Off
+PASS: Include Windows System files is Off
+PASS: Include Office lock files is Off
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 2101180
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-28-22.csv
+MESSAGE BOX CLOSED: True
+PASS: matrix 000: report path returned
+PASS: matrix 000: report file exists
+PASS: matrix 000: CSV header unchanged
+PASS: matrix 000: file names match (~$notes.txt, inside.txt, large.txt, small.txt, visible.txt)
+PASS: matrix 000: group count is 5 (expected 5)
+PASS: matrix 000: row count is 10 (expected 10)
+PASS: matrix 000: all report paths are inside the fixture root
+PASS: matrix 000: every group reports two paths
+Running matrix case 100 (Hidden=1 System=0 Office=0)...
+PASS: Include hidden files is On
+PASS: Include Windows System files is Off
+PASS: Include Office lock files is Off
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 4070678
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-28-29.csv
+MESSAGE BOX CLOSED: True
+PASS: matrix 100: report path returned
+PASS: matrix 100: report file exists
+PASS: matrix 100: CSV header unchanged
+PASS: matrix 100: file names match (~$notes.txt, ~$notes2.txt, hidden.txt, inside.txt, large.txt, small.txt, visible.txt)
+PASS: matrix 100: group count is 7 (expected 7)
+PASS: matrix 100: row count is 14 (expected 14)
+PASS: matrix 100: all report paths are inside the fixture root
+PASS: matrix 100: every group reports two paths
+Running matrix case 010 (Hidden=0 System=1 Office=0)...
+PASS: Include hidden files is Off
+PASS: Include Windows System files is On
+PASS: Include Office lock files is Off
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 4398358
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-28-38.csv
+MESSAGE BOX CLOSED: True
+PASS: matrix 010: report path returned
+PASS: matrix 010: report file exists
+PASS: matrix 010: CSV header unchanged
+PASS: matrix 010: file names match (~$notes.txt, inside.txt, large.txt, small.txt, system.txt, visible.txt)
+PASS: matrix 010: group count is 6 (expected 6)
+PASS: matrix 010: row count is 12 (expected 12)
+PASS: matrix 010: all report paths are inside the fixture root
+PASS: matrix 010: every group reports two paths
+Running matrix case 001 (Hidden=0 System=0 Office=1)...
+PASS: Include hidden files is Off
+PASS: Include Windows System files is Off
+PASS: Include Office lock files is On
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 4660502
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-28-46.csv
+MESSAGE BOX CLOSED: True
+PASS: matrix 001: report path returned
+PASS: matrix 001: report file exists
+PASS: matrix 001: CSV header unchanged
+PASS: matrix 001: file names match (~$notes.txt, ~$Report.xlsx, ~$Upper.XLSX, ~$Visible.docx, inside.txt, large.txt, small.txt, visible.txt)
+PASS: matrix 001: group count is 8 (expected 8)
+PASS: matrix 001: row count is 16 (expected 16)
+PASS: matrix 001: all report paths are inside the fixture root
+PASS: matrix 001: every group reports two paths
+Running matrix case 110 (Hidden=1 System=1 Office=0)...
+PASS: Include hidden files is On
+PASS: Include Windows System files is On
+PASS: Include Office lock files is Off
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 2035760
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-28-54.csv
+MESSAGE BOX CLOSED: True
+PASS: matrix 110: report path returned
+PASS: matrix 110: report file exists
+PASS: matrix 110: CSV header unchanged
+PASS: matrix 110: file names match (~$notes.txt, ~$notes2.txt, both.txt, hidden.txt, inside.txt, large.txt, small.txt, system.txt, visible.txt)
+PASS: matrix 110: group count is 9 (expected 9)
+PASS: matrix 110: row count is 18 (expected 18)
+PASS: matrix 110: all report paths are inside the fixture root
+PASS: matrix 110: every group reports two paths
+Running matrix case 101 (Hidden=1 System=0 Office=1)...
+PASS: Include hidden files is On
+PASS: Include Windows System files is Off
+PASS: Include Office lock files is On
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 2234880
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-29-03.csv
+MESSAGE BOX CLOSED: True
+PASS: matrix 101: report path returned
+PASS: matrix 101: report file exists
+PASS: matrix 101: CSV header unchanged
+PASS: matrix 101: file names match (~$notes.txt, ~$notes2.txt, ~$Report.xlsx, ~$Upper.XLSX, ~$Visible.docx, hidden.txt, inside.txt, large.txt, small.txt, visible.txt)
+PASS: matrix 101: group count is 10 (expected 10)
+PASS: matrix 101: row count is 20 (expected 20)
+PASS: matrix 101: all report paths are inside the fixture root
+PASS: matrix 101: every group reports two paths
+Running matrix case 011 (Hidden=0 System=1 Office=1)...
+PASS: Include hidden files is Off
+PASS: Include Windows System files is On
+PASS: Include Office lock files is On
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 47911664
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-29-11.csv
+MESSAGE BOX CLOSED: True
+PASS: matrix 011: report path returned
+PASS: matrix 011: report file exists
+PASS: matrix 011: CSV header unchanged
+PASS: matrix 011: file names match (~$Locked.xlsx, ~$notes.txt, ~$Report.xlsx, ~$Upper.XLSX, ~$Visible.docx, inside.txt, large.txt, small.txt, system.txt, visible.txt)
+PASS: matrix 011: group count is 10 (expected 10)
+PASS: matrix 011: row count is 20 (expected 20)
+PASS: matrix 011: all report paths are inside the fixture root
+PASS: matrix 011: every group reports two paths
+Running matrix case 111 (Hidden=1 System=1 Office=1)...
+PASS: Include hidden files is On
+PASS: Include Windows System files is On
+PASS: Include Office lock files is On
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 465484
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-29-19.csv
+MESSAGE BOX CLOSED: True
+PASS: matrix 111: report path returned
+PASS: matrix 111: report file exists
+PASS: matrix 111: CSV header unchanged
+PASS: matrix 111: file names match (~$Locked.xlsx, ~$notes.txt, ~$notes2.txt, ~$Report.xlsx, ~$Upper.XLSX, ~$Visible.docx, both.txt, hidden.txt, inside.txt, large.txt, small.txt, system.txt, visible.txt)
+PASS: matrix 111: group count is 13 (expected 13)
+PASS: matrix 111: row count is 26 (expected 26)
+PASS: matrix 111: all report paths are inside the fixture root
+PASS: matrix 111: every group reports two paths
+Saved 02-completion-all-on.png
+Running minimum size and empty-file checks...
+PASS: Include hidden files is Off
+PASS: Include Windows System files is Off
+PASS: Include Office lock files is Off
+PASS: Skip empty files is On
+PASS: Minimum size (MB): spinner found
+Minimum size (MB): sent UP to the numeric control (UIA range value is stale; scan behavior verifies it)
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 2431488
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-29-29.csv
+MESSAGE BOX CLOSED: True
+PASS: minimum size 1 MB: report path returned
+PASS: minimum size 1 MB: report file exists
+PASS: minimum size 1 MB: CSV header unchanged
+PASS: minimum size 1 MB: file names match (large.txt)
+PASS: minimum size 1 MB: group count is 1 (expected 1)
+PASS: minimum size 1 MB: row count is 2 (expected 2)
+PASS: minimum size 1 MB: all report paths are inside the fixture root
+PASS: minimum size 1 MB: every group reports two paths
+PASS: Minimum size (MB): spinner found
+Minimum size (MB): sent DOWN to the numeric control (UIA range value is stale; scan behavior verifies it)
+PASS: Skip empty files is Off
+START SCAN ENABLED: True
+MESSAGE BOX HANDLE: 2759168
+MESSAGE: Report saved to: | C:\tmp\DupliViewFilterSmokeLauncher\Reports\Duplicate_Report_C_tmp_DupliViewFilterSmokeLauncher_Fixture_2026-12-12_19-29-36.csv
+MESSAGE BOX CLOSED: True
+PASS: skip empty off: report path returned
+PASS: skip empty off: report file exists
+PASS: skip empty off: CSV header unchanged
+PASS: skip empty off: file names match (~$notes.txt, empty.txt, inside.txt, large.txt, small.txt, visible.txt)
+PASS: skip empty off: group count is 6 (expected 6)
+PASS: skip empty off: row count is 12 (expected 12)
+PASS: skip empty off: all report paths are inside the fixture root
+PASS: skip empty off: every group reports two paths
+PASS: Skip empty files is On
+Adding cancellation fixture...
+Starting cancellation scan...
+PASS: Start Scan is disabled while scanning
+PASS: Cancel Scan is enabled while scanning
+PASS: Add Folder is disabled while scanning
+PASS: Advanced checkbox is disabled while scanning
+Saved 03-controls-disabled.png
+PASS: Cancel changes phase to Stopped
+PASS: Start Scan is enabled after cancel
+Saved 04-cancelled.png
+Starting a second scan for close confirmation...
+PASS: Close while scanning asks for confirmation
+Saved 05-close-confirmation.png
+PASS: Application exits after confirming close during a scan
+FILTER SMOKE PASSED
