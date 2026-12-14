@@ -4,11 +4,12 @@ Use this checklist before publishing a DupliView ZIP.
 
 ## UI Redesign Review Candidate
 
-Status: implementation and screenshot review on branch `ui-ux-redesign` as of 2026-12-13. Not merged and not released.
+Status: implementation, test hardening, and screenshot review on branch `ui-ux-redesign` as of 2026-12-14. PR #6 remains a draft stacked on PR #5 (`advanced-scan-options`). Not merged and not released.
 
-The redesign branch changes the interface, adds `src/DupliView.UI.*.ps1` modules, and extends the packaging manifest with six screenshots. Before this branch can become a release:
+The redesign branch changes the interface, adds `src/DupliView.UI.*.ps1` modules, and extends the packaging manifest with eight documented screenshots. Before this branch can become a release:
 
-- [ ] Owner approves the interface and the branch merge.
+- [ ] Owner approves and merges PR #5 (`advanced-scan-options`) into `main`, then retargets PR #6 to `main`.
+- [ ] Owner approves merging PR #6 into `main`.
 - [ ] The full release checklist below is rerun on the merged branch.
 - [x] Minimum-window results layout improved with compact detail chrome and fill-width group columns; the remaining path-list height is documented.
 - [ ] Network add and scan wait behavior is exercised with an unavailable mapped drive.
@@ -91,11 +92,12 @@ Check:
 - `Show advanced scan options` expands the settings. `Minimum file size (MB)`, `Skip empty files`, `Create error CSV`, and the three attribute checkboxes can be changed.
 - The three attribute checkboxes default to unchecked. `Reset to defaults` restores them.
 - `Start scan` writes a CSV report.
-- The progress screen shows the four phases and the counts update. `Show technical details` reveals the log.
+- The progress screen shows the four phases and the counts update. `Show more details` expands the technical log.
 - `Stop scan` stops an active scan and opens a stopped-results screen.
 - The results screen shows metrics, the `Duplicate groups`, `By location`, and `Coverage` tabs, search, drive filter, and sort.
 - Selecting a group shows every matching path. Selecting a path fills the `Selected path` box.
-- `Copy group paths`, `Show folder`, `Open CSV`, `Copy report path`, and `Show report folder` work.
+- `Copy group paths`, `Show folder`, and `Open CSV` work directly.
+- `More actions` opens `Show report folder`, `Copy report path`, `Help`, and `Close`; each state has at most three visible footer buttons.
 - `New scan` returns to setup with the previous locations still available.
 - If the app folder is read-only, choosing another report folder still lets the scan start.
 - The window stays responsive during a scan.
@@ -122,13 +124,13 @@ Confirm DupliView still does not:
 
 ## ZIP Contents
 
-Create the ZIP from the repository root:
+Create the ZIP from the repository root. Replace `0.3.0` with the new release version; do not reuse the published `0.2.0` version:
 
 ```powershell
-.\tools\New-ReleasePackage.ps1 -Version 0.2.0
+.\tools\New-ReleasePackage.ps1 -Version 0.3.0
 ```
 
-The script writes `dist\DupliView-0.2.0.zip` and `dist\DupliView-0.2.0.zip.sha256`.
+The script writes `dist\DupliView-0.3.0.zip` and `dist\DupliView-0.3.0.zip.sha256`.
 
 The release ZIP is source-inclusive. Normal users start with `START HERE.txt`; maintainers can inspect the source, tests, and packaging script.
 

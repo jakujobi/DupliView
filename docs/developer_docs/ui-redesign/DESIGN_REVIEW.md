@@ -8,7 +8,7 @@ This is an expert walkthrough of screenshots and source, not user testing with o
 
 ## Direction
 
-Three states replace the single crowded screen: setup, progress, and results. Setup keeps locations, report folder, and scan settings together. Progress shows what is actually happening. Results use a master-detail layout with By location and Coverage tabs. Native WinForms controls and system colors preserve keyboard, DPI, and high-contrast behavior.
+Three states replace the single crowded screen: setup, progress, and results. Setup keeps locations, report folder, and scan settings together. Progress shows what is actually happening. Results use a master-detail layout with By location and Coverage tabs. Native WinForms controls and system colors keep keyboard access and Windows display settings available, but Narrator, high-contrast, and scaled-DPI behavior still require target-hardware verification as noted under Remaining risks.
 
 Concept A was selected, with Concept B's master-detail results and location drill-down. The rationale is recorded in `DECISIONS.md`.
 
@@ -100,6 +100,23 @@ Fixes:
 - Renamed the metrics and coverage rows to plain language and made the default advanced summary name the skipped file types.
 
 Result: at 1120x760 the setup and results fit without scrolling. At 980x720, setup needs a small scroll for the advanced toggle and results shows all three fixture paths. At 900x560, setup scrolls and results shows a compact summary with one path row at a time. The interface reads as a clean current WinForms desktop app, not a Fluent or WinUI surface.
+
+## Cycle 5: final review and hardening pass
+
+Reviewed: the current source, 114-test Pester suite, rebuilt package, and refreshed screenshots with synthetic fixtures.
+
+Findings and fixes:
+
+- `Files compared` counted readable candidates in some views and hashed files in others. All views now use `HashedFileCount`; the legacy `Readable files:` progress message no longer overwrites the metric.
+- Coverage called roots with traversal errors `Read` and could show a misleading all-locations verdict. Partial roots now show `Read with errors`, the verdict says how many locations were read completely, and the warning names the partial roots.
+- Cancelling a scan after the worker had already written a report could show `No report was created`. Cancellation now reads and preserves the worker's scan result, report path, and error-report path, and shows the saved-report banner and report row.
+- Coverage showed factual zero counts when no scan result existed and warned that cancelled runs could not read requested locations. Those rows now show `Not available` and the false warnings are gone.
+- Folder drill-down in `By location` matched folder prefixes, so `C:\Data\A` also matched `C:\Data\AB`. It now applies an exact folder filter.
+- The production safety scan covered only part of the UI modules and omitted launcher scripts. It now scans `DupliView.ps1`, every `src\DupliView*.ps1` module, `tools\Start-DupliView.ps1`, and the launchers.
+- README launcher documentation conflated the quiet `.cmd` wrapper and the visible `.bat` launcher; troubleshooting wording was updated to match.
+- The drive picker help implied only checked rows are added, but its fallback also adds a highlighted row. The help and accessible description now match the behavior and `Not checked` network-drive status.
+
+Result: all confirmed review defects are fixed with regression tests, the suite passes 114/114, `DupliView-ui-test.42.zip` passes the full desktop flow at all three window sizes, and the cycle-3 evidence and documented screenshots were refreshed from that package. Remaining gaps are tracked in GitHub issues #7 through #12.
 
 ## Remaining risks
 

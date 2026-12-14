@@ -166,3 +166,38 @@ The Help menu item's MSAA `accLocation` was reported in a different DPI context 
 **Commits and push**
 
 - This increment is committed and pushed to `origin/ui-ux-redesign`. PR #6 remains a draft. Not merged and not released.
+
+
+## 2026-12-14: final review, hardening, and merge preparation
+
+**Context**
+
+The user asked for a thorough review of everything built so far, to record findings as issues, organize and update docs, strengthen the test suite, and prepare both PRs for merge without merging or releasing.
+
+**Changes**
+
+- Reviewed code and documentation with independent subagents, verified findings against current source, and recorded six open follow-up findings as GitHub issues #7 through #12.
+- Fixed seven confirmed code and documentation defects with regression tests:
+  - `Files compared` uses the hashed-file count consistently in progress, completion, results metrics, and subtitle; legacy `Readable files:` messages are ignored.
+  - Coverage marks roots with traversal errors as `Read with errors`, reports `X of Y locations read completely`, and warns on partial roots.
+  - Cancellation after worker completion preserves `ScanResult`, `ReportPath`, and `ErrorReportPath`, showing the saved-report banner.
+  - Coverage rows show `Not available` when no scan result exists and cancelled runs no longer emit false unavailable-location warnings.
+  - Folder drill-down in `By location` applies an exact `FolderFilter` so prefix siblings do not match.
+  - Static production safety scan covers `DupliView.ps1`, all `src\DupliView*.ps1` modules, `tools\Start-DupliView.ps1`, and both launchers.
+  - README launcher commands and troubleshooting security-review wording match the actual quiet `.cmd` wrapper and visible `.bat` launcher.
+- Aligned the drive picker help and accessible description with the checked-or-highlighted selection fallback and network-drive `Not checked` status.
+- Expanded Pester coverage to 114 tests, including regression tests for the review fixes, CSV round-trips and no-overwrite naming, cancellation states, coverage edge cases, package contents, and documentation consistency.
+
+**Verification**
+
+- Pester 4.10.1: 114 passed, 0 failed, 0 skipped.
+- Built `DupliView-ui-test.42.zip` with 41 files and SHA-256 `2b386126f3a05cf08c9b59757b43f22261aec6c03d4e80646db30cfa5688b9e9`.
+- Extracted the package to a clean temporary folder and ran the full synthetic desktop flow at 1120x760, 980x720, and 900x560. Launch, scan, report creation, Help, tabs, close, and exit succeeded with no debug logs or launch errors.
+- Refreshed all 13 cycle-3 screenshots and the eight documented screenshots from `ui-test.42`; coverage clearly shows `Read`, and results show 2,407 files compared consistently.
+- Updated TEST_REPORT, HANDOFF, DESIGN_REVIEW, MODERNIZATION_PLAN, BACKLOG_STATUS, SCREENSHOTS, CHANGELOG, README, guides, release docs, and this log.
+
+**Merge preparation**
+
+- PR #5 (`advanced-scan-options` into `main`) remains open and mergeable.
+- PR #6 (`ui-ux-redesign` into `advanced-scan-options`) remains a draft and mergeable; retarget it to `main` after #5 merges.
+- No merge, release, or prompt involving real office data was performed. Final merge requires explicit owner approval.

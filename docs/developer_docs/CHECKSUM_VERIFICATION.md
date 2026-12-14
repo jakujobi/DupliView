@@ -4,10 +4,10 @@ Use the checksum file to confirm that the release ZIP has not changed since it w
 
 ## Files
 
-A release should include these two files together:
+A release should include the ZIP and checksum together, named for the same release version. For example, a `0.3.0` release includes:
 
-- `DupliView-0.2.0.zip`
-- `DupliView-0.2.0.zip.sha256`
+- `DupliView-0.3.0.zip`
+- `DupliView-0.3.0.zip.sha256`
 
 The `.sha256` file contains the expected SHA-256 hash for the ZIP.
 
@@ -15,16 +15,16 @@ The `.sha256` file contains the expected SHA-256 hash for the ZIP.
 
 Open PowerShell in the folder that contains the ZIP and checksum file.
 
-Run:
+Run the command below with the ZIP name from your release:
 
 ```powershell
-Get-FileHash .\DupliView-0.2.0.zip -Algorithm SHA256
+Get-FileHash .\DupliView-0.3.0.zip -Algorithm SHA256
 ```
 
-Compare the `Hash` value to the value in:
+Compare the `Hash` value to the value in the matching `.sha256` file:
 
 ```powershell
-Get-Content .\DupliView-0.2.0.zip.sha256
+Get-Content .\DupliView-0.3.0.zip.sha256
 ```
 
 The values must match. Letter case does not matter.

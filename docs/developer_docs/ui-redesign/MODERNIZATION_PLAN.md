@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: synthesized from all five independent reviews. The plan is a proposal. The first and second implementation increments have landed on `ui-ux-redesign`; the second increment is a review candidate. No merge or release is authorized.
+Status: synthesized from all five independent reviews. The plan is a proposal. The first and second implementation increments, review cleanup, and test hardening have landed on `ui-ux-redesign`; see the post-review recommendation below. No merge or release is authorized.
 
 ## Sources
 
@@ -18,7 +18,7 @@ All reviews inspected the six product screenshots, the eleven cycle-2 screenshot
 
 The three-state workflow, report-only boundary, honest progress, safe defaults, and master-detail results view are strengths worth preserving. The redesign is materially clearer than the old single-screen utility.
 
-The UI is not yet modern in the Windows 11 sense, and it is not yet trustworthy enough at the point of review for a non-programmer office user. The gap is not the framework. It is the visual and command layer plus several missing explanations:
+At the start of this work, the consensus findings were that the UI was not yet modern in the Windows 11 sense, and it was not yet trustworthy enough at the point of review for a non-programmer office user. Those findings drove the implementation increments and are either resolved in the status table below or tracked as remaining evidence gaps:
 
 1. The window does not fit common office laptops at 125% or 150% scaling.
 2. Report actions and file actions share labels and access keys.
@@ -43,7 +43,7 @@ The UI is not yet modern in the Windows 11 sense, and it is not yet trustworthy 
 | P0-3 No-original rule | Done | The statement is in the results metadata, the selected-path placeholder, and the path list's accessible description. The placeholder keeps it visible in compact mode at the minimum size. |
 | P0-4 Header and type hierarchy | Done | The wordmark, tagline, and boxed badge are gone; each view starts with one page title. Base text is 10pt, card headings are 11.5pt, and page titles are 18pt. Setup scrolls at 980x720 and 900x560 because the larger cards no longer fit; this is the accepted trade-off for readability. |
 | P0-5 Surface cards | Done | Setup and running use flat window-colored cards with a 1px `ControlDark` border, 14px side padding, and a separate heading. Advanced options stay inside the settings card, not a third peer card. |
-| P0-6 Command consolidation | Done | A native `ContextMenuStrip` on `More actions` holds `Show report folder`, `Copy report path`, `Help`, and `Close`. Each state has at most three visible footer buttons. Hidden action targets keep existing behavior and tests intact. |
+| P0-6 Command consolidation | Done | A native `ContextMenuStrip` on `More actions` holds `Show report folder`, `Copy report path`, `Help`, and `Close`. Each state has at most three visible footer buttons. The menu items call the shared action functions directly; no hidden action buttons remain. |
 | P0-7 Results table and empty states | Partial | Human labels, a rank column, fill-width columns, horizontal-only rules, and minimum column widths are in. The no-duplicates and one-location empty states remain open. |
 | P0-8 Running dashboard | Done | Three surface cards carry the phases, live counts, and technical details. A 40px technical log preview is always visible and expands to 220px. No fake percentage or ETA. |
 | P0-9 Help structure | Done | Help is a read-only `RichTextBox` with six bold sections plus Privacy, 720x540, vertical scrolling, no horizontal scrolling, and no URL detection. |
@@ -54,7 +54,26 @@ The UI is not yet modern in the Windows 11 sense, and it is not yet trustworthy 
 | P1-2 Coverage verdict and per-location status | Done | Coverage names each unread root and reports an all-locations or partial-read verdict. |
 | Remaining P1 and P2 items | Open | P1-3 through P1-10 and the P2 polish list remain open. |
 
-The increment is a review candidate, not a merge or release recommendation.
+The increment remains a review candidate pending owner approval. See the post-review recommendation below.
+
+## Post-review recommendation (2026-12-14)
+
+A fresh review and test-hardening pass confirmed the implementation status above and fixed the defects found in the review candidate: duplicate overlap warnings for equivalent paths differing only by case or a trailing slash; a close-dialog race where choosing No after a scan completed during the prompt could still close the window; `Files compared` showing different counts across progress, completion, results, and subtitle; coverage treating partial locations as fully read; cancellation after worker completion discarding a saved report path; coverage showing zero counts when no scan result existed; folder drill-down matching prefix-sharing siblings; incomplete production safety-scan coverage; and stale launcher documentation. The drive picker help was also aligned with its checked-or-highlighted selection fallback and network-drive status. The Pester suite expanded to 114 tests covering those fixes plus closing, cancellation, window clamping, report-write failure with retained results, CSV quoting and Unicode fidelity, error-report no-overwrite behavior, package contents, and documentation alignment. User docs were reconciled with current `Show more details` and `More actions` labels, next-version packaging examples, and path-privacy guidance.
+
+Open review findings are tracked in GitHub issues:
+
+- #7 confirm before discarding in-memory results after report-write failure
+- #8 explicit empty states for no-duplicates and single-location results
+- #9 target-hardware Narrator, high-contrast, and scaled-DPI verification
+- #10 avoid blocking the UI while validating or scanning unavailable network paths
+- #11 define and test filesystem edge policy for junctions, hard links, and cloud placeholders
+- #12 run a formative usability walkthrough with office staff
+
+Recommendation: prepare both PRs for merge in this order, but do not merge without explicit owner approval:
+
+1. Merge PR #5 (`advanced-scan-options` to `main`) first.
+2. Retarget PR #6 (`ui-ux-redesign`) from `advanced-scan-options` to `main`, confirm CI, and merge only with owner approval.
+3. Treat release as a separate step: run the release checklist, resolve or explicitly accept the target-hardware and release-gate issues, and build a fresh package with a new version rather than reusing `0.2.0`.
 
 ## Second increment plan: visual hierarchy and window fit
 
@@ -85,7 +104,7 @@ Make the interface read as a current Windows desktop app for a non-programmer of
 
 **Second increment result (2026-12-14)**
 
-Evidence: portable package `DupliView-ui-test.40.zip`, 85/85 Pester tests, full desktop flow at 1120x760, 980x720, and 900x560. Screenshots are in `screenshots/cycle-3/`; the user-facing selection is in `docs/images/`.
+Evidence: portable package `DupliView-ui-test.42.zip` (41 files, SHA-256 `2b386126f3a05cf08c9b59757b43f22261aec6c03d4e80646db30cfa5688b9e9`), 114/114 Pester tests, full desktop flow at 1120x760, 980x720, and 900x560. Screenshots are in `screenshots/cycle-3/`; the user-facing selection is in `docs/images/`.
 
 Measured results at 980x720: group grid height 128px with 3 fixture groups; path list 128px with all three fixture paths visible. At 900x560: group grid height 68px with 5 group rows visible; path list 68px with one path row visible at a time and vertical scrolling. The earlier target of four path rows at the 900x560 minimum was not met; the compact summary and fixed footer take priority at that size.
 

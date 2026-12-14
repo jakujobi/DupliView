@@ -367,7 +367,7 @@ function Update-DupliViewRunningEvent {
                     }
                 }
                 'Hashing' {
-                    $Context.ReadableValueLabel.Text = ('{0:N0}' -f $Event.Processed)
+                    $Context.ReadableValueLabel.Text = ('{0:N0}' -f $Event.Count)
                     if ($Event.Total -gt 0) {
                         $percent = [int] [math]::Floor(($Event.Processed / $Event.Total) * 100)
                         if ($percent -lt 0) { $percent = 0 }
@@ -405,11 +405,8 @@ function Update-DupliViewLiveStatusFromMessage {
         [string] $Message
     )
 
-    if ($Message -match '^Readable files:\s*([0-9,]+)\.') {
-        $Context.ReadableValueLabel.Text = $Matches[1]
-        return
-    }
-
+    # The legacy "Readable files:" message counts filtered candidates, not
+    # files hashed, so it must not overwrite the "Files compared" value.
     if ($Message -match '^Skipped files:\s*([0-9,]+)\.') {
         $Context.SkippedValueLabel.Text = $Matches[1]
         return
@@ -436,7 +433,7 @@ function Update-DupliViewRunningCountsFromResult {
     $skippedCount = [int64] $ScanResult.SkippedErrorItemCount + [int64] $ScanResult.SkippedEmptyFileCount + [int64] $ScanResult.SkippedMinimumSizeFileCount + [int64] $ScanResult.SkippedAdvancedFilterCount
     $Context.FilesFoundValueLabel.Text = ('{0:N0}' -f [int64] $ScanResult.DiscoveredFileCount)
     $Context.CandidatesValueLabel.Text = ('{0:N0}' -f [int64] $ScanResult.CandidateFileCount)
-    $Context.ReadableValueLabel.Text = ('{0:N0}' -f [int64] $ScanResult.ReadableFileCount)
+    $Context.ReadableValueLabel.Text = ('{0:N0}' -f [int64] $ScanResult.HashedFileCount)
     $Context.SkippedValueLabel.Text = ('{0:N0}' -f $skippedCount)
     $Context.ErrorsValueLabel.Text = ('{0:N0}' -f [int64] $ScanResult.SkippedErrorItemCount)
     $Context.DuplicatesValueLabel.Text = ('{0:N0}' -f [int64] $ScanResult.DuplicateGroupCount)

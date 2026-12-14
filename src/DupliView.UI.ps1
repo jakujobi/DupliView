@@ -1,6 +1,56 @@
 ﻿# DupliView window shell: state switching, worker lifecycle, actions,
 # and the only place where WinForms event handlers are connected.
 
+function Get-DupliViewClampedWindowSize {
+    param(
+        [int] $Width,
+        [int] $Height,
+        [int] $WorkAreaWidth,
+        [int] $WorkAreaHeight
+    )
+
+    return [pscustomobject] @{
+        Width = [Math]::Min($Width, $WorkAreaWidth)
+        Height = [Math]::Min($Height, $WorkAreaHeight)
+    }
+}
+
+function Get-DupliViewCloseAction {
+    param(
+        [bool] $IsRunning,
+        [bool] $CloseWhenStopped = $false,
+        [bool] $CancelRequested = $false,
+        [ValidateSet('None', 'Yes', 'No')]
+        [string] $Choice = 'None'
+    )
+
+    if (-not $IsRunning) {
+        if ($Choice -eq 'No') {
+            return 'CancelClose'
+        }
+
+        return 'Allow'
+    }
+
+    if ($CloseWhenStopped) {
+        return 'Defer'
+    }
+
+    if ($CancelRequested) {
+        return 'WaitForStop'
+    }
+
+    if ($Choice -eq 'Yes') {
+        return 'StopAndClose'
+    }
+
+    if ($Choice -eq 'No') {
+        return 'CancelClose'
+    }
+
+    return 'Ask'
+}
+
 function Show-DupliViewMainWindow {
     param(
         [Parameter(Mandatory = $true)]
@@ -24,10 +74,13 @@ function Show-DupliViewMainWindow {
         param($sender, $loadEvent)
 
         $workingArea = [System.Windows.Forms.Screen]::FromControl($sender).WorkingArea
-        $targetWidth = [Math]::Min($sender.Width, $workingArea.Width)
-        $targetHeight = [Math]::Min($sender.Height, $workingArea.Height)
-        if ($targetWidth -ne $sender.Width -or $targetHeight -ne $sender.Height) {
-            $sender.Size = New-Object System.Drawing.Size -ArgumentList $targetWidth, $targetHeight
+        $target = Get-DupliViewClampedWindowSize `
+            -Width $sender.Width `
+            -Height $sender.Height `
+            -WorkAreaWidth $workingArea.Width `
+            -WorkAreaHeight $workingArea.Height
+        if ($target.Width -ne $sender.Width -or $target.Height -ne $sender.Height) {
+            $sender.Size = New-Object System.Drawing.Size -ArgumentList $target.Width, $target.Height
         }
     })
 
@@ -535,6 +588,7 @@ function Show-DupliViewMainWindow {
         $view.Tabs.SelectedIndex = 0
 
         if ($view.LocationGroupByComboBox.SelectedIndex -eq 0) {
+            $state.FolderFilter = ''
             $view.SearchTextBox.Text = ''
             $index = $view.DriveFilterComboBox.Items.IndexOf($summary.Location)
             if ($index -ge 0) {
@@ -543,6 +597,7 @@ function Show-DupliViewMainWindow {
         }
         else {
             $view.DriveFilterComboBox.SelectedIndex = 0
+            $state.FolderFilter = [string] $summary.Location
             $view.SearchTextBox.Text = [string] $summary.Location
         }
 
@@ -568,7 +623,7 @@ function Show-DupliViewMainWindow {
 
         if ($shell.CancelRequested) {
             if ($shell.Operation -and $shell.Operation.AsyncResult.IsCompleted) {
-                Stop-DupliViewAsyncScan -ScanOperation $shell.Operation
+                $cancelData = Get-DupliViewCancelledRunData -ScanOperation $shell.Operation
                 $shell.Operation = $null
                 $shell.IsRunning = $false
                 $shell.Timer.Stop()
@@ -581,7 +636,10 @@ function Show-DupliViewMainWindow {
                     return
                 }
 
-                Show-DupliViewShellCancelledResults
+                Show-DupliViewShellCancelledResults `
+                    -ScanResult $cancelData.ScanResult `
+                    -ReportPath $cancelData.ReportPath `
+                    -ErrorReportPath $cancelData.ErrorReportPath
             }
 
             return
@@ -625,39 +683,53 @@ function Show-DupliViewMainWindow {
         param($sender, $formEvent)
 
         $shell = $script:DupliViewShell
-        if (-not $shell.IsRunning) {
-            return
+        $action = Get-DupliViewCloseAction `
+            -IsRunning ([bool] $shell.IsRunning) `
+            -CloseWhenStopped ([bool] $shell.CloseWhenStopped) `
+            -CancelRequested ([bool] $shell.CancelRequested)
+
+        if ($action -eq 'Ask') {
+            $choice = [System.Windows.Forms.MessageBox]::Show(
+                $shell.Form,
+                'A scan is running. Stop it and close DupliView?',
+                'DupliView',
+                [System.Windows.Forms.MessageBoxButtons]::YesNo,
+                [System.Windows.Forms.MessageBoxIcon]::Question,
+                [System.Windows.Forms.MessageBoxDefaultButton]::Button2
+            )
+
+            $choiceText = if ($choice -eq [System.Windows.Forms.DialogResult]::Yes) { 'Yes' } else { 'No' }
+            $action = Get-DupliViewCloseAction `
+                -IsRunning ([bool] $shell.IsRunning) `
+                -CloseWhenStopped ([bool] $shell.CloseWhenStopped) `
+                -CancelRequested ([bool] $shell.CancelRequested) `
+                -Choice $choiceText
         }
 
-        if ($shell.CloseWhenStopped) {
-            $formEvent.Cancel = $true
-            return
+        switch ($action) {
+            'Allow' {
+                return
+            }
+            'Defer' {
+                $formEvent.Cancel = $true
+                return
+            }
+            'WaitForStop' {
+                $shell.CloseWhenStopped = $true
+                $formEvent.Cancel = $true
+                Set-DupliViewShellStatus -Text 'Stopping the scan before closing...'
+                return
+            }
+            'StopAndClose' {
+                $shell.CloseWhenStopped = $true
+                $formEvent.Cancel = $true
+                Request-DupliViewShellCancel
+                return
+            }
+            default {
+                $formEvent.Cancel = $true
+            }
         }
-
-        if ($shell.CancelRequested) {
-            $shell.CloseWhenStopped = $true
-            $formEvent.Cancel = $true
-            Set-DupliViewShellStatus -Text 'Stopping the scan before closing...'
-            return
-        }
-
-        $choice = [System.Windows.Forms.MessageBox]::Show(
-            $shell.Form,
-            'A scan is running. Stop it and close DupliView?',
-            'DupliView',
-            [System.Windows.Forms.MessageBoxButtons]::YesNo,
-            [System.Windows.Forms.MessageBoxIcon]::Question,
-            [System.Windows.Forms.MessageBoxDefaultButton]::Button2
-        )
-
-        if ($choice -ne [System.Windows.Forms.DialogResult]::Yes) {
-            $formEvent.Cancel = $true
-            return
-        }
-
-        $shell.CloseWhenStopped = $true
-        $formEvent.Cancel = $true
-        Request-DupliViewShellCancel
     })
 
     $form.Add_FormClosed({
@@ -1063,7 +1135,7 @@ function Show-DupliViewShellSuccessResults {
     $subtitle = ('{0:N0} {1} | {2:N0} files compared | Finished in {3} | {4:g} | Files unchanged' -f `
         $shell.RequestedLocations.Count, `
         $locationWord, `
-        [int64] $scanResult.ReadableFileCount, `
+        [int64] $scanResult.HashedFileCount, `
         (Format-DupliViewElapsed -Elapsed $elapsed), `
         (Get-Date))
 
@@ -1124,18 +1196,31 @@ function Show-DupliViewShellFailedResults {
 }
 
 function Show-DupliViewShellCancelledResults {
+    param(
+        $ScanResult,
+
+        [string] $ReportPath,
+
+        [string] $ErrorReportPath
+    )
+
     $shell = $script:DupliViewShell
     $elapsed = Get-DupliViewShellElapsed
     $outcome = Get-DupliViewResultOutcome -Succeeded $false -Cancelled $true
     $locationWord = if ($shell.RequestedLocations.Count -eq 1) { 'location' } else { 'locations' }
     $subtitle = ('{0:N0} selected {1} | Stopped after {2}' -f $shell.RequestedLocations.Count, $locationWord, (Format-DupliViewElapsed -Elapsed $elapsed))
-    $bannerText = 'The scan was stopped on request. No report was created for this run.'
+    $bannerText = if (-not [string]::IsNullOrWhiteSpace($ReportPath)) {
+        'The scan was stopped on request. The duplicate report was saved before the scan stopped.'
+    }
+    else {
+        'The scan was stopped on request. No report was created for this run.'
+    }
 
     $script:DupliViewResultsState = Set-DupliViewResultsData `
         -Context $shell.Results `
-        -ScanResult $null `
-        -ReportPath $null `
-        -ErrorReportPath $null `
+        -ScanResult $ScanResult `
+        -ReportPath $ReportPath `
+        -ErrorReportPath $ErrorReportPath `
         -RequestedLocations $shell.RequestedLocations `
         -Settings $shell.Settings `
         -OutcomeState $outcome.State `

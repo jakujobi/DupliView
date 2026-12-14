@@ -712,7 +712,7 @@ function Show-DupliViewDrivePickerDialog {
     $heading = New-DupliViewHeadingLabel -Text 'Add drives' -Size 14
     [void] $layout.Controls.Add($heading, 0, 0)
 
-    $help = New-DupliViewTextLabel -Text 'Check the drives you want to scan, then choose Add selected. Only checked drives are added. DupliView does not start scanning from this window.' -Wrap
+    $help = New-DupliViewTextLabel -Text 'Check the drives you want to scan, or highlight one drive, then choose Add selected. DupliView does not start scanning from this window. Network drives show Not checked until they are added.' -Wrap
     $help.Margin = New-DupliViewPadding 0 0 0 8
     [void] $layout.Controls.Add($help, 0, 1)
 
@@ -725,7 +725,7 @@ function Show-DupliViewDrivePickerDialog {
     $driveList.ShowItemToolTips = $true
     $driveList.Margin = New-DupliViewPadding 0 0 0 8
     $driveList.AccessibleName = 'Available drives'
-    $driveList.AccessibleDescription = 'Check the drives to include, then choose Add selected. A highlighted drive can also be added. Network drives show Not checked until they are added.'
+    $driveList.AccessibleDescription = 'Check the drives to include, or highlight one drive, then choose Add selected. Network drives show Not checked until they are added.'
     [void] $driveList.Columns.Add('Drive', 70)
     [void] $driveList.Columns.Add('Label', 230)
     [void] $driveList.Columns.Add('Type', 150)

@@ -8,9 +8,11 @@ DupliView is meant to be simple to run from its folder. It does not require cowo
 
 DupliView is report-only. It reads selected folders and writes CSV reports. It does not change files.
 
+Reports contain full file paths, which may include staff names or sensitive file names. Share reports only with authorized people.
+
 Use this message when sending it to a coworker:
 
-DupliView makes CSV reports of exact duplicate files in folders you choose. It does not change your files. Start with a small folder such as `C:\Users\Example\Documents\TestDuplicates`, then review the CSV in Excel.
+DupliView makes CSV reports of exact duplicate files in folders you choose. It does not change your files. Start with a small folder such as `C:\Users\Example\Documents\TestDuplicates`, then review the CSV in Excel. Reports contain full file paths, so share them only with authorized people.
 
 ## What To Include
 
@@ -35,7 +37,7 @@ They should not need admin rights for a normal report-only scan of folders their
 6. Click `Start scan`.
 7. Watch the progress screen. Use `Stop scan` if a scan needs to stop.
 8. When finished, select a duplicate group to see every matching path.
-9. Use `Copy group paths`, `Show folder`, `Open CSV`, `Copy report path`, or `Show report folder` as needed.
+9. Use `Copy group paths`, `Show folder`, and `Open CSV` directly. Open `More actions` for `Copy report path`, `Show report folder`, `Help`, and `Close`.
 10. Open `Coverage` if they need to check whether every location could be read.
 
 ## What This Does Not Do

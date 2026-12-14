@@ -614,6 +614,7 @@ function Set-DupliViewResultsData {
         Groups = $groups
         Metrics = $metrics
         OutcomeState = $OutcomeState
+        FolderFilter = ''
         ReportPath = $ReportPath
         ErrorReportPath = $ErrorReportPath
         Coverage = $coverage
@@ -632,7 +633,7 @@ function Set-DupliViewResultsData {
     $Context.GroupCountValueLabel.Text = ('{0:N0}' -f $metrics.GroupCount)
     $Context.ExtraPathsValueLabel.Text = ('{0:N0}' -f $metrics.ExtraPathCount)
     $Context.ExtraSizeValueLabel.Text = $metrics.ExtraBytesText
-    $Context.ComparedValueLabel.Text = ('{0:N0}' -f $(if ($ScanResult) { [int64] $ScanResult.ReadableFileCount } else { 0 }))
+    $Context.ComparedValueLabel.Text = ('{0:N0}' -f $(if ($ScanResult) { [int64] $ScanResult.HashedFileCount } else { 0 }))
     $Context.CompactMetricsLabel.Text = ('{0} duplicate groups  |  {1} extra paths  |  {2} estimated extra copy size  |  {3} files compared' -f $Context.GroupCountValueLabel.Text, $Context.ExtraPathsValueLabel.Text, $Context.ExtraSizeValueLabel.Text, $Context.ComparedValueLabel.Text)
 
     if (-not [string]::IsNullOrWhiteSpace($BannerText)) {
@@ -715,12 +716,23 @@ function Update-DupliViewResultsFilter {
     $context = $State.Context
     $driveSelection = if ($context.DriveFilterComboBox.SelectedItem) { [string] $context.DriveFilterComboBox.SelectedItem } else { 'All drives' }
     $sortSelection = if ($context.SortComboBox.SelectedItem) { [string] $context.SortComboBox.SelectedItem } else { 'Largest extra size' }
+    $searchText = [string] $context.SearchTextBox.Text
+    $folderFilter = ''
+    if ($State.PSObject.Properties['FolderFilter'] -and -not [string]::IsNullOrWhiteSpace([string] $State.FolderFilter)) {
+        if ([string]::Equals($searchText.Trim(), ([string] $State.FolderFilter).Trim(), [System.StringComparison]::OrdinalIgnoreCase)) {
+            $folderFilter = [string] $State.FolderFilter
+        }
+        else {
+            $State.FolderFilter = ''
+        }
+    }
 
     $State.FilteredGroups = @(
         Select-DupliViewGroups `
             -Groups $State.Groups `
-            -Search $context.SearchTextBox.Text `
+            -Search $searchText `
             -Drive $driveSelection `
+            -Folder $folderFilter `
             -Sort $sortSelection
     )
 

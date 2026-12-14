@@ -8,10 +8,12 @@ The CSV is the main DupliView output. DupliView is report-only. It does not chan
 
 1. After a scan finishes, read the `Report file` path at the bottom of the results window.
 2. Click `Open CSV` to open the report in Excel.
-3. Click `Copy report path` if you want to paste the report path somewhere else.
-4. Use `Show report folder` to open the report folder in File Explorer.
+3. To copy the report path, open `More actions` and choose `Copy report path`.
+4. To open the report folder in File Explorer, open `More actions` and choose `Show report folder`.
 
 If the scan used a folder such as `C:\Users\Example\Documents\TestDuplicates`, the report rows will show full Windows paths from that folder.
+
+Reports contain full file paths, which may include staff names or sensitive file names. Share reports only with authorized people.
 
 ## Review Results In DupliView First
 

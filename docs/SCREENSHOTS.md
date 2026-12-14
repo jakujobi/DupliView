@@ -40,7 +40,7 @@ At 900x560, setup scrolls through the three cards while `Start scan` and `More a
 
 ## Coverage
 
-Coverage separates intentional exclusions from files that could not be read. It reports each scanned location as read or not read and names any unread root. Files below an inaccessible folder are unknown, not zero.
+Coverage separates intentional exclusions from files that could not be read. It reports each scanned location as `Read`, `Read with errors`, or not read, names any unread root, and states how many locations were read completely. Files below an inaccessible folder are unknown, not zero.
 
 ![DupliView coverage](images/dupliview-coverage.png)
 

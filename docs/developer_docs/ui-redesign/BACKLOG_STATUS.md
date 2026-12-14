@@ -1,8 +1,8 @@
 # Backlog status
 
-Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 85-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
+Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 114-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
 
-Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`. It is not merged and not released.
+Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`. PR #5 is open and PR #6 is a draft. It is not merged and not released. Open review gaps are tracked in GitHub issues #7 through #12.
 
 | ID | Priority | Status | Notes |
 |---|---|---|---|
@@ -19,10 +19,10 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-011 | P1 | Done | Attribute options have independent plain-language descriptions. |
 | DV-012 | P1 | Done | Report folder is validated, the default is created lazily, the path is visible and copyable, and existing reports are not overwritten. |
 | DV-013 | P1 | Done | Four real phases, observed counts, elapsed time, and honest "not calculated yet" states. |
-| DV-014 | P1 | Done | Stop scan, stopping state, close confirmation, and stopped-results outcome. |
-| DV-015 | P1 | Done | Technical log is behind `Show technical details` on the progress screen. |
-| DV-016 | P1 | Done | Duplicate groups, extra paths, estimated extra copy size, and files compared. |
-| DV-017 | P1 | Done | Open CSV, show report folder, and copy report path are explicit output actions. |
+| DV-014 | P1 | Done | Stop scan, stopping state, close confirmation, and stopped-results outcome; cancellation preserves a report already written by the worker. |
+| DV-015 | P1 | Done | Technical log is behind `Show more details` on the progress screen, with a 40px preview always visible. |
+| DV-016 | P1 | Done | Duplicate groups, extra paths, estimated extra copy size, and files compared, consistently using the hashed-file count. |
+| DV-017 | P1 | Done | `Open CSV` is visible; `Show report folder` and `Copy report path` are under `More actions`, all explicit output actions. |
 | DV-018 | P1 | Done | No duplicates, partial coverage, failure, stop, and report-write failure have separate messages. |
 | DV-019 | P2 promoted | Done | Native grouped results grid with a master path list and selected-path preview. |
 | DV-020 | P2 promoted | Done | Search, drive filter, sort, filtered versus global group count, and clear filters. |
@@ -31,15 +31,15 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-023 | P2 | Deferred | Recent locations or presets are out of scope. |
 | DV-024 | P0 | Investigating | Junction, symlink, mount point, hard-link, and alias policy needs controlled tests. No semantic change without owner approval. |
 | DV-025 | P0 | Investigating | Cloud placeholder hydration risk is disclosed but not prevented or measured. |
-| DV-026 | P1 | Done | Coverage separates scope, intentional exclusions, files that could not be read, and unknown files below inaccessible folders. Output error-report state is also shown. |
+| DV-026 | P1 | Done | Coverage separates scope, intentional exclusions, files that could not be read, and unknown files below inaccessible folders; partial roots show `Read with errors` and the verdict counts locations read completely. Output error-report state is also shown. |
 | DV-027 | P2 | Partial | The view is virtualized and was exercised with 1,203 groups. Large-share scale and memory use are not measured. |
 | DV-028 | P2 | Deferred | Presets are out of scope. |
-| DV-029 | P2 promoted | Done | `By location` summarizes matching paths by drive or folder and can show the matching groups. |
+| DV-029 | P2 promoted | Done | `By location` summarizes matching paths by drive or folder and can show the matching groups; folder drill-down uses an exact folder filter. |
 | DV-030 | P2 | Deferred | Inventory comparison needs a separate engine and denominator design. |
 | DV-031 | P3 | Deferred | Pause and resume are not implemented. |
 | DV-032 | P2 | Deferred | Opening a previous CSV offline is not implemented. |
 | DV-033 | P2 | Deferred | A separate human-readable summary export is not implemented. |
-| DV-034 | P0 | Partial | Access keys, visual Tab order, accessible names and descriptions, no Escape-to-close, and minimum-size reachability are implemented. The work-area clamp is in. At 980x720 the five-row path list is verified; at 900x560 the results path list shows one row and setup scrolls. Narrator, high contrast, and scaled DPI are not tested on target hardware. |
+| DV-034 | P0 | Partial | Access keys, visual Tab order, accessible names and descriptions, no Escape-to-close, and minimum-size reachability are implemented. The work-area clamp is in and the close-action race is covered by tests. At 980x720 the five-row path list is verified; at 900x560 the results path list shows one row and setup scrolls. Narrator, high contrast, and scaled DPI are not tested on target hardware (issue #9). |
 | DV-035 | P1 | Done | Two competing concepts, two screenshot-based review cycles, and five independent review reports are recorded in `DESIGN_REVIEW.md`. |
 | DV-036 | P2 | Done | Setup has a path-privacy reminder and Help repeats the sharing caution. No redacted export in this candidate. |
 | DV-037 | P2 | Deferred | The native viewer displays data safely; CSV formula handling is unchanged. |

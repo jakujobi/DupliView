@@ -48,7 +48,7 @@ The progress screen shows:
 - `Problems`: files DupliView could not read.
 - `Duplicate groups`: exact-match groups found among readable files.
 
-Click `Show technical details` for the step-by-step log.
+Click `Show more details` for the expanded step-by-step log.
 
 ## After The Scan
 

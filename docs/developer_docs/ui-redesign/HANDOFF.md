@@ -15,7 +15,7 @@ Date: 2026-12-14
 - Added `src/DupliView.UI.Common.ps1`, `Platform`, `State`, `Setup`, `Running`, `Results`, and `UI` modules.
 - Reworked `DupliView.ps1` into a shell that loads the scanner and UI modules.
 - Added structured phase, count, root, completion, and failure events to `src/DupliView.Core.ps1` while keeping the legacy string callback.
-- Replaced the old GUI tests with behavioral tests and expanded the suite from 74 to 85 tests.
+- Replaced the old GUI tests with behavioral tests and expanded the suite from 74 to 114 tests.
 - Added user-facing screenshots, cycle-3 review screenshots, updated guides, README, START HERE, changelog, backlog, release checklist, and package manifest.
 - Preserved CSV columns, encoding, no-overwrite behavior, filter precedence, and report-only behavior.
 - Added fill-width result columns, minimum column widths, and compact detail mode at short heights.
@@ -27,12 +27,15 @@ Date: 2026-12-14
 - Added a compact one-line results summary and a one-shot relayout timer for short windows.
 - Clamped the opening window to `Screen.WorkingArea` and lowered the minimum to 900x560.
 - Renamed the results and coverage labels to plain language and made the default advanced summary name the skipped file types.
+- Final review pass fixed seven defects: `Files compared` now consistently uses the hashed-file count; partial roots show `Read with errors` and the coverage verdict counts locations read completely; cancellation after worker completion preserves the saved report path; coverage rows show `Not available` when no scan result exists; folder drill-down uses an exact folder filter; the static safety scan covers every UI module and launcher script; launcher documentation matches the quiet `.cmd` and visible `.bat` behavior.
+- Aligned the drive picker help and accessible description with the checked-or-highlighted selection fallback and network-drive `Not checked` status.
+- Expanded Pester coverage to 114 tests, including regression tests for all review fixes, CSV round-trips and no-overwrite naming, cancellation with and without a report, report-write failure, coverage edge cases, package contents, and documentation consistency.
 
 ## Verification
 
-- Pester 4.10.1: 85 passed, 0 failed.
-- Portable package `ui-test.40`: 41 files, launch and clean close verified.
-- Full desktop flow recaptured with synthetic fixtures at 1120x760, 980x720, and 900x560; see `TEST_REPORT.md`.
+- Pester 4.10.1: 114 passed, 0 failed, 0 skipped.
+- Portable package `DupliView-ui-test.42.zip`: 41 files, SHA-256 `2b386126f3a05cf08c9b59757b43f22261aec6c03d4e80646db30cfa5688b9e9`, launch and clean close verified.
+- Full desktop flow recaptured from `ui-test.42` with synthetic fixtures at 1120x760, 980x720, and 900x560; see `TEST_REPORT.md`. Screenshots in `screenshots/cycle-3/` and `docs/images/` were refreshed from this run.
 - Evidence: `screenshots/cycle-3/`.
 - Review notes: `DESIGN_REVIEW.md`.
 - Session notes: `SESSION_LOG.md`.
@@ -51,8 +54,8 @@ Date: 2026-12-14
 
 ## Next steps
 
-1. Review the branch and cycle-3 screenshots with the owner.
-2. Test on target office hardware at the real DPI, high-contrast, and Narrator settings.
-3. Decide whether the 900x560 one-path-row layout and the scrolling setup at 980x720 are acceptable, or whether a dedicated compact setup layout is needed.
-4. Add the no-duplicates and single-location empty states.
-5. Merge only with explicit owner approval.
+1. Review the branch and refreshed cycle-3 screenshots with the owner.
+2. Verify CI and review the stacked PRs: #5 `advanced-scan-options` into `main`, then #6 `ui-ux-redesign` retargeted to `main` after #5 merges.
+3. Test on target office hardware at the real DPI, high-contrast, and Narrator settings (issue #9).
+4. Resolve or explicitly accept the open review issues: #7 discard confirmation after report-write failure, #8 no-duplicates and single-location empty states, #9 target-hardware accessibility, #10 unavailable network-path responsiveness, #11 junction/hard-link/cloud-placeholder policy, #12 office-staff usability walkthrough.
+5. Keep PR #6 as a draft and merge only with explicit owner approval. Do not release until the release checklist and fresh-version packaging are complete.

@@ -19,6 +19,9 @@ No install is needed on normal Windows 10 or Windows 11 desktop computers.
 12. Use "Copy group paths" to copy the paths, or "Show folder" to reveal a selected file.
 13. Open the "Coverage" tab to see whether every location could be read.
 14. Click "Open CSV" to open the report in Excel.
+15. Open "More actions" for "Copy report path", "Show report folder", "Help", or "Close".
+
+Reports contain full file paths, which may include staff names or sensitive file names. Share reports only with authorized people.
 
 If your computer blocks the launcher, do not disable antivirus.
 Ask IT or the repository owner to review the DupliView folder.

@@ -20,7 +20,7 @@ For setup and basic requirements, see the README.
    You can keep the default `Reports` folder or click `Browse...` to choose another folder.
    DupliView creates the default `Reports` folder when the scan starts.
    If the DupliView folder is read-only, click `Browse...` and pick a writable folder you can find later.
-6. Leave `Show advanced scan options` collapsed for a normal first scan. The defaults skip empty files, include no hidden or System files, and do not write a separate error CSV.
+6. Leave `Show advanced scan options` collapsed for a normal first scan. The defaults skip empty files and hidden, System, and Office lock files, and do not write a separate error CSV.
 7. Click `Start scan`.
 
 ## While The Scan Runs
@@ -42,7 +42,7 @@ The counts are:
 - `Duplicate groups`: shown when the groups have been calculated.
 - `Elapsed`: time since the scan started.
 
-Click `Show technical details` only if you need the detailed log. Use `Stop scan` if you need to stop.
+Click `Show more details` only if you need the expanded technical log. Use `Stop scan` if you need to stop.
 
 ## When The Scan Finishes
 
@@ -50,13 +50,13 @@ The results screen opens on the `Duplicate groups` tab.
 
 1. Read the summary numbers: duplicate groups, extra paths, estimated extra copy size, and files compared.
 2. Select a group in the list. Every matching path for that group appears below. The paths have identical contents, but names and dates may differ. No copy is marked as the original.
-3. Click a path to see its full location in the `Selected path` box.
-4. Use `Copy group paths` if you want to paste the matching paths into an email or note.
+3. Click a path to see its full location in the read-only path preview box below the group details.
+4. Use `Copy group paths` if you want to paste the matching paths into an email or note. Copied paths may include staff names or sensitive file names; share them only with authorized people.
 5. Use `Show folder` to open the folder for the selected path in File Explorer.
 6. Open the `By location` tab to see matching paths summarized by drive or folder.
 7. Open the `Coverage` tab to see whether every location could be read completely.
 8. Read the `Report file` path at the bottom of the window.
-9. Click `Open CSV` to open the report in Excel, or `Copy report path` to copy the report path.
+9. Click `Open CSV` to open the report in Excel. For `Copy report path` or `Show report folder`, open `More actions` next to the report row.
 
 ## What This Does Not Do
 

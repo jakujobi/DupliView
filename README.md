@@ -31,6 +31,8 @@ DupliView never:
 
 The results screen can open Explorer at a selected file or report folder. Those buttons only reveal existing paths; they do not change files.
 
+Reports contain full file paths, which may include staff names or sensitive file names. Share reports only with authorized people. DupliView does not upload anything or contact the internet.
+
 ## Features
 
 - No install required.
@@ -42,7 +44,7 @@ The results screen can open Explorer at a selected file or report folder. Those 
 - Warns when one selected folder is inside another.
 - Collapsed advanced scan options with a plain-language summary.
 - Real scan phases, observed counts, elapsed time, and an in-window Stop scan action.
-- Technical details stay behind an expander instead of competing with setup.
+- A short technical log preview stays visible during a scan and expands on demand.
 - Results show duplicate groups, extra paths, an estimated extra copy size, and files compared.
 - Search, drive filter, and sort across the duplicate groups.
 - Selected group shows every matching path and a full-path preview.
@@ -96,7 +98,9 @@ Places to watch:
 4. Double-click `Run DupliView.cmd`. It starts the window without leaving a PowerShell console open.
 5. If the window does not open, run `Run DupliView.bat` instead. That launcher keeps the console visible and pauses after any error.
 
-`Run DupliView.cmd` starts a hidden PowerShell host that runs `tools\Start-DupliView.ps1`. `Run DupliView.bat` is the visible diagnostic launcher. Both run:
+`Run DupliView.cmd` starts a hidden PowerShell host that runs `tools\Start-DupliView.ps1`. That wrapper starts `DupliView.ps1` and shows a message box if startup fails.
+
+`Run DupliView.bat` is the visible diagnostic launcher. It runs:
 
 ```cmd
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0DupliView.ps1"
@@ -116,7 +120,7 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0DupliView.ps1
 8. Review the duplicate groups. Select a group to see every matching path and a full-path preview.
 9. Use the search box, drive filter, and sort list to find large groups.
 10. Open `By location` or `Coverage` for scope and error details.
-11. Use `Copy group paths`, `Show folder`, `Open CSV`, `Copy report path`, or `Show report folder` as needed.
+11. Use `Copy group paths`, `Show folder`, and `Open CSV` directly. Open `More actions` for `Copy report path`, `Show report folder`, `Help`, and `Close`.
 
 ## Scan Options
 
@@ -198,7 +202,7 @@ The GUI exposes the common options directly. The script configuration remains us
 
 ## Known Limitations
 
-- The redesigned UI is a review candidate on the `ui-ux-redesign` branch, not a released version.
+- The redesigned UI is a review candidate on the `ui-ux-redesign` branch. It is not merged into `main` and not released.
 - At the 900x560 minimum, setup scrolls through its cards and the results detail pane is compact: group metadata and the double-click hint are hidden, and the path list shows one row at a time. At 980x720 the results path list is taller and setup needs only a small scroll for the advanced toggle. Enlarging the window is recommended for comparing long path lists.
 - Whole-drive scanning can take a long time and may include junctions, mount points, or cloud placeholders depending on Windows and policy. Those behaviors are not certified by this branch.
 - Disconnected network drives are not queried while the drive picker is being built. Adding or scanning a network path can still wait for Windows to answer.
@@ -247,13 +251,13 @@ GitHub Actions also runs the Pester suite on Windows for pushes and pull request
 
 ## Create A Release ZIP
 
-Maintainers can build the release ZIP from a clean checkout:
+Maintainers can build the release ZIP from a clean checkout. Replace `0.3.0` with the new release version; do not reuse the published `0.2.0` version:
 
 ```powershell
-.\tools\New-ReleasePackage.ps1 -Version 0.2.0
+.\tools\New-ReleasePackage.ps1 -Version 0.3.0
 ```
 
-The script writes `dist\DupliView-0.2.0.zip` and `dist\DupliView-0.2.0.zip.sha256`. The ZIP is source-inclusive: it includes the user-facing files, source modules, tests, maintainer docs, screenshots, packaging script, and `Reports\.gitkeep`; it does not include generated CSV reports, old ZIPs, `.git`, or local temp files. Normal users can ignore the developer files and start with `START HERE.txt`.
+The script writes `dist\DupliView-0.3.0.zip` and `dist\DupliView-0.3.0.zip.sha256`. The ZIP is source-inclusive: it includes the user-facing files, source modules, tests, maintainer docs, screenshots, packaging script, and `Reports\.gitkeep`; it does not include generated CSV reports, old ZIPs, `.git`, or local temp files. Normal users can ignore the developer files and start with `START HERE.txt`.
 
 ## License
 

@@ -32,9 +32,8 @@ If the footer or `Cannot start:` message says the report folder is not writable:
 
 Check the `Status` column in the location list.
 
-- `Not found` means Windows could not find the folder or drive.
-- `Not ready` means the drive exists but is not available, such as an unplugged USB drive.
-- `Not checked` on a network drive means DupliView did not contact it while building the drive list. The status is checked when the location is added and when the scan starts.
+- `Not available` means Windows could not find or reach the folder, drive, or path. In the `Add drives...` picker, a local or removable drive that exists but is not ready, such as an unplugged USB drive, shows `Not ready`.
+- `Not checked` on a network drive in the `Add drives...` picker means DupliView did not contact it while building the drive list. The location list checks availability when the drive is added and when the scan starts.
 
 Remove the location with `Remove selected`, reconnect the drive, or check the path with `Enter path...`.
 
@@ -42,13 +41,13 @@ Remove the location with `Remove selected`, reconnect the drive, or check the pa
 
 Some security tools treat PowerShell launchers cautiously, especially when a command starts a script from a `.cmd` or `.bat` file. DupliView uses PowerShell because it is a no-install Windows script, not because it needs admin access.
 
-The production app does not make internet calls, upload files, create services, edit the registry, or change scanned files. If you choose a UNC or mapped-drive location, Windows file sharing is used only to read the selected files for the report-only scan. The launchers only start `DupliView.ps1`.
+The production app does not make internet calls, upload files, create services, edit the registry, or change scanned files. If you choose a UNC or mapped-drive location, Windows file sharing is used only to read the selected files for the report-only scan. The launchers only start the local DupliView scripts.
 
 If security software blocks the app:
 
 1. Keep the warning visible.
 2. Check that the folder came from the project repository or a trusted internal share.
-3. Ask IT or the repository owner to review `DupliView.ps1`, `src/DupliView.Core.ps1`, and the launchers.
+3. Ask IT or the repository owner to review `DupliView.ps1`, `src/`, `tools/Start-DupliView.ps1`, and the launchers.
 4. Share the warning text with the maintainer if it looks like a false positive.
 
 ## A scan seems stuck
@@ -61,7 +60,7 @@ Check:
 - `Files after filters` to see how many files passed the scan settings.
 - `Files compared` to see whether content comparison is moving.
 - `Current location` to see which drive or folder is being read.
-- `Show technical details` for the latest scan message.
+- `Show more details` for the active technical log message, or click it to expand the full log.
 
 For a first test, scan a small folder before scanning a full shared drive.
 

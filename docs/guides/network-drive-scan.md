@@ -15,8 +15,8 @@ For setup and basic requirements, see the README.
 1. Open DupliView.
 2. Click `Add drives...`.
 3. Select the mapped drive, such as `L:`, and click `Add selected`.
-   Network drives show `Not checked` in the `Status` column because DupliView does not contact them while the list is being built.
-4. Check that the drive appears in the location list. If it is available, the status changes to `Ready`.
+   In the `Add drives...` picker, network drives show `Not checked` in the `Status` column because DupliView does not contact them while the list is being built.
+4. Check that the drive appears in the location list. If it is available, the status changes to `Ready`; otherwise it shows `Not available`.
 5. Check `Save report to`.
    You can keep the default `Reports` folder or click `Browse...` to choose another writable location.
 6. Leave `Show advanced scan options` collapsed unless you need to change empty-file, minimum-size, error-CSV, or file-attribute behavior.
@@ -28,7 +28,7 @@ For setup and basic requirements, see the README.
 2. Enter a shared path such as `\\server\share`.
 3. Click `Add location`.
    If the same path is already listed with or without a trailing slash, DupliView keeps one entry.
-4. Check the location status. A path that Windows cannot reach now shows a warning instead of `Ready`.
+4. Check the location status. A path that Windows cannot reach now shows `Not available` instead of `Ready`.
 5. Click `Start scan` when your locations and options are ready.
 
 ## Why It Can Take Time

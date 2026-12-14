@@ -89,20 +89,38 @@ function Get-DupliViewOverlapWarnings {
     )
 
     $warnings = New-Object System.Collections.ArrayList
-    $comparisonPaths = @($Locations | ForEach-Object { ConvertTo-DupliViewComparablePath -Path $_ })
+    $entries = New-Object System.Collections.ArrayList
 
-    for ($parentIndex = 0; $parentIndex -lt $comparisonPaths.Count; $parentIndex++) {
-        for ($childIndex = 0; $childIndex -lt $comparisonPaths.Count; $childIndex++) {
+    foreach ($location in @($Locations)) {
+        if ([string]::IsNullOrWhiteSpace($location)) {
+            continue
+        }
+
+        $comparablePath = ConvertTo-DupliViewComparablePath -Path $location
+        $isDuplicate = $false
+        foreach ($entry in $entries) {
+            if ([string]::Equals($entry.Comparable, $comparablePath, [System.StringComparison]::OrdinalIgnoreCase)) {
+                $isDuplicate = $true
+                break
+            }
+        }
+
+        if (-not $isDuplicate) {
+            [void] $entries.Add([pscustomobject] @{
+                Original = [string] $location
+                Comparable = [string] $comparablePath
+            })
+        }
+    }
+
+    for ($parentIndex = 0; $parentIndex -lt $entries.Count; $parentIndex++) {
+        for ($childIndex = 0; $childIndex -lt $entries.Count; $childIndex++) {
             if ($parentIndex -eq $childIndex) {
                 continue
             }
 
-            $parentPath = [string] $comparisonPaths[$parentIndex]
-            $childPath = [string] $comparisonPaths[$childIndex]
-
-            if ([string]::Equals($parentPath, $childPath, [System.StringComparison]::OrdinalIgnoreCase)) {
-                continue
-            }
+            $parentPath = [string] $entries[$parentIndex].Comparable
+            $childPath = [string] $entries[$childIndex].Comparable
 
             $parentPrefix = $parentPath
             if (-not $parentPrefix.EndsWith('\')) {
@@ -110,10 +128,12 @@ function Get-DupliViewOverlapWarnings {
             }
 
             if ($childPath.StartsWith($parentPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                $parentOriginal = [string] $entries[$parentIndex].Original
+                $childOriginal = [string] $entries[$childIndex].Original
                 [void] $warnings.Add([pscustomobject] @{
-                    Parent = $Locations[$parentIndex]
-                    Child = $Locations[$childIndex]
-                    Message = ('{0} is inside {1}. Files below the folder are counted once, but both roots appear in the report and coverage.' -f $Locations[$childIndex], $Locations[$parentIndex])
+                    Parent = $parentOriginal
+                    Child = $childOriginal
+                    Message = ('{0} is inside {1}. Files below the folder are counted once, but both roots appear in the report and coverage.' -f $childOriginal, $parentOriginal)
                 })
             }
         }
@@ -355,18 +375,36 @@ function Select-DupliViewGroups {
 
         [string] $Drive = 'All drives',
 
+        [string] $Folder = '',
+
         [ValidateSet('Largest extra size', 'Largest file', 'Most copies', 'File name', 'Path')]
         [string] $Sort = 'Largest extra size'
     )
 
     $groupList = @($Groups)
     $searchText = $Search.Trim()
+    $folderText = $Folder.Trim().TrimEnd([char[]] @('\', '/'))
 
     $filtered = New-Object System.Collections.ArrayList
 
     foreach ($group in $groupList) {
         if (-not [string]::IsNullOrWhiteSpace($Drive) -and $Drive -ne 'All drives' -and $group.Drives -notcontains $Drive) {
             continue
+        }
+
+        if (-not [string]::IsNullOrWhiteSpace($folderText)) {
+            $matchesFolder = $false
+            foreach ($pathRecord in @($group.PathRecords)) {
+                $recordFolder = ([string] $pathRecord.FolderPath).Trim().TrimEnd([char[]] @('\', '/'))
+                if ([string]::Equals($recordFolder, $folderText, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $matchesFolder = $true
+                    break
+                }
+            }
+
+            if (-not $matchesFolder) {
+                continue
+            }
         }
 
         if (-not [string]::IsNullOrWhiteSpace($searchText)) {
@@ -541,6 +579,31 @@ function Get-DupliViewResultOutcome {
     return [pscustomobject] @{ State = 'Complete'; Heading = 'Scan complete' }
 }
 
+function Get-DupliViewCancelledRunData {
+    param(
+        $ScanOperation
+    )
+
+    $workerResult = $null
+    if ($ScanOperation) {
+        try {
+            $update = Read-DupliViewAsyncScanUpdate -ScanOperation $ScanOperation
+            if ($update -and $update.Result) {
+                $workerResult = $update.Result
+            }
+        }
+        catch {
+            Stop-DupliViewAsyncScan -ScanOperation $ScanOperation
+        }
+    }
+
+    return [pscustomobject] @{
+        ScanResult = $(if ($workerResult) { $workerResult.ScanResult } else { $null })
+        ReportPath = $(if ($workerResult) { [string] $workerResult.ReportPath } else { '' })
+        ErrorReportPath = $(if ($workerResult) { [string] $workerResult.ErrorReportPath } else { '' })
+    }
+}
+
 function Get-DupliViewCoverageModel {
     param(
         $ScanResult,
@@ -594,41 +657,64 @@ function Get-DupliViewCoverageModel {
         $requestedRoots = @($rootResults | ForEach-Object { [string] $_.Root })
     }
 
-    $visitedRootCount = @($rootResults | Where-Object { $_.Exists }).Count
-    $unavailableRootCount = $requestedRoots.Count - $visitedRootCount
-    if ($unavailableRootCount -lt 0) {
-        $unavailableRootCount = 0
-    }
-
     $unavailableRoots = New-Object System.Collections.ArrayList
-    foreach ($requestedRoot in $requestedRoots) {
-        $matchingRoot = @(
-            $rootResults |
-                Where-Object { [string]::Equals([string] $_.Root, [string] $requestedRoot, [System.StringComparison]::OrdinalIgnoreCase) }
-        )
+    $errorRoots = New-Object System.Collections.ArrayList
+    $visitedRootCount = 0
+    $unavailableRootCount = 0
+    $fullyReadRootCount = 0
 
-        if ($matchingRoot.Count -eq 0 -or -not $matchingRoot[0].Exists) {
-            [void] $unavailableRoots.Add([string] $requestedRoot)
+    if ($ScanResult) {
+        foreach ($requestedRoot in $requestedRoots) {
+            $matchingRoot = @(
+                $rootResults |
+                    Where-Object { [string]::Equals([string] $_.Root, [string] $requestedRoot, [System.StringComparison]::OrdinalIgnoreCase) }
+            )
+
+            if ($matchingRoot.Count -eq 0 -or -not $matchingRoot[0].Exists) {
+                [void] $unavailableRoots.Add([string] $requestedRoot)
+            }
+            elseif ([int] $matchingRoot[0].ErrorCount -gt 0) {
+                [void] $errorRoots.Add([string] $requestedRoot)
+            }
+        }
+
+        $unavailableRootCount = $unavailableRoots.Count
+        $visitedRootCount = $requestedRoots.Count - $unavailableRootCount
+        if ($visitedRootCount -lt 0) {
+            $visitedRootCount = 0
+        }
+        $fullyReadRootCount = $visitedRootCount - $errorRoots.Count
+        if ($fullyReadRootCount -lt 0) {
+            $fullyReadRootCount = 0
         }
     }
 
     $coverageVerdict = if (-not $ScanResult) {
         'Not available'
     }
-    elseif ($unavailableRoots.Count -eq 0) {
+    elseif ($unavailableRoots.Count -eq 0 -and $errorRoots.Count -eq 0) {
         'All locations read'
     }
     else {
-        ('{0:N0} of {1:N0} locations read' -f ($requestedRoots.Count - $unavailableRoots.Count), $requestedRoots.Count)
+        ('{0:N0} of {1:N0} locations read completely' -f $fullyReadRootCount, $requestedRoots.Count)
     }
+
+    $coverageDetailParts = New-Object System.Collections.ArrayList
+    if ($unavailableRoots.Count -gt 0) {
+        [void] $coverageDetailParts.Add(('Not read: {0}' -f ($unavailableRoots -join '; ')))
+    }
+    if ($errorRoots.Count -gt 0) {
+        [void] $coverageDetailParts.Add(('Read with errors: {0}' -f ($errorRoots -join '; ')))
+    }
+
     $coverageDetail = if (-not $ScanResult) {
         'Coverage is recorded after a scan finishes.'
     }
-    elseif ($unavailableRoots.Count -eq 0) {
+    elseif ($coverageDetailParts.Count -eq 0) {
         'Every requested location was available when the scan started.'
     }
     else {
-        ('Not read: {0}' -f ($unavailableRoots -join '; '))
+        ($coverageDetailParts -join '. ')
     }
     [void] $rows.Add([pscustomobject] @{ Category = 'Summary'; Item = 'Coverage result'; Value = $coverageVerdict; Detail = $coverageDetail })
 
@@ -638,15 +724,19 @@ function Get-DupliViewCoverageModel {
                 Where-Object { [string]::Equals([string] $_.Root, [string] $requestedRoot, [System.StringComparison]::OrdinalIgnoreCase) }
         )
         $wasRead = ($matchingRoot.Count -gt 0 -and $matchingRoot[0].Exists)
-        $rootValue = if (-not $ScanResult) { 'Not available' } elseif ($wasRead) { 'Read' } else { 'Not read' }
+        $rootErrorCount = if ($matchingRoot.Count -gt 0) { [int] $matchingRoot[0].ErrorCount } else { 0 }
+        $rootValue = if (-not $ScanResult) { 'Not available' } elseif (-not $wasRead) { 'Not read' } elseif ($rootErrorCount -gt 0) { 'Read with errors' } else { 'Read' }
         $rootDetail = if (-not $ScanResult) {
             'This location will be checked when a scan runs.'
         }
-        elseif ($wasRead) {
-            ('{0:N0} file(s) discovered in this location.' -f $matchingRoot[0].DiscoveredFileCount)
+        elseif (-not $wasRead) {
+            'Windows could not reach this location when the scan started.'
+        }
+        elseif ($rootErrorCount -gt 0) {
+            ('{0:N0} file(s) discovered in this location. {1:N0} item(s) could not be fully read.' -f [int64] $matchingRoot[0].DiscoveredFileCount, $rootErrorCount)
         }
         else {
-            'Windows could not reach this location when the scan started.'
+            ('{0:N0} file(s) discovered in this location.' -f [int64] $matchingRoot[0].DiscoveredFileCount)
         }
 
         [void] $rows.Add([pscustomobject] @{ Category = 'Location'; Item = [string] $requestedRoot; Value = $rootValue; Detail = $rootDetail })
@@ -666,14 +756,14 @@ function Get-DupliViewCoverageModel {
     [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Files compared'; Value = $(if ($ScanResult) { '{0:N0}' -f $hashedFileCount } else { $countUnavailableText }); Detail = 'Same-size files whose contents were read and compared.' })
     [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Duplicate groups'; Value = $(if ($ScanResult) { '{0:N0}' -f $duplicateGroupCount } else { $countUnavailableText }); Detail = 'Groups with two or more paths containing identical contents.' })
 
-    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Hidden files excluded'; Value = ('{0:N0}' -f $skippedHidden); Detail = 'Attribute-based exclusion. Enable Include hidden files to compare them.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'System files excluded'; Value = ('{0:N0}' -f $skippedSystem); Detail = 'The Windows System option always applies when it is off.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Office lock files excluded'; Value = ('{0:N0}' -f $skippedOffice); Detail = 'Temporary ~$ files. Enable Include Office lock files to compare them.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Empty files skipped'; Value = ('{0:N0}' -f $skippedEmpty); Detail = 'Controlled by Skip empty files.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Below minimum size'; Value = ('{0:N0}' -f $skippedMinimum); Detail = 'Controlled by Minimum file size.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'All attribute exclusions'; Value = ('{0:N0}' -f $skippedAdvanced); Detail = 'Hidden, System, and Office lock exclusions combined.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Hidden files excluded'; Value = $(if ($ScanResult) { '{0:N0}' -f $skippedHidden } else { $countUnavailableText }); Detail = 'Attribute-based exclusion. Enable Include hidden files to compare them.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'System files excluded'; Value = $(if ($ScanResult) { '{0:N0}' -f $skippedSystem } else { $countUnavailableText }); Detail = 'The Windows System option always applies when it is off.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Office lock files excluded'; Value = $(if ($ScanResult) { '{0:N0}' -f $skippedOffice } else { $countUnavailableText }); Detail = 'Temporary ~$ files. Enable Include Office lock files to compare them.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Empty files skipped'; Value = $(if ($ScanResult) { '{0:N0}' -f $skippedEmpty } else { $countUnavailableText }); Detail = 'Controlled by Skip empty files.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Below minimum size'; Value = $(if ($ScanResult) { '{0:N0}' -f $skippedMinimum } else { $countUnavailableText }); Detail = 'Controlled by Minimum file size.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'All attribute exclusions'; Value = $(if ($ScanResult) { '{0:N0}' -f $skippedAdvanced } else { $countUnavailableText }); Detail = 'Hidden, System, and Office lock exclusions combined.' })
 
-    [void] $rows.Add([pscustomobject] @{ Category = 'Problems'; Item = 'Files that could not be read'; Value = ('{0:N0}' -f $failedHashFileCount); Detail = 'Same-size files that could not be read or compared.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Problems'; Item = 'Files that could not be read'; Value = $(if ($ScanResult) { '{0:N0}' -f $failedHashFileCount } else { $countUnavailableText }); Detail = 'Same-size files that could not be read or compared.' })
 
     $stageCounts = @{}
     foreach ($errorRecord in $errorRecords) {
@@ -691,7 +781,9 @@ function Get-DupliViewCoverageModel {
     }
 
     if ($stageCounts.Count -eq 0) {
-        [void] $rows.Add([pscustomobject] @{ Category = 'Problems'; Item = 'Files that could not be read'; Value = '0'; Detail = 'No scan, filter, or hash errors were recorded.' })
+        if ($ScanResult) {
+            [void] $rows.Add([pscustomobject] @{ Category = 'Problems'; Item = 'Files that could not be read'; Value = '0'; Detail = 'No scan, filter, or hash errors were recorded.' })
+        }
     }
     else {
         foreach ($stage in ($stageCounts.Keys | Sort-Object)) {
@@ -705,6 +797,10 @@ function Get-DupliViewCoverageModel {
     if ($unavailableRootCount -gt 0) {
         $namedRoots = if ($unavailableRoots.Count -gt 0) { $unavailableRoots -join '; ' } else { 'the requested location(s)' }
         [void] $warnings.Add(('Could not read: {0}' -f $namedRoots))
+    }
+
+    if ($errorRoots.Count -gt 0) {
+        [void] $warnings.Add(('Could not fully read: {0}' -f ($errorRoots -join '; ')))
     }
 
     if ($errorRecords.Count -gt 0) {
@@ -723,5 +819,6 @@ function Get-DupliViewCoverageModel {
         RequestedLocationCount = $requestedRoots.Count
         VisitedLocationCount = $visitedRootCount
         UnavailableLocationCount = $unavailableRootCount
+        PartialLocationCount = $errorRoots.Count
     }
 }
