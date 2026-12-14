@@ -42,16 +42,16 @@ git ls-files --eol | Select-String 'mixed'
 
 ## 4. Build The ZIP
 
-Build the release package from the repository root. Replace `0.3.0` with the new release version; never reuse a published version such as `0.2.0`. Use `-Force` only to replace an unpublished local build:
+Build the release package from the repository root. Replace `0.4.0` with the new release version; never reuse a published version such as `0.2.0` or `0.3.0`. Use `-Force` only to replace an unpublished local build:
 
 ```powershell
-.\tools\New-ReleasePackage.ps1 -Version 0.3.0 -Force
+.\tools\New-ReleasePackage.ps1 -Version 0.4.0 -Force
 ```
 
 This creates:
 
-- `dist\DupliView-0.3.0.zip`
-- `dist\DupliView-0.3.0.zip.sha256`
+- `dist\DupliView-0.4.0.zip`
+- `dist\DupliView-0.4.0.zip.sha256`
 
 ## 5. Inspect The ZIP
 
@@ -59,7 +59,7 @@ Confirm the ZIP contains the expected release files and no generated reports:
 
 ```powershell
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path .\dist\DupliView-0.3.0.zip))
+$zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path .\dist\DupliView-0.4.0.zip))
 try {
     $zip.Entries | Select-Object -ExpandProperty FullName | Sort-Object
 }
@@ -75,7 +75,7 @@ The ZIP should not include `.git/`, `dist/`, generated `Reports/*.csv`, temporar
 Read the generated checksum:
 
 ```powershell
-Get-Content .\dist\DupliView-0.3.0.zip.sha256
+Get-Content .\dist\DupliView-0.4.0.zip.sha256
 ```
 
 For recipient instructions, see [Checksum Verification](CHECKSUM_VERIFICATION.md).
@@ -99,5 +99,5 @@ After local verification:
 
 1. Commit the release-ready changes.
 2. Create a release tag if this repository uses tags.
-3. Upload or distribute `DupliView-0.3.0.zip` and `DupliView-0.3.0.zip.sha256` together (using the final release version).
+3. Upload or distribute `DupliView-0.4.0.zip` and `DupliView-0.4.0.zip.sha256` together (using the final release version).
 4. Keep the checksum visible wherever the ZIP is shared.

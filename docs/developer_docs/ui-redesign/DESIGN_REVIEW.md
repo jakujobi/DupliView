@@ -116,7 +116,7 @@ Findings and fixes:
 - README launcher documentation conflated the quiet `.cmd` wrapper and the visible `.bat` launcher; troubleshooting wording was updated to match.
 - The drive picker help implied only checked rows are added, but its fallback also adds a highlighted row. The help and accessible description now match the behavior and `Not checked` network-drive status.
 
-Result: all confirmed review defects are fixed with regression tests, the suite passes 114/114, `DupliView-ui-test.42.zip` passes the full desktop flow at all three window sizes, and the cycle-3 evidence and documented screenshots were refreshed from that package. Remaining gaps are tracked in GitHub issues #7 through #12.
+Result: all confirmed review defects are fixed with regression tests, the suite passes 114/114, `DupliView-ui-test.42.zip` passes the full desktop flow at all three window sizes, and the cycle-3 evidence and documented screenshots were refreshed from that package. The branch was merged into `main` through PR #6 and released as `0.3.0`. Remaining gaps are tracked in GitHub issues #7 through #12.
 
 ## Remaining risks
 

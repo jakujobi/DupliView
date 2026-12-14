@@ -2,11 +2,11 @@
 
 Date: 2026-12-14
 
-Branch: `ui-ux-redesign`
+Branch: `ui-ux-redesign` (merged into `main` through PR #6)
 
-Base: `1881314` (`advanced-scan-options` verification tip)
+Base: `1881314` (`advanced-scan-options` tip, merged through PR #5)
 
-Status: review candidate. Not merged and not released.
+Status: merged and released as `0.3.0` on 2026-12-14.
 
 ## Summary
 

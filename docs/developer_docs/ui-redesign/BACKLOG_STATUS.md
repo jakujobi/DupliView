@@ -1,8 +1,8 @@
 # Backlog status
 
-Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 114-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
+Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 114-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this release.
 
-Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`. PR #5 is open and PR #6 is a draft. It is not merged and not released. Open review gaps are tracked in GitHub issues #7 through #12.
+Branch status: `advanced-scan-options` (PR #5) and `ui-ux-redesign` (PR #6) were merged into `main` on 2026-12-14 and released as `0.3.0`. Open review gaps are tracked in GitHub issues #7 through #12.
 
 | ID | Priority | Status | Notes |
 |---|---|---|---|

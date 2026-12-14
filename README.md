@@ -202,9 +202,8 @@ The GUI exposes the common options directly. The script configuration remains us
 
 ## Known Limitations
 
-- The redesigned UI is a review candidate on the `ui-ux-redesign` branch. It is not merged into `main` and not released.
 - At the 900x560 minimum, setup scrolls through its cards and the results detail pane is compact: group metadata and the double-click hint are hidden, and the path list shows one row at a time. At 980x720 the results path list is taller and setup needs only a small scroll for the advanced toggle. Enlarging the window is recommended for comparing long path lists.
-- Whole-drive scanning can take a long time and may include junctions, mount points, or cloud placeholders depending on Windows and policy. Those behaviors are not certified by this branch.
+- Whole-drive scanning can take a long time and may include junctions, mount points, or cloud placeholders depending on Windows and policy. Those behaviors are not certified.
 - Disconnected network drives are not queried while the drive picker is being built. Adding or scanning a network path can still wait for Windows to answer.
 - Locked or unreadable files may be skipped.
 - Files that change while a scan is running may produce stale results.
@@ -251,13 +250,13 @@ GitHub Actions also runs the Pester suite on Windows for pushes and pull request
 
 ## Create A Release ZIP
 
-Maintainers can build the release ZIP from a clean checkout. Replace `0.3.0` with the new release version; do not reuse the published `0.2.0` version:
+Maintainers can build the release ZIP from a clean checkout. Replace `0.4.0` with the new release version; do not reuse the published `0.2.0` or `0.3.0` version:
 
 ```powershell
-.\tools\New-ReleasePackage.ps1 -Version 0.3.0
+.\tools\New-ReleasePackage.ps1 -Version 0.4.0
 ```
 
-The script writes `dist\DupliView-0.3.0.zip` and `dist\DupliView-0.3.0.zip.sha256`. The ZIP is source-inclusive: it includes the user-facing files, source modules, tests, maintainer docs, screenshots, packaging script, and `Reports\.gitkeep`; it does not include generated CSV reports, old ZIPs, `.git`, or local temp files. Normal users can ignore the developer files and start with `START HERE.txt`.
+The script writes `dist\DupliView-0.4.0.zip` and `dist\DupliView-0.4.0.zip.sha256`. The ZIP is source-inclusive: it includes the user-facing files, source modules, tests, maintainer docs, screenshots, packaging script, and `Reports\.gitkeep`; it does not include generated CSV reports, old ZIPs, `.git`, or local temp files. Normal users can ignore the developer files and start with `START HERE.txt`.
 
 ## License
 

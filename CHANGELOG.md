@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-14
 
 - Added Advanced Scan Options for hidden files, Windows System files, and Office lock files.
 - Filtered hidden, System, and Office lock files before size grouping and hashing.
@@ -40,7 +40,6 @@
 - Expanded the Pester suite from 74 to 114 tests, including UI state, progress, results, setup validation, drive records, help, keyboard access, coverage detail, compact layout, cancellation, close handling, CSV fidelity, packaging, and documentation checks.
 - Reconciled the guides and release docs with the current `Show more details` and `More actions` labels, added path-privacy guidance to sharing docs, and replaced published-version packaging examples with the next-version example.
 
-The UI redesign is a review candidate on the `ui-ux-redesign` branch, stacked on PR #5. It is not merged and not released.
 
 ## 0.2.0 - 2026-06-22
 

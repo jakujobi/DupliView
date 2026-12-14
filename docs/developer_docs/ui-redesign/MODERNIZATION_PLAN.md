@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: synthesized from all five independent reviews. The plan is a proposal. The first and second implementation increments, review cleanup, and test hardening have landed on `ui-ux-redesign`; see the post-review recommendation below. No merge or release is authorized.
+Status: synthesized from all five independent reviews. The first and second implementation increments, review cleanup, and test hardening were merged into `main` through PR #6 and released as `0.3.0` on 2026-12-14; see the post-review recommendation below.
 
 ## Sources
 
@@ -54,7 +54,7 @@ At the start of this work, the consensus findings were that the UI was not yet m
 | P1-2 Coverage verdict and per-location status | Done | Coverage names each unread root and reports an all-locations or partial-read verdict. |
 | Remaining P1 and P2 items | Open | P1-3 through P1-10 and the P2 polish list remain open. |
 
-The increment remains a review candidate pending owner approval. See the post-review recommendation below.
+The increment was approved, merged into `main`, and included in the `0.3.0` release. See the post-review recommendation below.
 
 ## Post-review recommendation (2026-12-14)
 
@@ -69,11 +69,11 @@ Open review findings are tracked in GitHub issues:
 - #11 define and test filesystem edge policy for junctions, hard links, and cloud placeholders
 - #12 run a formative usability walkthrough with office staff
 
-Recommendation: prepare both PRs for merge in this order, but do not merge without explicit owner approval:
+Completed merge order:
 
-1. Merge PR #5 (`advanced-scan-options` to `main`) first.
-2. Retarget PR #6 (`ui-ux-redesign`) from `advanced-scan-options` to `main`, confirm CI, and merge only with owner approval.
-3. Treat release as a separate step: run the release checklist, resolve or explicitly accept the target-hardware and release-gate issues, and build a fresh package with a new version rather than reusing `0.2.0`.
+1. PR #5 (`advanced-scan-options` to `main`) was merged first.
+2. PR #6 (`ui-ux-redesign`) was retargeted to `main`, its CI passed, and it was merged with owner approval.
+3. Release `0.3.0` was built from the merged `main` branch after rerunning the release checklist; open gaps remain tracked as issues #7 through #12.
 
 ## Second increment plan: visual hierarchy and window fit
 

@@ -201,3 +201,14 @@ The user asked for a thorough review of everything built so far, to record findi
 - PR #5 (`advanced-scan-options` into `main`) remains open and mergeable.
 - PR #6 (`ui-ux-redesign` into `advanced-scan-options`) remains a draft and mergeable; retarget it to `main` after #5 merges.
 - No merge, release, or prompt involving real office data was performed. Final merge requires explicit owner approval.
+
+
+## 2026-12-14: merge and 0.3.0 release
+
+**Result**
+
+- Merged PR #5 (`advanced-scan-options`) into `main` as `6562ac0`.
+- Retargeted PR #6 (`ui-ux-redesign`) to `main`, marked it ready, confirmed passing checks, and merged it as `da44c5c`.
+- Prepared `CHANGELOG.md`, README, release checklist, release process, package examples, and internal redesign docs for the `0.3.0` release.
+- Built and verified `DupliView-0.3.0.zip` and `DupliView-0.3.0.zip.sha256` from the merged `main` branch, then published them with the GitHub `0.3.0` release.
+- Open follow-up issues #7 through #12 remain tracked for future work.

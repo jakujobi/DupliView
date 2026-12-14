@@ -4,10 +4,9 @@ Date: 2026-12-14
 
 ## State
 
-- Worktree branch: `ui-ux-redesign`
-- Base: `1881314`, the verified `advanced-scan-options` tip
-- Filter branch: `advanced-scan-options`, PR #5 remains open
-- This branch was not merged into `main` and no release was produced
+- Branch: `ui-ux-redesign`, merged into `main` through PR #6 on 2026-12-14
+- Filter branch: `advanced-scan-options`, merged into `main` through PR #5 on 2026-12-14
+- Release: `0.3.0`, built from the merged `main` branch on 2026-12-14
 - Remote: `https://github.com/jakujobi/DupliView.git`
 
 ## What changed
@@ -54,8 +53,7 @@ Date: 2026-12-14
 
 ## Next steps
 
-1. Review the branch and refreshed cycle-3 screenshots with the owner.
-2. Verify CI and review the stacked PRs: #5 `advanced-scan-options` into `main`, then #6 `ui-ux-redesign` retargeted to `main` after #5 merges.
-3. Test on target office hardware at the real DPI, high-contrast, and Narrator settings (issue #9).
-4. Resolve or explicitly accept the open review issues: #7 discard confirmation after report-write failure, #8 no-duplicates and single-location empty states, #9 target-hardware accessibility, #10 unavailable network-path responsiveness, #11 junction/hard-link/cloud-placeholder policy, #12 office-staff usability walkthrough.
-5. Keep PR #6 as a draft and merge only with explicit owner approval. Do not release until the release checklist and fresh-version packaging are complete.
+1. Verify the published `0.3.0` GitHub release assets and checksum.
+2. Test on target office hardware at the real DPI, high-contrast, and Narrator settings (issue #9).
+3. Resolve or explicitly accept the open review issues: #7 discard confirmation after report-write failure, #8 no-duplicates and single-location empty states, #9 target-hardware accessibility, #10 unavailable network-path responsiveness, #11 junction/hard-link/cloud-placeholder policy, #12 office-staff usability walkthrough.
+4. Use a new version for any future release; do not reuse `0.2.0` or `0.3.0`.

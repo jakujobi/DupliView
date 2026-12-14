@@ -2,19 +2,44 @@
 
 Use this checklist before publishing a DupliView ZIP.
 
-## UI Redesign Review Candidate
+## 0.3.0 Release Status
 
-Status: implementation, test hardening, and screenshot review on branch `ui-ux-redesign` as of 2026-12-14. PR #6 remains a draft stacked on PR #5 (`advanced-scan-options`). Not merged and not released.
+Status: release package built and locally verified on 2026-12-14 after PR #5 and PR #6 were merged into `main`.
 
-The redesign branch changes the interface, adds `src/DupliView.UI.*.ps1` modules, and extends the packaging manifest with eight documented screenshots. Before this branch can become a release:
+Artifacts:
 
-- [ ] Owner approves and merges PR #5 (`advanced-scan-options`) into `main`, then retargets PR #6 to `main`.
-- [ ] Owner approves merging PR #6 into `main`.
-- [ ] The full release checklist below is rerun on the merged branch.
-- [x] Minimum-window results layout improved with compact detail chrome and fill-width group columns; the remaining path-list height is documented.
-- [ ] Network add and scan wait behavior is exercised with an unavailable mapped drive.
-- [ ] High DPI, high contrast, and Narrator behavior are checked on target office hardware.
-- [ ] Reparse point, hard link, and cloud placeholder behavior is tested or explicitly accepted as unknown.
+- `dist/DupliView-0.3.0.zip`
+- `dist/DupliView-0.3.0.zip.sha256`
+
+Completed checks:
+
+- [x] Version is documented as `0.3.0`.
+- [x] `CHANGELOG.md` has a dated `0.3.0 - 2026-12-14` release section.
+- [x] PR #5 (`advanced-scan-options`) and PR #6 (`ui-ux-redesign`) were reviewed and merged into `main`.
+- [x] `README.md` matches the current GUI, dependencies, and first-run workflow.
+- [x] `START HERE.txt` tells users to extract the ZIP first and keep files together.
+- [x] Screenshots use sample paths only and match the current GUI.
+- [x] Pester suite passes: 114 passed, 0 failed, 0 skipped.
+- [x] Windows CI passed for the merged changes.
+- [x] Release ZIP was generated with `tools/New-ReleasePackage.ps1`.
+- [x] Release ZIP contents were inspected.
+- [x] Checksum verification instructions are documented.
+- [x] Release process instructions are documented.
+- [x] `Reports/` contains only `.gitkeep`.
+- [x] `dist/` contains the current `0.3.0` ZIP and checksum.
+- [x] Whitespace and line-ending checks are clean.
+- [x] Fresh-folder desktop flow passed with synthetic fixtures at 1120x760, 980x720, and 900x560.
+
+Known gaps carried into `0.3.0` (tracked as GitHub issues):
+
+- #7 confirm before discarding in-memory results after report-write failure
+- #8 explicit empty states for no-duplicates and single-location results
+- #9 target-hardware Narrator, high-contrast, and scaled-DPI verification
+- #10 avoid blocking the UI while validating or scanning unavailable network paths
+- #11 define and test filesystem edge policy for junctions, hard links, and cloud placeholders
+- #12 run a formative usability walkthrough with office staff
+
+Published as GitHub release `0.3.0` with the ZIP and checksum attached.
 
 ## 0.2.0 Release Status
 
@@ -49,7 +74,7 @@ Not completed by this local checklist:
 
 ## Version Check
 
-- Confirm the version or release name. The redesign branch must not reuse the published `0.2.0` package.
+- Confirm the version or release name. New packages must not reuse the published `0.2.0` or `0.3.0` packages.
 - Update `CHANGELOG.md`.
 - Confirm `LICENSE` uses the correct copyright name.
 - Confirm `README.md` matches the current GUI.
@@ -124,13 +149,13 @@ Confirm DupliView still does not:
 
 ## ZIP Contents
 
-Create the ZIP from the repository root. Replace `0.3.0` with the new release version; do not reuse the published `0.2.0` version:
+Create the ZIP from the repository root. Replace `0.4.0` with the new release version; do not reuse the published `0.2.0` or `0.3.0` version:
 
 ```powershell
-.\tools\New-ReleasePackage.ps1 -Version 0.3.0
+.\tools\New-ReleasePackage.ps1 -Version 0.4.0
 ```
 
-The script writes `dist\DupliView-0.3.0.zip` and `dist\DupliView-0.3.0.zip.sha256`.
+The script writes `dist\DupliView-0.4.0.zip` and `dist\DupliView-0.4.0.zip.sha256`.
 
 The release ZIP is source-inclusive. Normal users start with `START HERE.txt`; maintainers can inspect the source, tests, and packaging script.
 

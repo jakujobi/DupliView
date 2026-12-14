@@ -2484,15 +2484,15 @@ Describe 'DupliView documentation set' {
         $contributing = [System.IO.File]::ReadAllText((Join-Path $ProjectRoot 'CONTRIBUTING.md'))
 
         $releaseChecklist | Should Match 'Invoke-Pester'
-        $releaseChecklist | Should Match 'New-ReleasePackage\.ps1 -Version 0\.3\.0'
-        $releaseChecklist | Should Not Match 'New-ReleasePackage\.ps1 -Version 0\.2\.0'
+        $releaseChecklist | Should Match 'New-ReleasePackage\.ps1 -Version 0\.4\.0'
+        $releaseChecklist | Should Not Match 'New-ReleasePackage\.ps1 -Version 0\.[23]\.0'
         $releaseChecklist | Should Match 'Reports/\*\.csv'
         $releaseChecklist | Should Match 'CHECKSUM_VERIFICATION\.md'
         $releaseChecklist | Should Match 'RELEASE_PROCESS\.md'
         $releaseProcess | Should Match 'powershell\.exe -NoProfile -ExecutionPolicy Bypass -Command "Import-Module Pester -RequiredVersion 4\.10\.1 -Force; Invoke-Pester'
         $contributing | Should Match 'report-only'
-        $contributing | Should Match 'New-ReleasePackage\.ps1 -Version 0\.3\.0'
-        $contributing | Should Not Match 'New-ReleasePackage\.ps1 -Version 0\.2\.0'
+        $contributing | Should Match 'New-ReleasePackage\.ps1 -Version 0\.4\.0'
+        $contributing | Should Not Match 'New-ReleasePackage\.ps1 -Version 0\.[23]\.0'
         $contributing | Should Match 'Pull requests'
     }
 

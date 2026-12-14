@@ -50,10 +50,10 @@ Do not add production dependencies for normal users.
 
 ## Release Packaging
 
-Build release ZIPs with the packaging script instead of selecting files by hand. Replace `0.3.0` with the new release version; never reuse a published version such as `0.2.0`:
+Build release ZIPs with the packaging script instead of selecting files by hand. Replace `0.4.0` with the new release version; never reuse a published version such as `0.2.0` or `0.3.0`:
 
 ```powershell
-.\tools\New-ReleasePackage.ps1 -Version 0.3.0
+.\tools\New-ReleasePackage.ps1 -Version 0.4.0
 ```
 
 The script creates a ZIP and SHA-256 checksum under `dist\` while excluding generated reports, prior ZIPs, `.git`, and local temp files.
