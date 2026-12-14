@@ -90,9 +90,11 @@ Fixture totals: 2,417 files, 29,930,381 bytes. The scan compared 2,409 files and
 - `DupliView-ui-test.23.zip` was the first trust, accessibility, and minimum-size package. It contained 39 files.
 - `DupliView-ui-test.34.zip` and `ui-test.35.zip` were intermediate compact-layout packages; `ui-test.35` still contained temporary layout logging and is not release evidence.
 - `DupliView-ui-test.38.zip` was the first clean package after the plain-language and layout work. It contained 39 files.
-- `DupliView-ui-test.39.zip` is the final clean package. It contains 41 files, all seven UI modules, the quiet launcher, eight screenshots (including compact results and minimum setup), and the updated user guides.
+- `DupliView-ui-test.39.zip` was the first package with the eight documented screenshots. It contained 41 files.
+- `DupliView-ui-test.40.zip` is the final clean package. It contains 41 files, all seven UI modules, the quiet launcher, eight screenshots (including compact results and minimum setup), and the updated user guides. It removes orphaned footer buttons left behind by the command consolidation; the menu items now call the same shared action functions directly.
 - The extracted package launched with a `DupliView` main window and exited cleanly after `CloseMainWindow`.
-- The full desktop flow was recaptured from `ui-test.39` with no debug logging. At 980x720 the results path list measured 128px and showed all three fixture paths fully. At 900x560 it measured 68px and showed one path row at a time with scrolling.
+- The full desktop flow was recaptured from `ui-test.40` with no debug logging. At 980x720 the results path list measured 128px and showed all three fixture paths fully. At 900x560 it measured 68px and showed one path row at a time with scrolling.
+- The `ui-test.40` run also produced a distinct By location capture; the earlier `ui-test.39` file had duplicated the Duplicate groups image.
 - Setup at 900x560 scrolls through the three cards. Setup at 980x720 reaches the top of the settings card and needs a small scroll for the advanced toggle.
 
 ## Screenshot Review

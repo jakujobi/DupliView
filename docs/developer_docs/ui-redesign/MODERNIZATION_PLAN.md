@@ -66,7 +66,7 @@ Make the interface read as a current Windows desktop app for a non-programmer of
 
 1. **Type scale.** Raise the base font from 9pt to 10pt. Keep page titles at 18pt to 20pt, card headings at 11pt to 12pt, and metric values at their current hierarchy. Increase grid header and row heights enough that 10pt text is not clipped. Verify that setup still fits at 980x720 and 96 DPI, and that the minimum results path list keeps at least four row heights.
 2. **Surface cards.** Replace the etched `GroupBox` with a bordered, window-colored card that has a separate heading and a content host. Apply it to the three setup cards and the three running cards. Keep the section names as visible text so the page remains scannable and accessible.
-3. **Command consolidation.** In results, keep `Open CSV` as the primary action and `New scan` as the secondary action. Move `Show report folder`, `Copy report path`, `Help`, and `Close` into a `More actions` menu with unique access keys. Keep the existing hidden buttons as the action targets so their behavior and tests stay intact. Verify keyboard access and the minimum-width footer.
+3. **Command consolidation.** In results, keep `Open CSV` as the primary action and `New scan` as the secondary action. Move `Show report folder`, `Copy report path`, `Help`, and `Close` into a `More actions` menu with unique access keys. Call shared action functions from both the menu and any programmatic path; do not leave orphaned hidden buttons. Verify keyboard access and the minimum-width footer.
 4. **Help structure.** Replace the single multiline text block with a scrollable sequence of short sections, each with a bold heading and two to four lines of plain language. Keep the report-only and privacy reminders. Keep the dialog within a 1366x768 work area.
 5. **Running view balance.** Let the new cards carry the progress content. Add a quiet bottom line that files are only read and the scan can be stopped. Do not add another progress chart or a fake percentage.
 6. **Window fit.** Clamp the opening window to the current monitor work area. Lower the supported minimum to 900x560 logical pixels, and make the results view scrollable if it cannot fit. Verify at 96 DPI with a 900x560 harness run. Record 125 percent and 150 percent as still requiring target-hardware checks unless the clamp can be verified locally.
@@ -85,7 +85,7 @@ Make the interface read as a current Windows desktop app for a non-programmer of
 
 **Second increment result (2026-12-14)**
 
-Evidence: portable package `DupliView-ui-test.39.zip`, 85/85 Pester tests, full desktop flow at 1120x760, 980x720, and 900x560. Screenshots are in `screenshots/cycle-3/`; the user-facing selection is in `docs/images/`.
+Evidence: portable package `DupliView-ui-test.40.zip`, 85/85 Pester tests, full desktop flow at 1120x760, 980x720, and 900x560. Screenshots are in `screenshots/cycle-3/`; the user-facing selection is in `docs/images/`.
 
 Measured results at 980x720: group grid height 128px with 3 fixture groups; path list 128px with all three fixture paths visible. At 900x560: group grid height 68px with 5 group rows visible; path list 68px with one path row visible at a time and vertical scrolling. The earlier target of four path rows at the 900x560 minimum was not met; the compact summary and fixed footer take priority at that size.
 

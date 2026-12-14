@@ -142,8 +142,9 @@ The user asked to continue with an implementation plan and autonomous work. The 
 **Verification**
 
 - Pester 4.10.1: 85 passed, 0 failed, 0 skipped.
-- Final clean package `ui-test.39`: 41 files. `ui-test.38` was the same code with 39 files before the two new doc images were added. No debug logging is present in either.
-- Full desktop flow from `ui-test.39` at 1120x760, 980x720, and 900x560 with synthetic fixtures. At 980x720 the results path list measured 128px and showed all three fixture paths. At 900x560 it measured 68px and showed one path row at a time.
+- Final clean package `ui-test.40`: 41 files. It removes orphaned footer buttons left behind by the command consolidation and updates the stale action-label test; no UI behavior changed. `ui-test.39` was the same visible build with the buttons still present. No debug logging is present in either.
+- Full desktop flow from `ui-test.40` at 1120x760, 980x720, and 900x560 with synthetic fixtures. At 980x720 the results path list measured 128px and showed all three fixture paths. At 900x560 it measured 68px and showed one path row at a time.
+- The `ui-test.40` recapture produced a distinct By location image; the `ui-test.39` run had saved the Duplicate groups image under both names.
 - The 900x560 compact results screenshot confirms the one-line summary, no blank gap, five group rows, report row, detail actions, and footer are visible.
 - Setup at 1120x760 fits without scrolling. At 980x720 the advanced toggle needs a small scroll. At 900x560 setup scrolls through the cards.
 - Evidence: `screenshots/cycle-3/`.

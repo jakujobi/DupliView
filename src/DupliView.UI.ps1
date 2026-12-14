@@ -72,13 +72,9 @@ function Show-DupliViewMainWindow {
     [void] $footer.Controls.Add($footerActions, 1, 0)
 
     $startScanButton = New-DupliViewButton -Text '&Start scan' -Width 124 -Primary
-    $closeButton = New-DupliViewButton -Text 'Cl&ose' -Width 86
     $cancelScanButton = New-DupliViewButton -Text '&Stop scan' -Width 120
     $openCsvButton = New-DupliViewButton -Text '&Open CSV' -Width 104 -Primary
-    $showReportFolderButton = New-DupliViewButton -Text 'Show &report folder' -Width 136
-    $copyReportPathButton = New-DupliViewButton -Text 'Copy report &path' -Width 124
     $newScanButton = New-DupliViewButton -Text '&New scan' -Width 100
-    $helpButton = New-DupliViewButton -Text '&Help' -Width 72
     $moreActionsButton = New-DupliViewButton -Text '&More actions' -Width 124
 
     $moreActionsMenu = New-Object System.Windows.Forms.ContextMenuStrip
@@ -158,13 +154,9 @@ function Show-DupliViewMainWindow {
         ContentHost = $contentHost
         FooterStatusLabel = $footerStatusLabel
         StartScanButton = $startScanButton
-        CloseButton = $closeButton
         CancelScanButton = $cancelScanButton
         OpenCsvButton = $openCsvButton
-        ShowReportFolderButton = $showReportFolderButton
-        CopyReportPathButton = $copyReportPathButton
         NewScanButton = $newScanButton
-        HelpButton = $helpButton
         MoreActionsButton = $moreActionsButton
         MoreActionsMenu = $moreActionsMenu
         ShowReportFolderMenuItem = $showReportFolderMenuItem
@@ -342,24 +334,8 @@ function Show-DupliViewMainWindow {
         Request-DupliViewShellCancel
     })
 
-    $closeButton.Add_Click({
-        Invoke-DupliViewShellClose
-    })
-
-    $helpButton.Add_Click({
-        Invoke-DupliViewShellHelp
-    })
-
     $openCsvButton.Add_Click({
         Invoke-DupliViewOpenCsvReport
-    })
-
-    $showReportFolderButton.Add_Click({
-        Invoke-DupliViewShowReportFolder
-    })
-
-    $copyReportPathButton.Add_Click({
-        Invoke-DupliViewCopyReportPath
     })
 
     $newScanButton.Add_Click({
@@ -721,10 +697,6 @@ function Set-DupliViewShellView {
     $shell.CancelScanButton.Visible = ($View -eq 'Running')
     $shell.OpenCsvButton.Visible = ($View -eq 'Results')
     $shell.NewScanButton.Visible = ($View -eq 'Results')
-    $shell.CloseButton.Visible = $false
-    $shell.ShowReportFolderButton.Visible = $false
-    $shell.CopyReportPathButton.Visible = $false
-    $shell.HelpButton.Visible = $false
     $shell.MoreActionsButton.Visible = $true
 
     $reportCommandsEnabled = $false
@@ -750,8 +722,6 @@ function Set-DupliViewShellView {
             $state = $script:DupliViewResultsState
             $hasReport = ($state -and -not [string]::IsNullOrWhiteSpace($state.ReportPath))
             $shell.OpenCsvButton.Enabled = $hasReport
-            $shell.ShowReportFolderButton.Enabled = $hasReport
-            $shell.CopyReportPathButton.Enabled = $hasReport
 
             if ($hasReport) {
                 Set-DupliViewShellStatus -Text 'Report ready. Share report paths only with authorized people.'

@@ -1502,8 +1502,8 @@ Describe 'DupliView GUI refresh' {
     It 'uses distinct report and group action labels with unique access keys' {
         $view = New-DupliViewResultsView
         $script:UiSource | Should Match "Text 'Copy &group paths'"
-        $script:UiSource | Should Match "Text 'Show &report folder'"
-        $script:UiSource | Should Match "Text 'Copy report &path'"
+        $script:UiSource | Should Match "showReportFolderMenuItem\.Text = 'Show &report folder'"
+        $script:UiSource | Should Match "copyReportPathMenuItem\.Text = 'Copy report &path'"
         $script:UiSource | Should Match "Text 'C&lear filters'"
         $script:UiSource | Should Match "Text '&Stop scan'"
 

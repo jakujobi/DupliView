@@ -31,7 +31,7 @@ Date: 2026-12-14
 ## Verification
 
 - Pester 4.10.1: 85 passed, 0 failed.
-- Portable package `ui-test.39`: 41 files, launch and clean close verified.
+- Portable package `ui-test.40`: 41 files, launch and clean close verified.
 - Full desktop flow recaptured with synthetic fixtures at 1120x760, 980x720, and 900x560; see `TEST_REPORT.md`.
 - Evidence: `screenshots/cycle-3/`.
 - Review notes: `DESIGN_REVIEW.md`.
