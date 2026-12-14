@@ -43,7 +43,7 @@ The results screen can open Explorer at a selected file or report folder. Those 
 - Collapsed advanced scan options with a plain-language summary.
 - Real scan phases, observed counts, elapsed time, and an in-window Stop scan action.
 - Technical details stay behind an expander instead of competing with setup.
-- Results show duplicate groups, extra paths, logical extra-copy size, and files compared.
+- Results show duplicate groups, extra paths, an estimated extra copy size, and files compared.
 - Search, drive filter, and sort across the duplicate groups.
 - Selected group shows every matching path and a full-path preview.
 - Copy group paths for the selected group, or reveal a selected file in Explorer.
@@ -141,13 +141,13 @@ An ordinary file marked both Hidden and System needs both `Include hidden files`
 The progress screen shows:
 
 - `Files found`: files seen during discovery.
-- `Eligible candidates`: files that passed visibility, size, and attribute filters.
-- `Contents compared`: same-size files whose contents have been hashed.
+- `Files after filters`: files that passed visibility, size, and attribute filters.
+- `Files compared`: same-size files whose contents have been read and compared.
 - `Skipped`: errors plus empty-file, minimum-size, and advanced-filter exclusions.
 - `Duplicate groups`: shown only when the scan can calculate them.
 - `Elapsed` and the current phase.
 
-The results screen shows duplicate groups, extra paths, logical extra-copy size, and files compared. Logical extra-copy size is a path-based estimate. It is not a guarantee of recoverable disk space.
+The results screen shows duplicate groups, extra paths, an estimated extra copy size, and files compared. Extra copy size is a path-based estimate. It is not a guarantee of recoverable disk space.
 
 `By location` summarizes matching paths by drive, share, or folder. Matching-path sizes overlap between locations, so they are not additive.
 
@@ -199,7 +199,7 @@ The GUI exposes the common options directly. The script configuration remains us
 ## Known Limitations
 
 - The redesigned UI is a review candidate on the `ui-ux-redesign` branch, not a released version.
-- At the minimum window size, the results detail pane is compact: group metadata and the double-click hint are hidden, and the path list still has limited height. Enlarging the window is recommended for comparing long path lists.
+- At the 900x560 minimum, setup scrolls through its cards and the results detail pane is compact: group metadata and the double-click hint are hidden, and the path list shows one row at a time. At 980x720 the results path list is taller and setup needs only a small scroll for the advanced toggle. Enlarging the window is recommended for comparing long path lists.
 - Whole-drive scanning can take a long time and may include junctions, mount points, or cloud placeholders depending on Windows and policy. Those behaviors are not certified by this branch.
 - Disconnected network drives are not queried while the drive picker is being built. Adding or scanning a network path can still wait for Windows to answer.
 - Locked or unreadable files may be skipped.

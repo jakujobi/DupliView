@@ -1,6 +1,6 @@
 # Backlog status
 
-Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 84-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
+Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 85-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
 
 Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`. It is not merged and not released.
 
@@ -9,7 +9,7 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-001 | P0 | Baseline | Report-only, portable, local, CSV contracts covered by tests. |
 | DV-002 | P0 | Tested | Filter chain verified by the baseline tests and desktop smoke; filter PR #5 remains open. |
 | DV-003 | P1 | Done | Setup, running, and results are separate views. |
-| DV-004 | P1 | Done | System fonts and colors, grouped cards, clear headings, resizable layout, fill-width result columns, and compact detail mode at short heights. |
+| DV-004 | P1 | Done | 10pt system type, flat window-colored cards with separate headings, clear page titles, resizable layout, fill-width result columns, and compact detail mode at short heights. |
 | DV-005 | P1 | Done | Empty location list, privacy reminder, disabled Start with footer guidance. Drag and drop is not implemented. |
 | DV-006 | P1 | Done | Drive picker with path, label, type, status, and refresh. Network drives are not contacted while the list is built. |
 | DV-007 | P1 | Done | Drives, folders, and manual paths can be mixed in one location list. |
@@ -21,7 +21,7 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-013 | P1 | Done | Four real phases, observed counts, elapsed time, and honest "not calculated yet" states. |
 | DV-014 | P1 | Done | Stop scan, stopping state, close confirmation, and stopped-results outcome. |
 | DV-015 | P1 | Done | Technical log is behind `Show technical details` on the progress screen. |
-| DV-016 | P1 | Done | Duplicate groups, extra paths, logical extra-copy size, and files compared. |
+| DV-016 | P1 | Done | Duplicate groups, extra paths, estimated extra copy size, and files compared. |
 | DV-017 | P1 | Done | Open CSV, show report folder, and copy report path are explicit output actions. |
 | DV-018 | P1 | Done | No duplicates, partial coverage, failure, stop, and report-write failure have separate messages. |
 | DV-019 | P2 promoted | Done | Native grouped results grid with a master path list and selected-path preview. |
@@ -31,7 +31,7 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-023 | P2 | Deferred | Recent locations or presets are out of scope. |
 | DV-024 | P0 | Investigating | Junction, symlink, mount point, hard-link, and alias policy needs controlled tests. No semantic change without owner approval. |
 | DV-025 | P0 | Investigating | Cloud placeholder hydration risk is disclosed but not prevented or measured. |
-| DV-026 | P1 | Done | Coverage separates scope, intentional exclusions, problems, and unknown inaccessible subtree size. Output error-report state is also shown. |
+| DV-026 | P1 | Done | Coverage separates scope, intentional exclusions, files that could not be read, and unknown files below inaccessible folders. Output error-report state is also shown. |
 | DV-027 | P2 | Partial | The view is virtualized and was exercised with 1,203 groups. Large-share scale and memory use are not measured. |
 | DV-028 | P2 | Deferred | Presets are out of scope. |
 | DV-029 | P2 promoted | Done | `By location` summarizes matching paths by drive or folder and can show the matching groups. |
@@ -39,7 +39,7 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-031 | P3 | Deferred | Pause and resume are not implemented. |
 | DV-032 | P2 | Deferred | Opening a previous CSV offline is not implemented. |
 | DV-033 | P2 | Deferred | A separate human-readable summary export is not implemented. |
-| DV-034 | P0 | Partial | Access keys, visual Tab order, accessible names and descriptions, no Escape-to-close, and minimum-size reachability are implemented. The setup page and five-row path list are verified at 980x720 at 96 DPI. Narrator, high contrast, and high DPI are not tested on target hardware. |
+| DV-034 | P0 | Partial | Access keys, visual Tab order, accessible names and descriptions, no Escape-to-close, and minimum-size reachability are implemented. The work-area clamp is in. At 980x720 the five-row path list is verified; at 900x560 the results path list shows one row and setup scrolls. Narrator, high contrast, and scaled DPI are not tested on target hardware. |
 | DV-035 | P1 | Done | Two competing concepts, two screenshot-based review cycles, and five independent review reports are recorded in `DESIGN_REVIEW.md`. |
 | DV-036 | P2 | Done | Setup has a path-privacy reminder and Help repeats the sharing caution. No redacted export in this candidate. |
 | DV-037 | P2 | Deferred | The native viewer displays data safely; CSV formula handling is unchanged. |
@@ -47,5 +47,5 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-039 | P3 | Deferred | Optional diagnostics are not implemented. |
 | DV-040 | P1 | Done | Built-in Help covers setup, progress, results, coverage, report-only behavior, and privacy. |
 | DV-041 | P2 | Investigating | Files changing mid-scan are still a known uncertainty. The UI does not claim a consistent snapshot. |
-| DV-042 | P2 | Done | The results label says `Logical extra-copy size` and explains that it is not guaranteed recoverable storage. |
+| DV-042 | P2 | Done | The results label says `Extra copy size` and explains that it is an estimate, not guaranteed recoverable storage. |
 | DV-043 | P3 | Deferred | Low-impact or background mode is not implemented. |

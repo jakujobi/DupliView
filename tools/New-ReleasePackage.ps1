@@ -59,6 +59,8 @@ $requiredFiles = @(
     'docs\images\dupliview-completed-scan.png',
     'docs\images\dupliview-coverage.png',
     'docs\images\dupliview-help.png',
+    'docs\images\dupliview-compact-results.png',
+    'docs\images\dupliview-minimum-setup.png',
     'Reports\.gitkeep'
 )
 

@@ -1,6 +1,6 @@
 # UI redesign review
 
-Date: 2026-12-13
+Date: 2026-12-14
 
 Branch: `ui-ux-redesign`
 
@@ -78,16 +78,41 @@ Fixes:
 
 Result: the setup page shows every section without scrolling at 980x720 at 96 DPI, and the minimum results path list has room for five rows and shows all three fixture paths fully. The UI is clearer and more trustworthy, but it still uses classic WinForms chrome and is not a Fluent or WinUI surface.
 
+## Cycle 4: second modernization increment
+
+Reviewed: 10pt type and surface cards, command consolidation, sectioned Help, running balance, 900x560 fit, and the plain-language pass.
+
+Findings:
+
+- The 10pt type scale exposed cramped controls: the advanced toggle clipped, the read-only report path looked disabled, and the running view pushed the technical log into the footer.
+- The 10pt cards no longer fit the 980x720 setup viewport, and the 900x560 results view left a stale blank gap because TableLayoutPanel kept old row heights after the metrics panel was removed.
+- The footer still exposed several peer commands, and Help was still one wall of text.
+- The results labels still used scanner vocabulary: `logical extra-copy size`, `eligible candidates`, `contents compared`, and `hash failures`.
+
+Fixes:
+
+- Widened the advanced toggle, set the report path field to window colors, and rebalanced the running view around three surface cards with a 40px technical log preview.
+- Replaced the setup and running GroupBoxes with flat window-colored cards. Kept the section names as visible headings.
+- Added a `More actions` menu for `Show report folder`, `Copy report path`, `Help`, and `Close`. Each state now has at most three visible footer buttons.
+- Rewrote Help as six bold sections plus Privacy in a read-only RichTextBox at 720x540.
+- Added a compact one-line results summary at short heights, minimum column widths, and a one-shot relayout timer that forces TableLayoutPanel to collapse removed rows.
+- Clamped the opening window to `Screen.WorkingArea` and lowered the minimum to 900x560.
+- Renamed the metrics and coverage rows to plain language and made the default advanced summary name the skipped file types.
+
+Result: at 1120x760 the setup and results fit without scrolling. At 980x720, setup needs a small scroll for the advanced toggle and results shows all three fixture paths. At 900x560, setup scrolls and results shows a compact summary with one path row at a time. The interface reads as a clean current WinForms desktop app, not a Fluent or WinUI surface.
+
 ## Remaining risks
 
 - Whole-drive behavior with junctions, mount points, hard links, and cloud placeholders is not certified.
 - Large-share performance is not measured beyond the 2,417-file fixture.
-- The logical extra-copy size is not a promise of recoverable disk space.
+- The estimated extra copy size is not a promise of recoverable disk space.
 - The user interface has not been tested with the first intended operator.
-- At 125 percent display scaling, the current minimum window is taller than a 1366x768 work area. High-DPI fit and Narrator behavior still need target-hardware checks.
+- The work-area clamp was exercised only on a 1080p host. A 125 percent or 150 percent target-hardware check is still missing.
+- Setup scrolls at 980x720 and 900x560. At 900x560 the results path list shows one row at a time. These are documented compact-layout trade-offs, not verified as comfortable for office staff.
+- Narrator, high contrast, and scaled-DPI behavior remain unverified.
 
 ## Evidence
 
-Screenshots: `screenshots/cycle-2/01-setup-empty.png` through `11-setup-minimum-size.png`.
+Screenshots: `screenshots/cycle-3/01-setup-empty.png` through `11b-setup-980x720.png`.
 
 Test results: `TEST_REPORT.md`.

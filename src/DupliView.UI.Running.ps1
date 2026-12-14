@@ -12,9 +12,9 @@ function New-DupliViewRunningView {
     $content.AutoSize = $true
     $content.AutoSizeMode = [System.Windows.Forms.AutoSizeMode]::GrowAndShrink
     $content.ColumnCount = 1
-    $content.RowCount = 6
+    $content.RowCount = 5
     Add-DupliViewColumnStyle -Layout $content -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
-    for ($rowIndex = 0; $rowIndex -lt 6; $rowIndex++) {
+    for ($rowIndex = 0; $rowIndex -lt 5; $rowIndex++) {
         Add-DupliViewRowStyle -Layout $content -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     }
     [void] $panel.Controls.Add($content)
@@ -40,7 +40,7 @@ function New-DupliViewRunningView {
     for ($rowIndex = 0; $rowIndex -lt 6; $rowIndex++) {
         Add-DupliViewRowStyle -Layout $phaseLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     }
-    [void] $phaseCard.Controls.Add($phaseLayout)
+    [void] $phaseCard.ContentPanel.Controls.Add($phaseLayout)
 
     $phaseStatusLabels = @{}
     $phaseRows = @('Discovering files', 'Grouping by size', 'Comparing contents', 'Writing report')
@@ -89,7 +89,7 @@ function New-DupliViewRunningView {
     for ($rowIndex = 0; $rowIndex -lt 3; $rowIndex++) {
         Add-DupliViewRowStyle -Layout $countsLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     }
-    [void] $countsCard.Controls.Add($countsLayout)
+    [void] $countsCard.ContentPanel.Controls.Add($countsLayout)
 
     $filesFoundValueLabel = New-DupliViewTextLabel -Text '0'
     $filesFoundValueLabel.Font = New-DupliViewFont -Size 14 -Style ([System.Drawing.FontStyle]::Bold)
@@ -110,8 +110,8 @@ function New-DupliViewRunningView {
 
     $metricDefinitions = @(
         @{ Label = 'Files found'; Value = $filesFoundValueLabel; Row = 0; Column = 0 },
-        @{ Label = 'Eligible candidates'; Value = $candidatesValueLabel; Row = 0; Column = 1 },
-        @{ Label = 'Contents compared'; Value = $readableValueLabel; Row = 0; Column = 2 },
+        @{ Label = 'Files after filters'; Value = $candidatesValueLabel; Row = 0; Column = 1 },
+        @{ Label = 'Files compared'; Value = $readableValueLabel; Row = 0; Column = 2 },
         @{ Label = 'Skipped'; Value = $skippedValueLabel; Row = 0; Column = 3 },
         @{ Label = 'Problems'; Value = $errorsValueLabel; Row = 1; Column = 0 },
         @{ Label = 'Duplicate groups'; Value = $duplicatesValueLabel; Row = 1; Column = 1 },
@@ -156,9 +156,9 @@ function New-DupliViewRunningView {
     Add-DupliViewColumnStyle -Layout $detailsLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
     Add-DupliViewRowStyle -Layout $detailsLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $detailsLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
-    [void] $detailsCard.Controls.Add($detailsLayout)
+    [void] $detailsCard.ContentPanel.Controls.Add($detailsLayout)
 
-    $detailsToggleButton = New-DupliViewButton -Text 'Show technical details' -Width 164
+    $detailsToggleButton = New-DupliViewButton -Text 'Show more details' -Width 164
     $detailsToggleButton.Margin = New-DupliViewPadding 0 0 0 4
     [void] $detailsLayout.Controls.Add($detailsToggleButton, 0, 0)
 
@@ -172,11 +172,14 @@ function New-DupliViewRunningView {
     $logTextBox.ForeColor = [System.Drawing.SystemColors]::WindowText
     $logTextBox.Font = New-Object System.Drawing.Font -ArgumentList @('Consolas', 8.5, [System.Drawing.FontStyle]::Regular)
     $logTextBox.AccessibleName = 'Technical scan log'
-    $logTextBox.Height = 150
-    $logTextBox.MinimumSize = New-DupliViewSize 0 150
-    $logTextBox.Visible = $false
+    $logTextBox.Height = 40
+    $logTextBox.MinimumSize = New-DupliViewSize 0 40
+    $logTextBox.Visible = $true
     [void] $detailsLayout.Controls.Add($logTextBox, 0, 1)
 
+    foreach ($card in @($phaseCard, $countsCard, $detailsCard)) {
+        Set-DupliViewSurfaceBackground -Control $card.ContentPanel
+    }
 
     $context = [pscustomobject] @{
         Panel = $panel
@@ -196,6 +199,7 @@ function New-DupliViewRunningView {
         ElapsedValueLabel = $elapsedValueLabel
         CurrentLocationLabel = $locationLabel
         DetailsToggleButton = $detailsToggleButton
+        DetailsExpanded = $false
         LogTextBox = $logTextBox
     }
 
@@ -469,7 +473,10 @@ function Set-DupliViewRunningDetailsExpanded {
         [bool] $Expanded
     )
 
-    $Context.LogTextBox.Visible = $Expanded
-    $Context.DetailsToggleButton.Text = if ($Expanded) { 'Hide technical details' } else { 'Show technical details' }
+    $Context.DetailsExpanded = $Expanded
+    $height = if ($Expanded) { 220 } else { 40 }
+    $Context.LogTextBox.Height = $height
+    $Context.LogTextBox.MinimumSize = New-DupliViewSize 0 $height
+    $Context.DetailsToggleButton.Text = if ($Expanded) { 'Show fewer details' } else { 'Show more details' }
     $Context.Content.PerformLayout()
 }

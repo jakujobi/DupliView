@@ -37,7 +37,7 @@ Shared drives can contain many folders and large files. DupliView may also wait 
 
 Watch the progress screen to see whether DupliView is discovering files, grouping by size, comparing contents, or writing the report.
 
-`Eligible candidates`, `Contents compared`, `Skipped`, and `Problems` can help explain the final count. Some files may be locked by another program or hidden from your account. If many expected files are skipped, ask IT whether your Windows account has read access to that location.
+`Files after filters`, `Files compared`, `Skipped`, and `Problems` can help explain the final count. Some files may be locked by another program or hidden from your account. If many expected files are skipped, ask IT whether your Windows account has read access to that location.
 
 If you need to stop a long scan, click `Stop scan`. DupliView stops the active scan and leaves scanned files unchanged. A stopped scan is not a complete report. Start a new scan later if you need complete results.
 

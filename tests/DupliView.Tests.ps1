@@ -1289,7 +1289,7 @@ Describe 'DupliView GUI refresh' {
         $script:UiSource | Should Match 'FlowLayoutPanel'
         $script:UiSource | Should Match 'New-DupliViewCard'
         $script:UiSource | Should Match 'AutoScaleMode\]::Dpi'
-        $script:UiSource | Should Match 'MinimumSize = New-DupliViewSize 980 720'
+        $script:UiSource | Should Match 'MinimumSize = New-DupliViewSize 900 560'
     }
 
     It 'exposes the planned user-facing sections and scan options' {
@@ -1579,7 +1579,19 @@ Describe 'DupliView GUI refresh' {
         $split = New-Object System.Windows.Forms.SplitContainer
         $split.Width = 892
         $split.Height = 180
+        $panel = New-Object System.Windows.Forms.Panel
+        $panel.ClientSize = New-DupliViewSize 892 600
+        $content = New-Object System.Windows.Forms.TableLayoutPanel
+        $content.ColumnCount = 1
+        $content.RowCount = 7
+        for ($rowIndex = 0; $rowIndex -lt 7; $rowIndex++) {
+            $content.RowStyles.Add((New-Object System.Windows.Forms.RowStyle))
+        }
         $context = [pscustomobject] @{
+            Panel = $panel
+            Content = $content
+            MetricsPanel = (New-Object System.Windows.Forms.Panel)
+            CompactMetricsLabel = (New-Object System.Windows.Forms.Label)
             SplitContainer = $split
             GroupDetailMetaLabel = (New-Object System.Windows.Forms.Label)
             PathHintLabel = (New-Object System.Windows.Forms.Label)
@@ -1593,6 +1605,12 @@ Describe 'DupliView GUI refresh' {
         Update-DupliViewResultsLayout -Context $context
         $context.GroupDetailMetaLabel.Visible | Should Be $true
         $context.PathHintLabel.Visible | Should Be $true
+    }
+
+    It 'uses a one-line summary and shorter filter count in a short results window' {
+        $script:UiSource | Should Match 'CompactMetricsLabel'
+        $script:UiSource | Should Match 'FilterCountLabel\.Text = if \(\$isFiltered\)'
+        $script:UiSource | Should Match 'estimated extra copy size'
     }
 
     It 'fills the duplicate group columns instead of forcing a horizontal scrollbar' {
@@ -1760,6 +1778,8 @@ Describe 'DupliView release packaging' {
             ($entries -contains 'docs\images\dupliview-completed-scan.png') | Should Be $true
             ($entries -contains 'docs\images\dupliview-coverage.png') | Should Be $true
             ($entries -contains 'docs\images\dupliview-help.png') | Should Be $true
+            ($entries -contains 'docs\images\dupliview-compact-results.png') | Should Be $true
+            ($entries -contains 'docs\images\dupliview-minimum-setup.png') | Should Be $true
             ($entries -contains 'Reports\.gitkeep') | Should Be $true
 
             @($entries | Where-Object { $_ -like '.git\*' }).Count | Should Be 0

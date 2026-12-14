@@ -116,3 +116,52 @@ Five independent reviews were complete and synthesized into `MODERNIZATION_PLAN.
 
 - `2644277 feat(ui): add trust and accessibility pass`
 - Pushed to `origin/ui-ux-redesign`. PR #6 remains a draft. Not merged and not released.
+
+## 2026-12-14: second modernization increment
+
+**Context**
+
+The user asked to continue with an implementation plan and autonomous work. The second increment targeted the remaining visual and comprehension gaps from `MODERNIZATION_PLAN.md`: 10pt type, surface cards, command consolidation, sectioned Help, running-view balance, window fit, compact results, and plain-language labels.
+
+**Changes**
+
+- Raised the base font to 10pt using the system message font family. Card headings are 11.5pt, page titles are 18pt, and metric values keep their hierarchy.
+- Replaced the etched GroupBoxes with flat window-colored cards using a `TableLayoutPanel`, a 1px `ControlDark` border, 14px side padding, and a separate heading. Applied to the three setup cards and three running cards.
+- Widened the advanced toggle to 210px so `Show advanced scan options` is not clipped at 10pt. Set the read-only report path fields to window colors so they no longer look disabled.
+- Consolidated the footer. Results shows `More actions`, `New scan`, and `Open CSV`; setup shows `More actions` and `Start scan`; running shows `More actions` and `Stop scan`. The menu holds `Show report folder`, `Copy report path`, `Help`, and `Close`.
+- Rewrote Help as a read-only `RichTextBox` with six bold 11.5pt section headings plus Privacy, 720x540, vertical scrolling, no horizontal scrolling, and `DetectUrls = $false`.
+- Rebalanced the running view: removed the redundant safety note, reduced the technical log preview to 40px, and expanded it to 220px through `Show more details`.
+- Lowered the minimum window to 900x560 and added a `Screen.WorkingArea` clamp in the form `Load` handler.
+- Added a compact results summary below 540px of results-panel height. It removes the four-metric panel, shows one line, shortens the filter count, and keeps the report row and footer visible.
+- Fixed the stale TableLayoutPanel row heights at 900x560 by removing the unused metrics panel and adding a one-shot 60ms `System.Windows.Forms.Timer` that forces a relayout after the resize notification. Without it, a large blank gap remained above the tabs and the report row was clipped.
+- Added minimum widths to the six group-grid columns so headers do not collapse at the narrow width.
+- Made the default advanced summary name the skipped file types: `Skips hidden, System, and Office lock files | Skip empty files | Minimum 0 MB`. Custom summaries say `Includes ...; skips ...`.
+- Renamed the technical labels: `Extra copy size`, `Files compared`, `Files after filters`, `Files with a size match`, and `Files that could not be read`. The CSV schema is unchanged.
+- Added eight documented screenshots, including compact results and minimum setup, and added both to the portable package manifest.
+
+**Verification**
+
+- Pester 4.10.1: 85 passed, 0 failed, 0 skipped.
+- Final clean package `ui-test.39`: 41 files. `ui-test.38` was the same code with 39 files before the two new doc images were added. No debug logging is present in either.
+- Full desktop flow from `ui-test.39` at 1120x760, 980x720, and 900x560 with synthetic fixtures. At 980x720 the results path list measured 128px and showed all three fixture paths. At 900x560 it measured 68px and showed one path row at a time.
+- The 900x560 compact results screenshot confirms the one-line summary, no blank gap, five group rows, report row, detail actions, and footer are visible.
+- Setup at 1120x760 fits without scrolling. At 980x720 the advanced toggle needs a small scroll. At 900x560 setup scrolls through the cards.
+- Evidence: `screenshots/cycle-3/`.
+
+**Harness pitfall corrected**
+
+The Help menu item's MSAA `accLocation` was reported in a different DPI context than the harness, sometimes outside the visible screen, so a coordinate click could dismiss the menu without opening Help. The harness now calls the menu item's `accDoDefaultAction` first and falls back to coordinates. This is a test-automation fix; the product menu works normally with the mouse.
+
+**Known limits**
+
+- Setup scrolls at 980x720 and 900x560 because the 10pt cards are taller than the old 9pt layout. This is documented, not hidden.
+- At 900x560 the results path list shows one row at a time. The compact summary and fixed footer take priority at that size.
+- The work-area clamp was exercised only on the 1080p host. 125 percent and 150 percent target-hardware checks remain open.
+- Narrator, high contrast, and scaled-DPI behavior remain unverified.
+- Results empty states for no duplicates and a single location remain open.
+- The interface is still native WinForms. It now reads as a clean current desktop app, not a Fluent or WinUI surface.
+- No user testing with office staff was performed.
+
+**Commits and push**
+
+- This increment is committed and pushed to `origin/ui-ux-redesign`. PR #6 remains a draft. Not merged and not released.

@@ -11,12 +11,25 @@ function Show-DupliViewMainWindow {
     $form.Text = 'DupliView'
     $form.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
     $form.ClientSize = New-DupliViewSize 1120 760
-    $form.MinimumSize = New-DupliViewSize 980 720
+    $form.MinimumSize = New-DupliViewSize 900 560
     $form.Font = $script:DupliViewBaseFont
     $form.BackColor = [System.Drawing.SystemColors]::Control
     $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
     $form.AutoScaleDimensions = New-DupliViewSize 96 96
     $form.AccessibleName = 'DupliView duplicate file finder'
+
+    # Keep the opening window inside the usable desktop. Small laptops and
+    # scaled displays can have a work area shorter than the preferred size.
+    $form.Add_Load({
+        param($sender, $loadEvent)
+
+        $workingArea = [System.Windows.Forms.Screen]::FromControl($sender).WorkingArea
+        $targetWidth = [Math]::Min($sender.Width, $workingArea.Width)
+        $targetHeight = [Math]::Min($sender.Height, $workingArea.Height)
+        if ($targetWidth -ne $sender.Width -or $targetHeight -ne $sender.Height) {
+            $sender.Size = New-Object System.Drawing.Size -ArgumentList $targetWidth, $targetHeight
+        }
+    })
 
     $mainLayout = New-Object System.Windows.Forms.TableLayoutPanel
     $mainLayout.Dock = 'Fill'
@@ -66,22 +79,47 @@ function Show-DupliViewMainWindow {
     $copyReportPathButton = New-DupliViewButton -Text 'Copy report &path' -Width 124
     $newScanButton = New-DupliViewButton -Text '&New scan' -Width 100
     $helpButton = New-DupliViewButton -Text '&Help' -Width 72
+    $moreActionsButton = New-DupliViewButton -Text '&More actions' -Width 124
+
+    $moreActionsMenu = New-Object System.Windows.Forms.ContextMenuStrip
+    $moreActionsMenu.Font = $script:DupliViewBaseFont
+    $moreActionsMenu.ShowImageMargin = $false
+
+    $showReportFolderMenuItem = New-Object System.Windows.Forms.ToolStripMenuItem
+    $showReportFolderMenuItem.Text = 'Show &report folder'
+    [void] $moreActionsMenu.Items.Add($showReportFolderMenuItem)
+
+    $copyReportPathMenuItem = New-Object System.Windows.Forms.ToolStripMenuItem
+    $copyReportPathMenuItem.Text = 'Copy report &path'
+    [void] $moreActionsMenu.Items.Add($copyReportPathMenuItem)
+
+    [void] $moreActionsMenu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+
+    $helpMenuItem = New-Object System.Windows.Forms.ToolStripMenuItem
+    $helpMenuItem.Text = '&Help'
+    [void] $moreActionsMenu.Items.Add($helpMenuItem)
+
+    [void] $moreActionsMenu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+
+    $closeMenuItem = New-Object System.Windows.Forms.ToolStripMenuItem
+    $closeMenuItem.Text = '&Close'
+    [void] $moreActionsMenu.Items.Add($closeMenuItem)
 
     # The footer flows right-to-left. Assign tab indexes in visual
     # left-to-right order so keyboard order matches what the user sees.
-    $helpButton.TabIndex = 0
-    $closeButton.TabIndex = 1
-    $startScanButton.TabIndex = 2
-    $cancelScanButton.TabIndex = 3
-    $copyReportPathButton.TabIndex = 4
-    $showReportFolderButton.TabIndex = 5
-    $newScanButton.TabIndex = 6
-    $openCsvButton.TabIndex = 7
+    $moreActionsButton.TabIndex = 0
+    $startScanButton.TabIndex = 1
+    $cancelScanButton.TabIndex = 1
+    $newScanButton.TabIndex = 1
+    $openCsvButton.TabIndex = 2
 
-    foreach ($button in @($openCsvButton, $newScanButton, $showReportFolderButton, $copyReportPathButton, $cancelScanButton, $startScanButton, $closeButton, $helpButton)) {
+    foreach ($button in @($openCsvButton, $newScanButton, $cancelScanButton, $startScanButton, $moreActionsButton)) {
         $button.Margin = New-DupliViewPadding 8 8 0 8
         [void] $footerActions.Controls.Add($button)
     }
+
+    $moreActionsButton.AccessibleName = 'More actions'
+    $moreActionsButton.AccessibleDescription = 'Shows report actions, help, and close.'
 
     # Escape is handled by dialogs and by the running-scan confirmation.
     # The main window must not close on Escape: users press it to dismiss
@@ -126,6 +164,13 @@ function Show-DupliViewMainWindow {
         ShowReportFolderButton = $showReportFolderButton
         CopyReportPathButton = $copyReportPathButton
         NewScanButton = $newScanButton
+        HelpButton = $helpButton
+        MoreActionsButton = $moreActionsButton
+        MoreActionsMenu = $moreActionsMenu
+        ShowReportFolderMenuItem = $showReportFolderMenuItem
+        CopyReportPathMenuItem = $copyReportPathMenuItem
+        HelpMenuItem = $helpMenuItem
+        CloseMenuItem = $closeMenuItem
         Timer = $scanProgressTimer
         View = 'Setup'
         IsRunning = $false
@@ -298,63 +343,56 @@ function Show-DupliViewMainWindow {
     })
 
     $closeButton.Add_Click({
-        $script:DupliViewShell.Form.Close()
+        Invoke-DupliViewShellClose
     })
 
     $helpButton.Add_Click({
-        try {
-            Show-DupliViewHelpDialog -Owner $script:DupliViewShell.Form
-        }
-        catch {
-            Show-DupliViewShellActionError -Message ('Help could not be opened: {0}' -f $_.Exception.Message)
-        }
+        Invoke-DupliViewShellHelp
     })
 
     $openCsvButton.Add_Click({
-        $state = $script:DupliViewResultsState
-        if (-not $state -or [string]::IsNullOrWhiteSpace($state.ReportPath)) {
-            return
-        }
-
-        try {
-            Open-DupliViewReportFile -Path $state.ReportPath
-        }
-        catch {
-            Show-DupliViewShellActionError -Message $_.Exception.Message
-        }
+        Invoke-DupliViewOpenCsvReport
     })
 
     $showReportFolderButton.Add_Click({
-        $state = $script:DupliViewResultsState
-        if (-not $state -or [string]::IsNullOrWhiteSpace($state.ReportPath)) {
-            return
-        }
-
-        try {
-            Show-DupliViewPathInExplorer -Path $state.ReportPath -Select
-        }
-        catch {
-            Show-DupliViewShellActionError -Message $_.Exception.Message
-        }
+        Invoke-DupliViewShowReportFolder
     })
 
     $copyReportPathButton.Add_Click({
-        $state = $script:DupliViewResultsState
-        if (-not $state -or [string]::IsNullOrWhiteSpace($state.ReportPath)) {
-            return
-        }
-
-        try {
-            Copy-DupliViewTextToClipboard -Text $state.ReportPath
-            Set-DupliViewShellStatus -Text 'Report path copied.'
-        }
-        catch {
-            Show-DupliViewShellActionError -Message ('The path could not be copied: {0}' -f $_.Exception.Message)
-        }
+        Invoke-DupliViewCopyReportPath
     })
 
     $newScanButton.Add_Click({
         Reset-DupliViewShellForNewScan
+    })
+
+    $runningView.DetailsToggleButton.Add_Click({
+        $running = $script:DupliViewShell.Running
+        Set-DupliViewRunningDetailsExpanded -Context $running -Expanded (-not $running.DetailsExpanded)
+    })
+
+    $moreActionsButton.Add_Click({
+        $shell = $script:DupliViewShell
+        $shell.MoreActionsMenu.Show(
+            $shell.MoreActionsButton,
+            (New-Object System.Drawing.Point(0, $shell.MoreActionsButton.Height))
+        )
+    })
+
+    $showReportFolderMenuItem.Add_Click({
+        Invoke-DupliViewShowReportFolder
+    })
+
+    $copyReportPathMenuItem.Add_Click({
+        Invoke-DupliViewCopyReportPath
+    })
+
+    $helpMenuItem.Add_Click({
+        Invoke-DupliViewShellHelp
+    })
+
+    $closeMenuItem.Add_Click({
+        Invoke-DupliViewShellClose
     })
 
     $resultsView.BannerActionButton.Add_Click({
@@ -680,12 +718,25 @@ function Set-DupliViewShellView {
     # page heading, so the shell has no separate wordmark or tagline.
 
     $shell.StartScanButton.Visible = ($View -eq 'Setup')
-    $shell.CloseButton.Visible = $true
     $shell.CancelScanButton.Visible = ($View -eq 'Running')
     $shell.OpenCsvButton.Visible = ($View -eq 'Results')
     $shell.NewScanButton.Visible = ($View -eq 'Results')
-    $shell.ShowReportFolderButton.Visible = ($View -eq 'Results')
-    $shell.CopyReportPathButton.Visible = ($View -eq 'Results')
+    $shell.CloseButton.Visible = $false
+    $shell.ShowReportFolderButton.Visible = $false
+    $shell.CopyReportPathButton.Visible = $false
+    $shell.HelpButton.Visible = $false
+    $shell.MoreActionsButton.Visible = $true
+
+    $reportCommandsEnabled = $false
+    if ($View -eq 'Results') {
+        $state = $script:DupliViewResultsState
+        $reportCommandsEnabled = [bool] ($state -and -not [string]::IsNullOrWhiteSpace($state.ReportPath))
+    }
+
+    $shell.ShowReportFolderMenuItem.Enabled = $reportCommandsEnabled
+    $shell.CopyReportPathMenuItem.Enabled = $reportCommandsEnabled
+    $shell.HelpMenuItem.Enabled = $true
+    $shell.CloseMenuItem.Enabled = $true
 
     switch ($View) {
         'Setup' {
@@ -725,6 +776,64 @@ function Set-DupliViewShellStatus {
 
     if ($script:DupliViewShell) {
         $script:DupliViewShell.FooterStatusLabel.Text = $Text
+    }
+}
+
+function Invoke-DupliViewShellClose {
+    if ($script:DupliViewShell) {
+        $script:DupliViewShell.Form.Close()
+    }
+}
+
+function Invoke-DupliViewShellHelp {
+    try {
+        Show-DupliViewHelpDialog -Owner $script:DupliViewShell.Form
+    }
+    catch {
+        Show-DupliViewShellActionError -Message ('Help could not be opened: {0}' -f $_.Exception.Message)
+    }
+}
+
+function Invoke-DupliViewOpenCsvReport {
+    $state = $script:DupliViewResultsState
+    if (-not $state -or [string]::IsNullOrWhiteSpace($state.ReportPath)) {
+        return
+    }
+
+    try {
+        Open-DupliViewReportFile -Path $state.ReportPath
+    }
+    catch {
+        Show-DupliViewShellActionError -Message $_.Exception.Message
+    }
+}
+
+function Invoke-DupliViewShowReportFolder {
+    $state = $script:DupliViewResultsState
+    if (-not $state -or [string]::IsNullOrWhiteSpace($state.ReportPath)) {
+        return
+    }
+
+    try {
+        Show-DupliViewPathInExplorer -Path $state.ReportPath -Select
+    }
+    catch {
+        Show-DupliViewShellActionError -Message $_.Exception.Message
+    }
+}
+
+function Invoke-DupliViewCopyReportPath {
+    $state = $script:DupliViewResultsState
+    if (-not $state -or [string]::IsNullOrWhiteSpace($state.ReportPath)) {
+        return
+    }
+
+    try {
+        Copy-DupliViewTextToClipboard -Text $state.ReportPath
+        Set-DupliViewShellStatus -Text 'Report path copied.'
+    }
+    catch {
+        Show-DupliViewShellActionError -Message ('The path could not be copied: {0}' -f $_.Exception.Message)
     }
 }
 

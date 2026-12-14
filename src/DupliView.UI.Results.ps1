@@ -10,8 +10,9 @@ function New-DupliViewResultsView {
     $content = New-Object System.Windows.Forms.TableLayoutPanel
     $content.Dock = 'Fill'
     $content.ColumnCount = 1
-    $content.RowCount = 6
+    $content.RowCount = 7
     Add-DupliViewColumnStyle -Layout $content -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
+    Add-DupliViewRowStyle -Layout $content -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $content -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $content -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $content -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
@@ -83,8 +84,8 @@ function New-DupliViewResultsView {
     $metricDefinitions = @(
         @{ Name = 'Duplicate groups'; Value = $groupCountValueLabel; Definition = 'Groups with two or more files that have identical contents.'; Column = 0 },
         @{ Name = 'Extra paths'; Value = $extraPathsValueLabel; Definition = 'Copies beyond the first path in each group.'; Column = 1 },
-        @{ Name = 'Logical extra-copy size'; Value = $extraSizeValueLabel; Definition = 'Path-based estimate. Not guaranteed recoverable storage.'; Column = 2 },
-        @{ Name = 'Files compared'; Value = $comparedValueLabel; Definition = 'Same-size files whose contents were hashed successfully.'; Column = 3 }
+        @{ Name = 'Extra copy size'; Value = $extraSizeValueLabel; Definition = 'Estimated space used by copies beyond the first path. Not guaranteed recoverable.'; Column = 2 },
+        @{ Name = 'Files compared'; Value = $comparedValueLabel; Definition = 'Same-size files whose contents were read and compared.'; Column = 3 }
     )
 
     foreach ($metric in $metricDefinitions) {
@@ -110,12 +111,17 @@ function New-DupliViewResultsView {
         [void] $metricsPanel.Controls.Add($metricPanel, $metric.Column, 0)
     }
 
+    # At short window heights the four-column summary leaves no room for the
+    # results body. A single quiet line keeps the same facts in one row.
+    $compactMetricsLabel = New-DupliViewTextLabel -Text '' -Muted -Wrap -MaxWidth 900
+    $compactMetricsLabel.Margin = New-DupliViewPadding 0 0 0 10
+
     $tabs = New-Object System.Windows.Forms.TabControl
     $tabs.Dock = 'Fill'
     $tabs.Font = $script:DupliViewBaseFont
     $tabs.MinimumSize = New-DupliViewSize 0 280
     $tabs.AccessibleName = 'Scan results'
-    [void] $content.Controls.Add($tabs, 0, 4)
+    [void] $content.Controls.Add($tabs, 0, 5)
 
     $groupsTab = New-Object System.Windows.Forms.TabPage
     $groupsTab.Text = 'Duplicate groups'
@@ -161,7 +167,7 @@ function New-DupliViewResultsView {
     [void] $filtersPanel.Controls.Add($searchTextBox, 1, 0)
     $filtersPanel.SetColumnSpan($searchTextBox, 5)
 
-    $clearFiltersButton = New-DupliViewButton -Text 'C&lear filters' -Width 108
+    $clearFiltersButton = New-DupliViewButton -Text 'C&lear filters' -Width 116
     $clearFiltersButton.Anchor = 'Right'
     $clearFiltersButton.Margin = New-DupliViewPadding 0 0 0 4
     [void] $filtersPanel.Controls.Add($clearFiltersButton, 6, 0)
@@ -244,12 +250,12 @@ function New-DupliViewResultsView {
     [void] $splitContainer.Panel1.Controls.Add($groupsGrid)
 
     $groupColumns = @(
-        @{ Name = 'Group'; Header = '#'; Weight = 8; Align = 'MiddleRight' },
-        @{ Name = 'FileName'; Header = 'File name'; Weight = 42; Align = 'MiddleLeft' },
-        @{ Name = 'Size'; Header = 'Size each'; Weight = 13; Align = 'MiddleRight' },
-        @{ Name = 'Copies'; Header = 'Copies'; Weight = 11; Align = 'MiddleRight' },
-        @{ Name = 'ExtraSize'; Header = 'Extra size'; Weight = 16; Align = 'MiddleRight' },
-        @{ Name = 'Drives'; Header = 'Locations'; Weight = 14; Align = 'MiddleLeft' }
+        @{ Name = 'Group'; Header = '#'; Weight = 8; MinimumWidth = 40; Align = 'MiddleRight' },
+        @{ Name = 'FileName'; Header = 'File name'; Weight = 42; MinimumWidth = 100; Align = 'MiddleLeft' },
+        @{ Name = 'Size'; Header = 'Size each'; Weight = 13; MinimumWidth = 70; Align = 'MiddleRight' },
+        @{ Name = 'Copies'; Header = 'Copies'; Weight = 11; MinimumWidth = 62; Align = 'MiddleRight' },
+        @{ Name = 'ExtraSize'; Header = 'Extra size'; Weight = 16; MinimumWidth = 76; Align = 'MiddleRight' },
+        @{ Name = 'Drives'; Header = 'Locations'; Weight = 14; MinimumWidth = 72; Align = 'MiddleLeft' }
     )
 
     foreach ($columnDefinition in $groupColumns) {
@@ -257,7 +263,7 @@ function New-DupliViewResultsView {
         $column.Name = $columnDefinition.Name
         $column.HeaderText = $columnDefinition.Header
         $column.FillWeight = $columnDefinition.Weight
-        $column.MinimumWidth = 40
+        $column.MinimumWidth = $columnDefinition.MinimumWidth
         $column.SortMode = [System.Windows.Forms.DataGridViewColumnSortMode]::NotSortable
         $column.DefaultCellStyle.Alignment = $columnDefinition.Align
         [void] $groupsGrid.Columns.Add($column)
@@ -439,7 +445,7 @@ function New-DupliViewResultsView {
     $coverageWarningLabel.Margin = New-DupliViewPadding 0 0 0 6
     [void] $coverageLayout.Controls.Add($coverageWarningLabel, 0, 0)
 
-    $coverageNoteLabel = New-DupliViewTextLabel -Text 'Coverage separates intentional exclusions from access errors and hash failures. Windows does not report the size of an inaccessible subtree, so those totals are unknown, not zero.' -Muted -Wrap -MaxWidth 950
+    $coverageNoteLabel = New-DupliViewTextLabel -Text 'Coverage separates intentional exclusions from access errors and files that could not be read. Windows does not report how many files are below an inaccessible folder, so those totals are unknown, not zero.' -Muted -Wrap -MaxWidth 950
     $coverageNoteLabel.Margin = New-DupliViewPadding 0 0 0 6
     [void] $coverageLayout.Controls.Add($coverageNoteLabel, 0, 1)
 
@@ -488,7 +494,7 @@ function New-DupliViewResultsView {
     Add-DupliViewColumnStyle -Layout $reportRow -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
     Add-DupliViewRowStyle -Layout $reportRow -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     $reportRow.Margin = New-DupliViewPadding 0 8 0 0
-    [void] $content.Controls.Add($reportRow, 0, 5)
+    [void] $content.Controls.Add($reportRow, 0, 6)
 
     $reportPathLabel = New-DupliViewTextLabel -Text 'Report file'
     $reportPathLabel.Font = New-DupliViewFont -Size $script:DupliViewBaseFont.Size -Style ([System.Drawing.FontStyle]::Bold)
@@ -499,18 +505,35 @@ function New-DupliViewResultsView {
     $reportPathTextBox.Dock = 'Fill'
     $reportPathTextBox.ReadOnly = $true
     $reportPathTextBox.Font = $script:DupliViewBaseFont
+    $reportPathTextBox.BackColor = [System.Drawing.SystemColors]::Window
+    $reportPathTextBox.ForeColor = [System.Drawing.SystemColors]::WindowText
     $reportPathTextBox.AccessibleName = 'Report file path'
     $reportPathTextBox.Margin = New-DupliViewPadding 0 2 0 0
     [void] $reportRow.Controls.Add($reportPathTextBox, 1, 0)
 
+    $layoutTimer = New-Object System.Windows.Forms.Timer
+    $layoutTimer.Interval = 60
+    $layoutTimer.Add_Tick({
+        param($sender, $eventArgs)
+
+        $sender.Stop()
+        $state = $script:DupliViewResultsState
+        if ($state) {
+            Invoke-DupliViewResultsRelayout -Context $state.Context
+        }
+    })
+
     $context = [pscustomobject] @{
         Panel = $panel
         Content = $content
+        LayoutTimer = $layoutTimer
         HeadingLabel = $headingLabel
         SubtitleLabel = $subtitleLabel
         BannerPanel = $bannerPanel
         BannerLabel = $bannerLabel
         BannerActionButton = $bannerActionButton
+        MetricsPanel = $metricsPanel
+        CompactMetricsLabel = $compactMetricsLabel
         GroupCountValueLabel = $groupCountValueLabel
         ExtraPathsValueLabel = $extraPathsValueLabel
         ExtraSizeValueLabel = $extraSizeValueLabel
@@ -610,6 +633,7 @@ function Set-DupliViewResultsData {
     $Context.ExtraPathsValueLabel.Text = ('{0:N0}' -f $metrics.ExtraPathCount)
     $Context.ExtraSizeValueLabel.Text = $metrics.ExtraBytesText
     $Context.ComparedValueLabel.Text = ('{0:N0}' -f $(if ($ScanResult) { [int64] $ScanResult.ReadableFileCount } else { 0 }))
+    $Context.CompactMetricsLabel.Text = ('{0} duplicate groups  |  {1} extra paths  |  {2} estimated extra copy size  |  {3} files compared' -f $Context.GroupCountValueLabel.Text, $Context.ExtraPathsValueLabel.Text, $Context.ExtraSizeValueLabel.Text, $Context.ComparedValueLabel.Text)
 
     if (-not [string]::IsNullOrWhiteSpace($BannerText)) {
         $Context.BannerPanel.Visible = $true
@@ -703,7 +727,7 @@ function Update-DupliViewResultsFilter {
     $context.GroupsGrid.RowCount = $State.FilteredGroups.Count
     $context.GroupsGrid.Invalidate()
     $context.NoMatchesLabel.Visible = ($State.FilteredGroups.Count -eq 0 -and $State.Groups.Count -gt 0)
-    $context.FilterCountLabel.Text = ('Showing {0:N0} of {1:N0} groups' -f $State.FilteredGroups.Count, $State.Groups.Count)
+    Update-DupliViewResultsFilterCount -Context $context
 
     if ($State.FilteredGroups.Count -eq 0) {
         Clear-DupliViewGroupSelection -State $State
@@ -728,6 +752,48 @@ function Update-DupliViewResultsFilter {
     Select-DupliViewGroupAtRow -State $State -RowIndex $selectedRow
 }
 
+function Update-DupliViewResultsFilterCount {
+    param(
+        [Parameter(Mandatory = $true)]
+        $Context
+    )
+
+    $state = $script:DupliViewResultsState
+    if (-not $state) {
+        return
+    }
+
+    $compact = $Context.Panel.ClientSize.Height -lt 540
+    $isFiltered = $state.FilteredGroups.Count -ne $state.Groups.Count
+    if ($compact) {
+        $Context.FilterCountLabel.Text = if ($isFiltered) {
+            ('{0:N0} of {1:N0}' -f $state.FilteredGroups.Count, $state.Groups.Count)
+        }
+        else {
+            ('{0:N0} groups' -f $state.Groups.Count)
+        }
+    }
+    else {
+        $Context.FilterCountLabel.Text = ('Showing {0:N0} of {1:N0} groups' -f $state.FilteredGroups.Count, $state.Groups.Count)
+    }
+}
+
+function Invoke-DupliViewResultsRelayout {
+    param(
+        [Parameter(Mandatory = $true)]
+        $Context
+    )
+
+    if ($Context.Content) {
+        $Context.Content.SuspendLayout()
+        $Context.Content.ResumeLayout($true)
+        $Context.Content.PerformLayout()
+    }
+    if ($Context.Panel) {
+        $Context.Panel.PerformLayout()
+    }
+}
+
 function Update-DupliViewResultsLayout {
     param(
         [Parameter(Mandatory = $true)]
@@ -735,8 +801,39 @@ function Update-DupliViewResultsLayout {
     )
 
     $split = $Context.SplitContainer
+    $compactSummary = $Context.Panel.ClientSize.Height -lt 540
+    $metricsInLayout = $Context.Content.Controls.Contains($Context.MetricsPanel)
+    $compactInLayout = $Context.Content.Controls.Contains($Context.CompactMetricsLabel)
+    $layoutChanged = $false
+
+    # Removing the unused summary from the layout is more reliable than
+    # hiding it: TableLayoutPanel can keep an AutoSize row at the old height
+    # after its only child becomes invisible.
+    if ($compactSummary -and $metricsInLayout) {
+        $Context.Content.Controls.Remove($Context.MetricsPanel)
+        $layoutChanged = $true
+    }
+    elseif (-not $compactSummary -and -not $metricsInLayout) {
+        $Context.Content.Controls.Add($Context.MetricsPanel, 0, 3)
+        $layoutChanged = $true
+    }
+
+    if ($compactSummary -and -not $compactInLayout) {
+        $Context.CompactMetricsLabel.Visible = $true
+        $Context.Content.Controls.Add($Context.CompactMetricsLabel, 0, 4)
+        $layoutChanged = $true
+    }
+    elseif (-not $compactSummary -and $compactInLayout) {
+        $Context.Content.Controls.Remove($Context.CompactMetricsLabel)
+        $Context.CompactMetricsLabel.Visible = $false
+        $layoutChanged = $true
+    }
+
+    Update-DupliViewResultsFilterCount -Context $Context
+
     $width = $split.Width
     if ($width -lt 800) {
+        $Context.Content.PerformLayout()
         return
     }
 
@@ -754,6 +851,15 @@ function Update-DupliViewResultsLayout {
     $compact = $split.Height -lt 300
     $Context.GroupDetailMetaLabel.Visible = -not $compact
     $Context.PathHintLabel.Visible = -not $compact
+    $Context.Content.PerformLayout()
+
+    # Resize notifications can arrive while the layout engine is suspended.
+    # Run one more pass after the current message so a removed summary row
+    # actually collapses before the next paint.
+    if ($layoutChanged -and $Context.LayoutTimer) {
+        $Context.LayoutTimer.Stop()
+        $Context.LayoutTimer.Start()
+    }
 }
 
 function Set-DupliViewSelectedPathPreview {

@@ -30,7 +30,7 @@ Good:
 - Advanced options collapsed with a summary.
 
 To fix in implementation:
-- The advanced summary wrapped onto two lines at 1120 px. Keep it to one short line: "Standard exclusions • Skip empty files • Minimum 0 MB".
+- The default summary names the skipped file types: "Skips hidden, System, and Office lock files • Skip empty files • Minimum 0 MB". Let it wrap at narrow widths instead of truncating it.
 - The lower area is intentionally quiet. Do not fill it with promotional content. A short privacy reminder is enough.
 - The step indicator is optional. If it adds clutter at small sizes, remove it; the state heading already tells the user where they are.
 
@@ -103,9 +103,9 @@ To adapt:
    - Read-only full path, "Browse…", "Copy path".
    - Helper: "A CSV report is created when the scan finishes. Existing reports are not overwritten."
 6. "Advanced scan options" expander:
-   - Collapsed by default with summary: "Standard exclusions • Skip empty files • Minimum 0 MB".
+   - Collapsed by default with summary: "Skips hidden, System, and Office lock files • Skip empty files • Minimum 0 MB".
    - Expanded: three independent checkboxes with one-line descriptions, minimum size numeric control, skip empty files, error CSV, and "Reset to defaults".
-   - When collapsed after changes, summary shows the changes, for example "Custom: includes hidden files, excludes empty files".
+   - When collapsed after changes, summary shows the changes, for example "Includes hidden files; skips System files".
 7. Validation:
    - Start disabled until at least one valid location exists and the report destination is writable.
    - Inline error text near the offending control, not a modal box for routine validation.
@@ -155,10 +155,10 @@ To adapt:
 - Metrics:
   - "Duplicate groups": count.
   - "Extra paths": sum of (copies - 1).
-  - "Logical extra-copy size": sum of (copies - 1) × file size, formatted with a clear unit.
-  - Footnote: "Path-based estimate. Not guaranteed recoverable space."
+  - "Extra copy size": sum of (copies - 1) × file size, formatted with a clear unit.
+  - Footnote: "Estimated space used by copies beyond the first path. Not guaranteed recoverable."
 - Coverage warning banner when errors or unreadable roots exist. It links to the Coverage tab.
-- Actions: "Open CSV", "Show report folder", "Copy report path", "New scan".
+- Actions: `Open CSV` primary, `New scan` secondary, and `More actions` for `Show report folder`, `Copy report path`, `Help`, and `Close`.
   - Opening the CSV or folder is an explicit user action. Use literal paths. Never execute a scanned file.
   - If the report is missing, disable Open CSV and show why.
 - Tabs:
@@ -197,7 +197,7 @@ Use system colors and native control rendering wherever possible. Hard-coded col
 
 - Use "Find duplicate files", not "deduplicate".
 - Use "Report-only. Existing files are not changed."
-- Use "Extra paths" and "Logical extra-copy size", not "wasted space" or "recoverable space".
+- Use "Extra paths" and "Extra copy size", not "wasted space" or "recoverable space".
 - Use "Scan complete with coverage warnings" when any location could not be fully read.
 - Use "Location", not "owner", for drive and folder summaries.
 - Never use "original", "waste", "safe to delete", or "cleanup".

@@ -1,8 +1,8 @@
 # UI modernization plan
 
-Date: 2026-12-13
+Date: 2026-12-14
 
-Status: synthesized from all five independent reviews. The plan is a proposal; the first implementation increment has landed on `ui-ux-redesign`. No merge or release is authorized.
+Status: synthesized from all five independent reviews. The plan is a proposal. The first and second implementation increments have landed on `ui-ux-redesign`; the second increment is a review candidate. No merge or release is authorized.
 
 ## Sources
 
@@ -34,24 +34,72 @@ The UI is not yet modern in the Windows 11 sense, and it is not yet trustworthy 
 - **P1**: important for comprehension, task completion, or supportability. Do in the same pass if feasible.
 - **P2**: polish or new scope. Defer until P0 and P1 are verified.
 
-## Implementation status after the first increment
+## Implementation status after the second increment
 
 | Package | Status | Result |
 |---|---|---|
-| P0-1 Window fit | Partial | Removed the separate header and raised the compact-detail threshold. At 980x720 and 96 DPI, setup shows every section and results has room for five path rows. No `Screen.WorkingArea` clamp, and the scaled minimum still exceeds a 1366x768 work area at 125 percent. |
-| P0-2 Action names and keys | Done, with one deviation | Report actions are `Show report folder` and `Copy report path`; the detail action is `Copy group paths`. Access keys are unique, footer Tab order is visual, grids use `StandardTab`, dialogs have mnemonics and Accept/Cancel buttons, and Escape no longer closes the main window. Footer `Close` was kept because it is a predictable exit for non-programmers. Setup does not yet map Enter to Start. |
+| P0-1 Window fit | Done at 96 DPI; scaled checks open | Added a `Screen.WorkingArea` clamp and lowered the supported minimum to 900x560 logical pixels. Setup fits at 1120x760, scrolls at 980x720 and 900x560; results shows a five-row group grid and a 128px path list at 980x720, and a compact summary with a 68px path list at 900x560. The 125 percent and 150 percent work-area checks still need target hardware. |
+| P0-2 Action names and keys | Done, with one deviation | Results footer is `More actions`, `New scan`, `Open CSV`; setup is `More actions`, `Start scan`; running is `More actions`, `Stop scan`. Report and file actions have distinct labels, access keys are unique, footer Tab order is visual, grids use `StandardTab`, dialogs have mnemonics and Accept/Cancel buttons, and Escape no longer closes the main window. `Close` remains in More actions. Setup still does not map Enter to Start. |
 | P0-3 No-original rule | Done | The statement is in the results metadata, the selected-path placeholder, and the path list's accessible description. The placeholder keeps it visible in compact mode at the minimum size. |
-| P0-4 Header and type hierarchy | Partial | The wordmark, tagline, and boxed badge are gone; each view starts with one page title. Body text is still 9pt, headings are bold rather than semibold, and the reading measure is unchanged. |
-| P0-5 Surface cards | Not started | GroupBox and tab chrome still read as classic WinForms. |
-| P0-6 Command consolidation | Not started | The footer still exposes several peer commands. |
-| P0-7 Results table and empty states | Partial | Human column labels, a rank column, fill-width columns, and horizontal-only gridlines are in. The no-duplicates and one-location empty states are not. |
-| P0-8 Running dashboard | Not started | The progress view still has a large empty lower area. |
-| P0-9 Help structure | Not started | Help is still one multiline text block. |
+| P0-4 Header and type hierarchy | Done | The wordmark, tagline, and boxed badge are gone; each view starts with one page title. Base text is 10pt, card headings are 11.5pt, and page titles are 18pt. Setup scrolls at 980x720 and 900x560 because the larger cards no longer fit; this is the accepted trade-off for readability. |
+| P0-5 Surface cards | Done | Setup and running use flat window-colored cards with a 1px `ControlDark` border, 14px side padding, and a separate heading. Advanced options stay inside the settings card, not a third peer card. |
+| P0-6 Command consolidation | Done | A native `ContextMenuStrip` on `More actions` holds `Show report folder`, `Copy report path`, `Help`, and `Close`. Each state has at most three visible footer buttons. Hidden action targets keep existing behavior and tests intact. |
+| P0-7 Results table and empty states | Partial | Human labels, a rank column, fill-width columns, horizontal-only rules, and minimum column widths are in. The no-duplicates and one-location empty states remain open. |
+| P0-8 Running dashboard | Done | Three surface cards carry the phases, live counts, and technical details. A 40px technical log preview is always visible and expands to 220px. No fake percentage or ETA. |
+| P0-9 Help structure | Done | Help is a read-only `RichTextBox` with six bold sections plus Privacy, 720x540, vertical scrolling, no horizontal scrolling, and no URL detection. |
 | P0-10 Setup feedback | Done | Validation persists, wraps, and has an accessible name and alert role. Drive-picker feedback also persists and announces. |
 | P0-11 Launcher and stop copy | Done | `Run DupliView.cmd` is quiet, `.bat` remains diagnostic, the action is `Stop scan`, and the stopping, stopped, and close-confirmation copy agree. |
 | P0-12 Accessibility evidence | Partial | Keyboard behavior, access keys, accessible names, and alert roles are implemented. Narrator, high contrast, and scaled-DPI checks still need target hardware. |
+| P1-1 Plain language | Done | The default summary now says `Skips hidden, System, and Office lock files`. Results say `Extra copy size` and `Files compared`. Coverage says `Files after filters`, `Files with a size match`, `Files compared`, and `Files that could not be read`. |
+| P1-2 Coverage verdict and per-location status | Done | Coverage names each unread root and reports an all-locations or partial-read verdict. |
+| Remaining P1 and P2 items | Open | P1-3 through P1-10 and the P2 polish list remain open. |
 
-P1 and P2 work has not started. The increment is a review candidate, not a merge or release recommendation.
+The increment is a review candidate, not a merge or release recommendation.
+
+## Second increment plan: visual hierarchy and window fit
+
+**Goal**
+
+Make the interface read as a current Windows desktop app for a non-programmer office user, without changing scanner behavior, report semantics, or the portable distribution. Keep native WinForms and system colors. Do not introduce a new UI framework.
+
+**Work packages and order**
+
+1. **Type scale.** Raise the base font from 9pt to 10pt. Keep page titles at 18pt to 20pt, card headings at 11pt to 12pt, and metric values at their current hierarchy. Increase grid header and row heights enough that 10pt text is not clipped. Verify that setup still fits at 980x720 and 96 DPI, and that the minimum results path list keeps at least four row heights.
+2. **Surface cards.** Replace the etched `GroupBox` with a bordered, window-colored card that has a separate heading and a content host. Apply it to the three setup cards and the three running cards. Keep the section names as visible text so the page remains scannable and accessible.
+3. **Command consolidation.** In results, keep `Open CSV` as the primary action and `New scan` as the secondary action. Move `Show report folder`, `Copy report path`, `Help`, and `Close` into a `More actions` menu with unique access keys. Keep the existing hidden buttons as the action targets so their behavior and tests stay intact. Verify keyboard access and the minimum-width footer.
+4. **Help structure.** Replace the single multiline text block with a scrollable sequence of short sections, each with a bold heading and two to four lines of plain language. Keep the report-only and privacy reminders. Keep the dialog within a 1366x768 work area.
+5. **Running view balance.** Let the new cards carry the progress content. Add a quiet bottom line that files are only read and the scan can be stopped. Do not add another progress chart or a fake percentage.
+6. **Window fit.** Clamp the opening window to the current monitor work area. Lower the supported minimum to 900x560 logical pixels, and make the results view scrollable if it cannot fit. Verify at 96 DPI with a 900x560 harness run. Record 125 percent and 150 percent as still requiring target-hardware checks unless the clamp can be verified locally.
+7. **Verification and docs.** Re-run Pester, rebuild the portable package, capture the full desktop flow including a 900x560 run, update the test report, design review, handoff, backlog, changelog, screenshots, and session log. Commit and push to `ui-ux-redesign`. Keep PR #6 draft.
+
+**Acceptance criteria**
+
+- 85 or more tests pass with no failures.
+- No text is clipped at 1120x760 at 96 DPI; the captured 980x720 and 900x560 evidence uses scrolling where content exceeds the viewport.
+- Setup shows every section at 1120x760. At 980x720 and 900x560, setup scrolls but keeps `Start scan` and `More actions` visible in the fixed footer.
+- Results shows at least four path-row heights at 980x720, and a compact one-line summary at 900x560 with a scrollable path list.
+- Results footer has at most three visible buttons and every command remains reachable by keyboard.
+- Help shows section headings without horizontal scrolling.
+- The opening window is clamped to the monitor work area at 96 DPI; the 900x560 layout is usable or scrolls. Scaled work areas still need target-hardware checks.
+- No scanner, CSV, filter, or report-only behavior changes.
+
+**Second increment result (2026-12-14)**
+
+Evidence: portable package `DupliView-ui-test.39.zip`, 85/85 Pester tests, full desktop flow at 1120x760, 980x720, and 900x560. Screenshots are in `screenshots/cycle-3/`; the user-facing selection is in `docs/images/`.
+
+Measured results at 980x720: group grid height 128px with 3 fixture groups; path list 128px with all three fixture paths visible. At 900x560: group grid height 68px with 5 group rows visible; path list 68px with one path row visible at a time and vertical scrolling. The earlier target of four path rows at the 900x560 minimum was not met; the compact summary and fixed footer take priority at that size.
+
+Setup at 980x720 shows the locations and destination cards, plus the top of the settings card; the advanced toggle requires a small scroll. At 900x560, setup scrolls through the three cards. This is a deliberate trade-off for 10pt body text and is documented rather than hidden.
+
+The `Screen.WorkingArea` clamp was verified only on the 1080p host. No 125 percent or 150 percent target-hardware evidence exists yet.
+
+**Explicitly out of scope for this increment**
+
+- Replacing WinForms with WinUI, WPF, Avalonia, or a web view.
+- Adding telemetry, cloud calls, accounts, or external content.
+- Changing duplicate detection, hashing, CSV columns, or file safety.
+- Adding cleanup or file-modification actions.
+- Claiming Narrator, high-contrast, or scaled-DPI verification without target hardware.
 
 ## P0 work packages
 
@@ -231,8 +279,8 @@ Verification: recorded checklist and screenshots at 100%, 125%, 150%, and 200%, 
 
 ## P1 work packages
 
-1. Plain-language pass across setup summary, results metrics, coverage labels, and Help. Name the default exclusions. Replace `logical extra-copy size` with an outcome phrase plus the existing non-recoverability caveat. Keep precise terms in tooltips and Help.
-2. Coverage verdict and per-location status: `2 of 3 locations read` plus named failures, a positive all-clear, and separate `What was covered` / `What could not be read` sections.
+1. Plain-language pass across setup summary, results metrics, coverage labels, and Help. Name the default exclusions. Replace `logical extra-copy size` with an outcome phrase plus the existing non-recoverability caveat. Keep precise terms in tooltips and Help. Done in the second increment: the summary says `Skips hidden, System, and Office lock files`, results say `Extra copy size` and `Files compared`, and coverage uses `Files after filters`, `Files with a size match`, `Files compared`, and `Files that could not be read`.
+2. Coverage verdict and per-location status: `2 of 3 locations read` plus named failures, a positive all-clear, and separate `What was covered` / `What could not be read` sections. The verdict and named failures are done; the separate sections remain open.
 3. Network path validation: busy state and asynchronous check with timeout, or an explicit warning at the point of add.
 4. By location drill-down: exact location filter or path-boundary match, visible active filter, corrected overlap note.
 5. Output actions: open error CSV and copy its path when it exists.

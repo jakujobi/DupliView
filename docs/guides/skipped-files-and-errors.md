@@ -42,8 +42,8 @@ The error CSV columns are:
 
 The progress screen shows:
 
-- `Eligible candidates`: files that passed the scan settings.
-- `Contents compared`: same-size files whose contents were checked.
+- `Files after filters`: files that passed the scan settings.
+- `Files compared`: same-size files whose contents were checked.
 - `Skipped`: the combined count described above.
 - `Problems`: files DupliView could not read.
 - `Duplicate groups`: exact-match groups found among readable files.
@@ -56,8 +56,8 @@ Open the `Coverage` tab. Check:
 
 - `Locations unavailable` to see whether a selected drive or folder was missing.
 - `Intentional exclusions` to see which scan settings left files out.
-- `Problems` to see hash failures and other read errors.
-- `Unreadable subtree size` to see why an inaccessible folder has no size estimate.
+- `Problems` to see files that could not be read.
+- `Files below inaccessible folders` to see why an inaccessible folder has no size estimate.
 
 An inaccessible folder is unknown, not zero. The results cover only what was readable.
 

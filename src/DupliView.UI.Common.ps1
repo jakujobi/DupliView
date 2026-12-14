@@ -5,7 +5,12 @@
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-$script:DupliViewBaseFont = [System.Drawing.SystemFonts]::MessageBoxFont
+$script:DupliViewBaseFont = New-Object System.Drawing.Font(
+    [System.Drawing.SystemFonts]::MessageBoxFont.FontFamily,
+    [float] 10,
+    [System.Drawing.FontStyle]::Regular,
+    [System.Drawing.GraphicsUnit]::Point
+)
 
 function New-DupliViewSize {
     param([int] $Width, [int] $Height)
@@ -139,15 +144,54 @@ function New-DupliViewCard {
         [string] $Text
     )
 
-    $groupBox = New-Object System.Windows.Forms.GroupBox
-    $groupBox.Text = $Text
-    $groupBox.Dock = 'Fill'
-    $groupBox.AutoSize = $true
-    $groupBox.AutoSizeMode = [System.Windows.Forms.AutoSizeMode]::GrowAndShrink
-    $groupBox.Padding = New-DupliViewPadding 12 14 12 12
-    $groupBox.Margin = New-DupliViewPadding 0 0 0 10
-    $groupBox.Font = $script:DupliViewBaseFont
-    return $groupBox
+    # A flat window-colored surface reads more like a current Windows app
+    # than an etched GroupBox. Keep the section name as a real heading and
+    # expose the content host so callers do not need to know the layout.
+    $card = New-Object System.Windows.Forms.TableLayoutPanel
+    $card.Dock = 'Fill'
+    $card.AutoSize = $true
+    $card.AutoSizeMode = [System.Windows.Forms.AutoSizeMode]::GrowAndShrink
+    $card.ColumnCount = 1
+    $card.RowCount = 2
+    Add-DupliViewColumnStyle -Layout $card -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
+    Add-DupliViewRowStyle -Layout $card -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
+    Add-DupliViewRowStyle -Layout $card -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
+    $card.BackColor = [System.Drawing.SystemColors]::Window
+    $card.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
+    $card.Padding = New-DupliViewPadding 14 10 14 12
+    $card.Margin = New-DupliViewPadding 0 0 0 10
+    $card.Font = $script:DupliViewBaseFont
+
+    $heading = New-DupliViewHeadingLabel -Text $Text -Size 11.5
+    $heading.Margin = New-DupliViewPadding 0 0 0 8
+    [void] $card.Controls.Add($heading, 0, 0)
+
+    $contentPanel = New-Object System.Windows.Forms.Panel
+    $contentPanel.Dock = 'Fill'
+    $contentPanel.AutoSize = $true
+    $contentPanel.AutoSizeMode = [System.Windows.Forms.AutoSizeMode]::GrowAndShrink
+    $contentPanel.BackColor = [System.Drawing.SystemColors]::Window
+    [void] $card.Controls.Add($contentPanel, 0, 1)
+
+    $card | Add-Member -NotePropertyName ContentPanel -NotePropertyValue $contentPanel
+    return $card
+}
+
+function Set-DupliViewSurfaceBackground {
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.Windows.Forms.Control] $Control
+    )
+
+    # Nested layout panels default to the Control surface color. Inside a
+    # card that reads as a stray gray band around margins and spacing.
+    foreach ($child in $Control.Controls) {
+        if ($child -is [System.Windows.Forms.Panel]) {
+            $child.BackColor = [System.Drawing.SystemColors]::Window
+        }
+
+        Set-DupliViewSurfaceBackground -Control $child
+    }
 }
 
 function Add-DupliViewRowStyle {
@@ -239,6 +283,30 @@ function Set-DupliViewLogMessage {
     $LogTextBox.ScrollToCaret()
 }
 
+function Add-DupliViewHelpParagraph {
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.Windows.Forms.RichTextBox] $Box,
+
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
+        [string] $Text,
+
+        [float] $Size = 10,
+
+        [System.Drawing.FontStyle] $Style = [System.Drawing.FontStyle]::Regular,
+
+        [System.Drawing.Color] $Color = [System.Drawing.SystemColors]::WindowText
+    )
+
+    $start = $Box.TextLength
+    $Box.AppendText($Text)
+    $Box.Select($start, $Text.Length)
+    $Box.SelectionFont = New-DupliViewFont -Size $Size -Style $Style
+    $Box.SelectionColor = $Color
+    $Box.Select($Box.TextLength, 0)
+}
+
 function Show-DupliViewHelpDialog {
     param(
         [System.Windows.Forms.IWin32Window] $Owner
@@ -251,7 +319,7 @@ function Show-DupliViewHelpDialog {
     $dialog.MaximizeBox = $false
     $dialog.MinimizeBox = $false
     $dialog.ShowInTaskbar = $false
-    $dialog.ClientSize = New-DupliViewSize 700 520
+    $dialog.ClientSize = New-DupliViewSize 720 540
     $dialog.Font = $script:DupliViewBaseFont
     $dialog.BackColor = [System.Drawing.SystemColors]::Control
     $dialog.AccessibleName = 'DupliView help'
@@ -271,43 +339,57 @@ function Show-DupliViewHelpDialog {
     $heading.Margin = New-DupliViewPadding 0 0 0 8
     [void] $layout.Controls.Add($heading, 0, 0)
 
-    $helpText = New-Object System.Windows.Forms.TextBox
+    $helpText = New-Object System.Windows.Forms.RichTextBox
     $helpText.Dock = 'Fill'
     $helpText.Multiline = $true
     $helpText.ReadOnly = $true
-    $helpText.ScrollBars = [System.Windows.Forms.ScrollBars]::Vertical
+    $helpText.BorderStyle = [System.Windows.Forms.BorderStyle]::None
+    $helpText.ScrollBars = [System.Windows.Forms.RichTextBoxScrollBars]::Vertical
     $helpText.WordWrap = $true
+    $helpText.DetectUrls = $false
     $helpText.BackColor = [System.Drawing.SystemColors]::Window
     $helpText.ForeColor = [System.Drawing.SystemColors]::WindowText
     $helpText.Font = $script:DupliViewBaseFont
     $helpText.AccessibleName = 'DupliView help text'
     $helpText.TabIndex = 1
-    $helpBody = @'
-DupliView compares files by their contents. It only reads scanned files and writes CSV reports. It never deletes, moves, renames, or changes them.
-
-1. Choose what to scan
-Use Add drives, Add folders, or Enter path. You can select more than one folder, drive, or network path. DupliView does not scan anything until you choose Start scan.
-
-2. Choose where the report is saved
-The default is the Reports folder next to DupliView. Use Browse if you want another folder. A new CSV file is created when the scan finishes; existing reports are not overwritten.
-
-3. Start the scan
-The progress screen shows what phase the scan is in and how many files have been observed. You can stop the scan with Stop scan. Closing the window while a scan is running asks before stopping.
-
-4. Review the results
-Duplicate groups have two or more paths with identical contents. The first path is not marked as the original, and names and dates may differ. DupliView does not choose which copy to keep.
-
-Open a group to see every matching path. Use Copy group paths to copy them, or double-click a path to open its folder. Search, the drive filter, and Sort by help you find large groups.
-
-5. Check Coverage
-Coverage separates intentional exclusions from files that could not be read. If a location or file could not be read, the result covers only what was readable. Windows does not report the size of an inaccessible folder, so that total is unknown, not zero.
-
-Privacy
-Reports contain full file paths, which may include staff names or sensitive file names. Share reports only with authorized people. DupliView does not upload anything or contact the internet.
-'@
-    # WinForms multiline TextBox does not reliably break lines on bare LF.
-    $helpText.Text = $helpBody -replace '\r?\n', [Environment]::NewLine
     [void] $layout.Controls.Add($helpText, 0, 1)
+
+    Add-DupliViewHelpParagraph -Box $helpText -Text 'DupliView compares files by their contents. It only reads scanned files and writes CSV reports. It never deletes, moves, renames, or changes them.'
+    Add-DupliViewHelpParagraph -Box $helpText -Text ([Environment]::NewLine + [Environment]::NewLine)
+
+    $sections = @(
+        @{
+            Heading = '1. Choose what to scan'
+            Body = 'Use Add drives, Add folders, or Enter path. You can select more than one folder, drive, or network path. DupliView does not scan anything until you choose Start scan.'
+        },
+        @{
+            Heading = '2. Choose where the report is saved'
+            Body = 'The default is the Reports folder next to DupliView. Use Browse if you want another folder. A new CSV file is created when the scan finishes; existing reports are not overwritten.'
+        },
+        @{
+            Heading = '3. Start the scan'
+            Body = 'The progress screen shows what phase the scan is in and how many files have been observed. You can stop the scan with Stop scan. Closing the window while a scan is running asks before stopping.'
+        },
+        @{
+            Heading = '4. Review the results'
+            Body = 'Duplicate groups have two or more paths with identical contents. The first path is not marked as the original, and names and dates may differ. DupliView does not choose which copy to keep. Open a group to see every matching path. Use Copy group paths to copy them, or double-click a path to open its folder.'
+        },
+        @{
+            Heading = '5. Check Coverage'
+            Body = 'Coverage separates intentional exclusions from files that could not be read. If a location or file could not be read, the result covers only what was readable. Windows does not report the size of an inaccessible folder, so that total is unknown, not zero.'
+        },
+        @{
+            Heading = 'Privacy'
+            Body = 'Reports contain full file paths, which may include staff names or sensitive file names. Share reports only with authorized people. DupliView does not upload anything or contact the internet.'
+        }
+    )
+
+    foreach ($section in $sections) {
+        Add-DupliViewHelpParagraph -Box $helpText -Text $section.Heading -Size 11.5 -Style ([System.Drawing.FontStyle]::Bold)
+        Add-DupliViewHelpParagraph -Box $helpText -Text ([Environment]::NewLine)
+        Add-DupliViewHelpParagraph -Box $helpText -Text $section.Body
+        Add-DupliViewHelpParagraph -Box $helpText -Text ([Environment]::NewLine + [Environment]::NewLine)
+    }
 
     $buttonPanel = New-Object System.Windows.Forms.FlowLayoutPanel
     $buttonPanel.Dock = 'Fill'

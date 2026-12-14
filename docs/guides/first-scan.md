@@ -35,8 +35,8 @@ The progress screen shows four phases:
 The counts are:
 
 - `Files found`: files DupliView has seen.
-- `Eligible candidates`: files that passed the current filters.
-- `Contents compared`: same-size files whose contents have been checked.
+- `Files after filters`: files that passed the current filters.
+- `Files compared`: same-size files whose contents have been checked.
 - `Skipped`: files left out because they were empty, too small, filtered, or unreadable.
 - `Problems`: files DupliView could not read.
 - `Duplicate groups`: shown when the groups have been calculated.
@@ -48,7 +48,7 @@ Click `Show technical details` only if you need the detailed log. Use `Stop scan
 
 The results screen opens on the `Duplicate groups` tab.
 
-1. Read the summary numbers: duplicate groups, extra paths, logical extra-copy size, and files compared.
+1. Read the summary numbers: duplicate groups, extra paths, estimated extra copy size, and files compared.
 2. Select a group in the list. Every matching path for that group appears below. The paths have identical contents, but names and dates may differ. No copy is marked as the original.
 3. Click a path to see its full location in the `Selected path` box.
 4. Use `Copy group paths` if you want to paste the matching paths into an email or note.

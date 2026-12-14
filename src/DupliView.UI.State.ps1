@@ -136,13 +136,13 @@ function Get-DupliViewAdvancedSummary {
     if ($Settings.IncludeOfficeLockFiles) { [void] $included.Add('Office lock files') } else { [void] $excluded.Add('Office lock files') }
 
     if ($included.Count -eq 0) {
-        $parts = @('Standard exclusions')
+        $parts = @('Skips hidden, System, and Office lock files')
     }
     elseif ($excluded.Count -eq 0) {
-        $parts = @('Custom: no attribute exclusions')
+        $parts = @('Compares hidden, System, and Office lock files')
     }
     else {
-        $parts = @(('Custom: includes {0}; excludes {1}' -f ($included -join ', '), ($excluded -join ', ')))
+        $parts = @(('Includes {0}; skips {1}' -f ($included -join ', '), ($excluded -join ', ')))
     }
 
     if ($Settings.SkipEmptyFiles) {
@@ -658,12 +658,12 @@ function Get-DupliViewCoverageModel {
     $countUnavailableText = 'Not available'
     [void] $rows.Add([pscustomobject] @{ Category = 'Scope'; Item = 'Locations visited'; Value = $(if ($ScanResult) { '{0:N0}' -f $visitedRootCount } else { $countUnavailableText }); Detail = 'Folders or drives that were available when the scan started.' })
     [void] $rows.Add([pscustomobject] @{ Category = 'Scope'; Item = 'Locations unavailable'; Value = $(if ($ScanResult) { '{0:N0}' -f $unavailableRootCount } else { $countUnavailableText }); Detail = 'Unavailable roots are reported as scan errors; no files below them were counted.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Scope'; Item = 'Unreadable subtree size'; Value = 'Unknown'; Detail = 'Windows does not report how many files are below an inaccessible folder.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Scope'; Item = 'Files below inaccessible folders'; Value = 'Unknown'; Detail = 'Windows does not report how many files are below an inaccessible folder.' })
 
     [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Files discovered'; Value = $(if ($ScanResult) { '{0:N0}' -f $discoveredFileCount } else { $countUnavailableText }); Detail = 'Files found before visibility, size, and attribute filters.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Eligible candidates'; Value = $(if ($ScanResult) { '{0:N0}' -f $candidateFileCount } else { $countUnavailableText }); Detail = 'Files that passed all scan filters.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Same-size candidates'; Value = $(if ($ScanResult) { '{0:N0}' -f $matchingSizeFileCount } else { $countUnavailableText }); Detail = 'Files that shared a size with at least one other candidate.' })
-    [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Contents compared'; Value = $(if ($ScanResult) { '{0:N0}' -f $hashedFileCount } else { $countUnavailableText }); Detail = 'Same-size candidates whose contents were hashed successfully.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Files after filters'; Value = $(if ($ScanResult) { '{0:N0}' -f $candidateFileCount } else { $countUnavailableText }); Detail = 'Files that passed all scan filters.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Files with a size match'; Value = $(if ($ScanResult) { '{0:N0}' -f $matchingSizeFileCount } else { $countUnavailableText }); Detail = 'Files that shared a size with at least one other file after filters.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Files compared'; Value = $(if ($ScanResult) { '{0:N0}' -f $hashedFileCount } else { $countUnavailableText }); Detail = 'Same-size files whose contents were read and compared.' })
     [void] $rows.Add([pscustomobject] @{ Category = 'Files'; Item = 'Duplicate groups'; Value = $(if ($ScanResult) { '{0:N0}' -f $duplicateGroupCount } else { $countUnavailableText }); Detail = 'Groups with two or more paths containing identical contents.' })
 
     [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Hidden files excluded'; Value = ('{0:N0}' -f $skippedHidden); Detail = 'Attribute-based exclusion. Enable Include hidden files to compare them.' })
@@ -673,7 +673,7 @@ function Get-DupliViewCoverageModel {
     [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'Below minimum size'; Value = ('{0:N0}' -f $skippedMinimum); Detail = 'Controlled by Minimum file size.' })
     [void] $rows.Add([pscustomobject] @{ Category = 'Intentional exclusions'; Item = 'All attribute exclusions'; Value = ('{0:N0}' -f $skippedAdvanced); Detail = 'Hidden, System, and Office lock exclusions combined.' })
 
-    [void] $rows.Add([pscustomobject] @{ Category = 'Problems'; Item = 'Hash failures'; Value = ('{0:N0}' -f $failedHashFileCount); Detail = 'Same-size files that could not be read or hashed.' })
+    [void] $rows.Add([pscustomobject] @{ Category = 'Problems'; Item = 'Files that could not be read'; Value = ('{0:N0}' -f $failedHashFileCount); Detail = 'Same-size files that could not be read or compared.' })
 
     $stageCounts = @{}
     foreach ($errorRecord in $errorRecords) {

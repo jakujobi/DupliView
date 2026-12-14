@@ -58,8 +58,8 @@ Large folders and shared drives can take time. A scan may spend a long time disc
 Check:
 
 - The current phase under `Progress`.
-- `Eligible candidates` to see how many files passed the scan settings.
-- `Contents compared` to see whether hashing is moving.
+- `Files after filters` to see how many files passed the scan settings.
+- `Files compared` to see whether content comparison is moving.
 - `Current location` to see which drive or folder is being read.
 - `Show technical details` for the latest scan message.
 
@@ -85,7 +85,7 @@ Open `Coverage` to see which exclusions applied and whether any location could n
 
 ## The results are hard to read in a small window
 
-At the minimum window size, the setup page shows every section without scrolling. In results, the detail pane hides the group metadata and the double-click hint so the path list keeps about five rows. If the window is still too small for your screen, enlarge it, or use `Copy group paths` and review the CSV in Excel.
+At 980x720, setup needs a small scroll for the advanced toggle. At the 900x560 minimum, setup scrolls through its cards. In results, the detail pane hides the group metadata and the double-click hint; the path list shows several rows at 980x720 and one row at a time at 900x560. If the window is still too small for your screen, enlarge it, or use `Copy group paths` and review the CSV in Excel.
 
 ## What this does not do
 

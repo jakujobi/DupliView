@@ -100,7 +100,7 @@ Check:
 - If the app folder is read-only, choosing another report folder still lets the scan start.
 - The window stays responsive during a scan.
 - The final CSV opens in Excel or a text editor.
-- At the minimum window size, the setup page shows every section without scrolling, the main actions remain reachable, the group columns fit without a horizontal scrollbar, the detail pane hides its metadata and hint rows, and the path list shows about five rows.
+- At 1120x760, the setup and results screens fit without scrolling. At 980x720, setup needs a small scroll for the advanced toggle and results shows several path rows. At 900x560, setup scrolls and the results path list shows one row at a time. In every case, the main actions remain reachable and the group columns fit without a horizontal scrollbar.
 
 ## Safety Check
 

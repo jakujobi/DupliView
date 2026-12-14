@@ -62,7 +62,7 @@ function New-DupliViewSetupView {
     Add-DupliViewRowStyle -Layout $locationsLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $locationsLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $locationsLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
-    [void] $locationsCard.Controls.Add($locationsLayout)
+    [void] $locationsCard.ContentPanel.Controls.Add($locationsLayout)
 
     $locationsHeader = New-Object System.Windows.Forms.FlowLayoutPanel
     $locationsHeader.Dock = 'Fill'
@@ -184,13 +184,15 @@ function New-DupliViewSetupView {
     Add-DupliViewRowStyle -Layout $destinationLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 32
     Add-DupliViewRowStyle -Layout $destinationLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 38
     Add-DupliViewRowStyle -Layout $destinationLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
-    [void] $destinationCard.Controls.Add($destinationLayout)
+    [void] $destinationCard.ContentPanel.Controls.Add($destinationLayout)
 
     $exportFolderTextBox = New-Object System.Windows.Forms.TextBox
     $exportFolderTextBox.Dock = 'Fill'
     $exportFolderTextBox.ReadOnly = $true
     $exportFolderTextBox.Text = $DefaultExportFolder
     $exportFolderTextBox.Font = $script:DupliViewBaseFont
+    $exportFolderTextBox.BackColor = [System.Drawing.SystemColors]::Window
+    $exportFolderTextBox.ForeColor = [System.Drawing.SystemColors]::WindowText
     $exportFolderTextBox.Margin = New-DupliViewPadding 0 0 10 4
     $exportFolderTextBox.AccessibleName = 'Report folder'
     [void] $destinationLayout.Controls.Add($exportFolderTextBox, 0, 0)
@@ -224,7 +226,7 @@ function New-DupliViewSetupView {
     Add-DupliViewColumnStyle -Layout $advancedLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
     Add-DupliViewRowStyle -Layout $advancedLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $advancedLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
-    [void] $advancedCard.Controls.Add($advancedLayout)
+    [void] $advancedCard.ContentPanel.Controls.Add($advancedLayout)
 
     $advancedHeader = New-Object System.Windows.Forms.FlowLayoutPanel
     $advancedHeader.Dock = 'Fill'
@@ -235,8 +237,8 @@ function New-DupliViewSetupView {
     $advancedHeader.Margin = New-DupliViewPadding 0 0 0 4
     [void] $advancedLayout.Controls.Add($advancedHeader, 0, 0)
 
-    $advancedToggleButton = New-DupliViewButton -Text 'Show advanced scan options' -Width 184
-    $advancedSummaryLabel = New-DupliViewTextLabel -Text 'Standard exclusions | Skip empty files | Minimum 0 MB' -Muted
+    $advancedToggleButton = New-DupliViewButton -Text 'Show advanced scan options' -Width 210
+    $advancedSummaryLabel = New-DupliViewTextLabel -Text 'Skips hidden, System, and Office lock files | Skip empty files | Minimum 0 MB' -Muted
     $advancedSummaryLabel.Margin = New-DupliViewPadding 0 8 0 0
     [void] $advancedHeader.Controls.Add($advancedToggleButton)
     [void] $advancedHeader.Controls.Add($advancedSummaryLabel)
@@ -344,9 +346,13 @@ function New-DupliViewSetupView {
     $resetAdvancedButton.Margin = New-DupliViewPadding 0 8 0 0
     [void] $advancedPanel.Controls.Add($resetAdvancedButton, 0, 6)
 
-    $advancedFootnote = New-DupliViewTextLabel -Text 'Standard exclusions keep Windows System files, hidden files, and Office lock files out of the comparison unless you opt in.' -Muted -Wrap -MaxWidth 600
+    $advancedFootnote = New-DupliViewTextLabel -Text 'The defaults keep Windows System files, hidden files, and Office lock files out of the comparison. Use the options above to include them.' -Muted -Wrap -MaxWidth 600
     $advancedFootnote.Margin = New-DupliViewPadding 0 8 0 2
     [void] $advancedPanel.Controls.Add($advancedFootnote, 1, 6)
+
+    foreach ($card in @($locationsCard, $destinationCard, $advancedCard)) {
+        Set-DupliViewSurfaceBackground -Control $card.ContentPanel
+    }
 
     $context = [pscustomobject] @{
         Panel = $panel
