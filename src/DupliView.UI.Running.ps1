@@ -456,9 +456,9 @@ function Set-DupliViewRunningCancelling {
         $Context
     )
 
-    $Context.ProgressLabel.Text = 'Cancelling. Waiting for the current file operation to stop...'
+    $Context.ProgressLabel.Text = 'Stopping. Waiting for the current file operation to finish...'
     $Context.ProgressBar.Style = [System.Windows.Forms.ProgressBarStyle]::Marquee
-    $Context.CurrentLocationLabel.Text = 'Cancellation requested. No report will be written unless the scan had already finished.'
+    $Context.CurrentLocationLabel.Text = 'Stopping the scan. No report will be written for this scan.'
 }
 
 function Set-DupliViewRunningDetailsExpanded {

@@ -79,7 +79,8 @@ C:\Users\Example\Documents\TestDuplicates
 
 Check:
 
-- `Run DupliView.cmd` opens the GUI at the setup screen.
+- `Run DupliView.cmd` opens the GUI at the setup screen without leaving a PowerShell console open.
+- `Run DupliView.bat` opens the GUI with a visible console and pauses after a startup error.
 - `Add folders...` adds a folder and the location shows `Ready`.
 - `Enter path...` accepts a valid existing folder, mapped drive, or UNC path.
 - Entering the same location again with a trailing-slash difference keeps one list entry.
@@ -91,15 +92,15 @@ Check:
 - The three attribute checkboxes default to unchecked. `Reset to defaults` restores them.
 - `Start scan` writes a CSV report.
 - The progress screen shows the four phases and the counts update. `Show technical details` reveals the log.
-- `Cancel scan` stops an active scan and opens a stopped-results screen.
+- `Stop scan` stops an active scan and opens a stopped-results screen.
 - The results screen shows metrics, the `Duplicate groups`, `By location`, and `Coverage` tabs, search, drive filter, and sort.
 - Selecting a group shows every matching path. Selecting a path fills the `Selected path` box.
-- `Copy paths`, `Show folder`, `Open CSV`, and `Copy path` work.
+- `Copy group paths`, `Show folder`, `Open CSV`, `Copy report path`, and `Show report folder` work.
 - `New scan` returns to setup with the previous locations still available.
 - If the app folder is read-only, choosing another report folder still lets the scan start.
 - The window stays responsive during a scan.
 - The final CSV opens in Excel or a text editor.
-- At the minimum window size, the main actions remain reachable, the group columns fit without a horizontal scrollbar, the detail pane hides its metadata and hint rows, and the remaining path-list height limitation is documented.
+- At the minimum window size, the setup page shows every section without scrolling, the main actions remain reachable, the group columns fit without a horizontal scrollbar, the detail pane hides its metadata and hint rows, and the path list shows about five rows.
 
 ## Safety Check
 
@@ -136,6 +137,7 @@ The ZIP should include:
 - `DupliView.ps1`
 - `Run DupliView.cmd`
 - `Run DupliView.bat`
+- `tools/Start-DupliView.ps1`
 - `START HERE.txt`
 - `README.md`
 - `LICENSE`

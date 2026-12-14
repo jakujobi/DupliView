@@ -24,6 +24,7 @@ $requiredFiles = @(
     'DupliView.ps1',
     'Run DupliView.cmd',
     'Run DupliView.bat',
+    'tools\Start-DupliView.ps1',
     'START HERE.txt',
     'README.md',
     'LICENSE',

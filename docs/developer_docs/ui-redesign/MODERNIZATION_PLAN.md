@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 
-Status: synthesized from all five independent reviews. The plan is a proposal; implementation has not started. No merge or release is authorized.
+Status: synthesized from all five independent reviews. The plan is a proposal; the first implementation increment has landed on `ui-ux-redesign`. No merge or release is authorized.
 
 ## Sources
 
@@ -34,11 +34,30 @@ The UI is not yet modern in the Windows 11 sense, and it is not yet trustworthy 
 - **P1**: important for comprehension, task completion, or supportability. Do in the same pass if feasible.
 - **P2**: polish or new scope. Defer until P0 and P1 are verified.
 
+## Implementation status after the first increment
+
+| Package | Status | Result |
+|---|---|---|
+| P0-1 Window fit | Partial | Removed the separate header and raised the compact-detail threshold. At 980x720 and 96 DPI, setup shows every section and results has room for five path rows. No `Screen.WorkingArea` clamp, and the scaled minimum still exceeds a 1366x768 work area at 125 percent. |
+| P0-2 Action names and keys | Done, with one deviation | Report actions are `Show report folder` and `Copy report path`; the detail action is `Copy group paths`. Access keys are unique, footer Tab order is visual, grids use `StandardTab`, dialogs have mnemonics and Accept/Cancel buttons, and Escape no longer closes the main window. Footer `Close` was kept because it is a predictable exit for non-programmers. Setup does not yet map Enter to Start. |
+| P0-3 No-original rule | Done | The statement is in the results metadata, the selected-path placeholder, and the path list's accessible description. The placeholder keeps it visible in compact mode at the minimum size. |
+| P0-4 Header and type hierarchy | Partial | The wordmark, tagline, and boxed badge are gone; each view starts with one page title. Body text is still 9pt, headings are bold rather than semibold, and the reading measure is unchanged. |
+| P0-5 Surface cards | Not started | GroupBox and tab chrome still read as classic WinForms. |
+| P0-6 Command consolidation | Not started | The footer still exposes several peer commands. |
+| P0-7 Results table and empty states | Partial | Human column labels, a rank column, fill-width columns, and horizontal-only gridlines are in. The no-duplicates and one-location empty states are not. |
+| P0-8 Running dashboard | Not started | The progress view still has a large empty lower area. |
+| P0-9 Help structure | Not started | Help is still one multiline text block. |
+| P0-10 Setup feedback | Done | Validation persists, wraps, and has an accessible name and alert role. Drive-picker feedback also persists and announces. |
+| P0-11 Launcher and stop copy | Done | `Run DupliView.cmd` is quiet, `.bat` remains diagnostic, the action is `Stop scan`, and the stopping, stopped, and close-confirmation copy agree. |
+| P0-12 Accessibility evidence | Partial | Keyboard behavior, access keys, accessible names, and alert roles are implemented. Narrator, high contrast, and scaled-DPI checks still need target hardware. |
+
+P1 and P2 work has not started. The increment is a review candidate, not a merge or release recommendation.
+
 ## P0 work packages
 
 ### P0-1 Fit the window to the real work area and decide the supported minimum
 
-Evidence: `src/DupliView.UI.ps1` sets `ClientSize` 1120x760 and `MinimumSize` 980x720 with no `Screen.WorkingArea` clamp. `DESIGN.md` targets 960x680, so design and code already disagree. A headless `Form.Scale` check shows `MinimumSize` grows to about 1221x890 at 125% and 1470x1080 at 150%, so the minimum itself does not fit a 1366x768 or 1920x1080 laptop. The results panel has `AutoScroll=false`, so it has no fallback when content exceeds the window. The footer is a fixed 54px row whose action strip grows with DPI. At minimum size, setup puts scan settings below the fold and the results path list clips its third row.
+Evidence: `src/DupliView.UI.ps1` sets `ClientSize` 1120x760 and `MinimumSize` 980x720 with no `Screen.WorkingArea` clamp. `DESIGN.md` targets 960x680, so design and code already disagree. A headless `Form.Scale` check shows `MinimumSize` grows to about 1221x890 at 125% and 1470x1080 at 150%, so the minimum itself does not fit a 1366x768 or 1920x1080 laptop. The results panel has `AutoScroll=false`, so it has no fallback when content exceeds the window. The footer is a fixed 54px row whose action strip grows with DPI. After the first increment, setup fits at 980x720 at 96 DPI and results has room for five path rows, but the scaled minimum and the missing work-area clamp are still open.
 
 Changes:
 
@@ -180,6 +199,8 @@ Verification: duplicate add, long UNC path, two overlapping roots, invalid manua
 ### P0-11 Quiet the launcher and align cancellation copy
 
 Evidence: `Run DupliView.cmd` and `.bat` run PowerShell synchronously and then `pause`, leaving a console open behind the GUI and after it closes. The cancelled banner says a report may exist while the footer says no report was created. Report-write failure leaves in-memory results that New scan or Close discards without confirmation.
+
+Status: the first increment added the quiet `.cmd` launcher and aligned the stop copy. The report-write-failure confirmation gap is still open.
 
 Changes:
 

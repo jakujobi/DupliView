@@ -1,6 +1,6 @@
 # DupliView screenshots
 
-DupliView uses three main states: choose locations, watch progress, and review results. Screenshots use synthetic test files and a temporary folder.
+DupliView uses three main states: choose locations, watch progress, and review results. The window title carries the product name; each state starts with one page title. Screenshots use synthetic test files and a temporary folder.
 
 ## Setup
 
@@ -22,13 +22,13 @@ The progress screen shows discovery, grouping, content comparison, and report wr
 
 ## Completed scan
 
-A completed scan shows duplicate groups, extra paths, logical extra-copy size, and files compared. The first group is selected so its paths are visible immediately.
+A completed scan shows duplicate groups, extra paths, logical extra-copy size, and files compared. The first group is selected so its paths are visible immediately. Matching paths have identical contents, but names and dates may differ, and no copy is marked as the original.
 
 ![DupliView completed scan](images/dupliview-completed-scan.png)
 
 ## Coverage
 
-Coverage separates intentional exclusions from files that could not be read. An inaccessible subtree is unknown, not zero.
+Coverage separates intentional exclusions from files that could not be read. It reports each scanned location as read or not read and names any unread root. An inaccessible subtree is unknown, not zero.
 
 ![DupliView coverage](images/dupliview-coverage.png)
 

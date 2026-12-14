@@ -1307,7 +1307,7 @@ Describe 'DupliView GUI refresh' {
             'Include hidden files',
             'Include Windows System files',
             'Include Office lock files',
-            'Copy paths'
+            'Copy group paths'
         )
 
         foreach ($text in $requiredText) {
@@ -1461,9 +1461,9 @@ Describe 'DupliView GUI refresh' {
         $snapshotIndex | Should BeLessThan $resetIndex
     }
 
-    It 'offers an in-window cancel action while a scan is running' {
+    It 'offers an in-window stop action while a scan is running' {
         $script:UiSource | Should Match 'cancelScanButton'
-        $script:UiSource | Should Match 'Cancel scan'
+        $script:UiSource | Should Match 'Stop scan'
         $script:UiSource | Should Match 'Request-DupliViewShellCancel'
         $script:UiSource | Should Match '\$cancelScanButton\.Add_Click'
     }
@@ -1485,10 +1485,94 @@ Describe 'DupliView GUI refresh' {
         $view.SelectedPathTextBox.ReadOnly | Should Be $true
         $view.PathsListView.AccessibleName | Should Be 'Matching paths in the selected group'
         $view.PathsListView.Columns.Count | Should Be 2
-        $view.CopyPathsButton.Text.Replace('&', '') | Should Be 'Copy paths'
+        $view.CopyPathsButton.Text.Replace('&', '') | Should Be 'Copy group paths'
         $view.ShowFolderButton.Text.Replace('&', '') | Should Be 'Show folder'
         $view.SortComboBox.Items.Count | Should Be 5
         $view.Tabs.TabPages.Count | Should Be 3
+    }
+
+    It 'lets Tab leave the read-only results grids' {
+        $view = New-DupliViewResultsView
+
+        $view.GroupsGrid.StandardTab | Should Be $true
+        $view.LocationGrid.StandardTab | Should Be $true
+        $view.CoverageGrid.StandardTab | Should Be $true
+    }
+
+    It 'uses distinct report and group action labels with unique access keys' {
+        $view = New-DupliViewResultsView
+        $script:UiSource | Should Match "Text 'Copy &group paths'"
+        $script:UiSource | Should Match "Text 'Show &report folder'"
+        $script:UiSource | Should Match "Text 'Copy report &path'"
+        $script:UiSource | Should Match "Text 'C&lear filters'"
+        $script:UiSource | Should Match "Text '&Stop scan'"
+
+        $buttons = @(
+            $view.CopyPathsButton
+            $view.ShowFolderButton
+            $view.ClearFiltersButton
+            $view.LocationDrillButton
+            $view.BannerActionButton
+        )
+
+        $keys = @(
+            $buttons |
+                ForEach-Object {
+                    if ($_.Text -match '&(.)') { $Matches[1].ToLowerInvariant() }
+                }
+        )
+
+        ($keys | Sort-Object -Unique).Count | Should Be $keys.Count
+    }
+
+    It 'does not close the main window when Escape is pressed' {
+        $script:UiSource | Should Not Match '\$form\.CancelButton'
+    }
+
+    It 'explains that matching files can have different names and no original copy' {
+        $view = New-DupliViewResultsView
+        $view.PathsListView.AccessibleDescription | Should Match 'names and dates may differ'
+        $view.PathsListView.AccessibleDescription | Should Match 'does not choose which copy to keep'
+        $script:UiSource | Should Match 'No copy is the original'
+    }
+
+    It 'summarizes coverage per location and names unread roots' {
+        $scanResult = [pscustomobject] @{
+            RootResults = @(
+                [pscustomobject] @{ Root = 'C:\Data'; Exists = $true; ErrorCount = 0; DiscoveredFileCount = 12; CandidateFileCount = 10 }
+                [pscustomobject] @{ Root = 'D:\Missing'; Exists = $false; ErrorCount = 1; DiscoveredFileCount = 0; CandidateFileCount = 0 }
+            )
+            DiscoveredFileCount = 12
+            CandidateFileCount = 10
+            MatchingSizeFileCount = 4
+            HashedFileCount = 4
+            FailedHashFileCount = 0
+            DuplicateGroupCount = 1
+            ErrorRecords = @()
+            SkippedEmptyFileCount = 0
+            SkippedMinimumSizeFileCount = 0
+            SkippedHiddenAttributeCount = 0
+            SkippedSystemAttributeCount = 0
+            SkippedOfficeLockCount = 0
+            SkippedAdvancedFilterCount = 0
+        }
+
+        $coverage = Get-DupliViewCoverageModel `
+            -ScanResult $scanResult `
+            -ReportPath 'C:\Reports\out.csv' `
+            -ErrorReportPath '' `
+            -RequestedLocations @('C:\Data', 'D:\Missing') `
+            -Settings $null
+
+        $summary = @($coverage.Rows | Where-Object { $_.Item -eq 'Coverage result' })[0]
+        $summary.Value | Should Be '1 of 2 locations read'
+        $summary.Detail | Should Match 'D:\\Missing'
+
+        $locationRows = @($coverage.Rows | Where-Object { $_.Category -eq 'Location' })
+        $locationRows.Count | Should Be 2
+        ($locationRows | Where-Object { $_.Item -eq 'C:\Data' })[0].Value | Should Be 'Read'
+        ($locationRows | Where-Object { $_.Item -eq 'D:\Missing' })[0].Value | Should Be 'Not read'
+        ($coverage.Warnings -join ' ') | Should Match 'Could not read: D:\\Missing'
     }
 
     It 'compacts the results detail pane when the split is short' {

@@ -292,12 +292,12 @@ Use Add drives, Add folders, or Enter path. You can select more than one folder,
 The default is the Reports folder next to DupliView. Use Browse if you want another folder. A new CSV file is created when the scan finishes; existing reports are not overwritten.
 
 3. Start the scan
-The progress screen shows what phase the scan is in and how many files have been observed. You can stop the scan with Cancel scan. Closing the window while a scan is running asks before stopping.
+The progress screen shows what phase the scan is in and how many files have been observed. You can stop the scan with Stop scan. Closing the window while a scan is running asks before stopping.
 
 4. Review the results
-Duplicate groups have two or more paths with identical contents. The first path is not marked as the original. Extra paths and logical extra-copy size are estimates based on paths, not guaranteed recoverable storage.
+Duplicate groups have two or more paths with identical contents. The first path is not marked as the original, and names and dates may differ. DupliView does not choose which copy to keep.
 
-Open a group to see every matching path. Use Copy paths to copy them, or double-click a path to open its folder. Search, the drive filter, and Sort by help you find large groups.
+Open a group to see every matching path. Use Copy group paths to copy them, or double-click a path to open its folder. Search, the drive filter, and Sort by help you find large groups.
 
 5. Check Coverage
 Coverage separates intentional exclusions from files that could not be read. If a location or file could not be read, the result covers only what was readable. Windows does not report the size of an inaccessible folder, so that total is unknown, not zero.

@@ -2,4 +2,4 @@
 setlocal
 cd /d "%~dp0"
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0DupliView.ps1"
-pause
+if errorlevel 1 pause

@@ -46,10 +46,37 @@ Findings:
 Fixes and decisions:
 
 - Set the group grid to fill the available width with weighted columns, removing the horizontal scrollbar.
-- Added compact detail mode below 240 pixels of split height: hide the group metadata and path hint, keep the title, selected-path preview, and path actions.
-- Verified the minimum-size path list now shows three rows, with the third clipped, instead of no rows.
+- Added compact detail mode below 300 pixels of split height: hide the group metadata and path hint, keep the title, selected-path preview, and path actions.
+- Verified the minimum-size path list now has room for five rows and shows all three fixture paths fully, instead of no rows.
 - Kept the remaining minimum-height limitation documented in README, Troubleshooting, and the release checklist.
 - Recorded the network and accessibility gaps as review blockers for release.
+
+## Cycle 3: independent reviews and trust pass
+
+Reviewed: all five independent reports, the source, and a rebuilt package.
+
+Findings:
+
+- The wordmark, tagline, and report-only badge repeated the window title and the page copy, and cost more than 100 pixels on setup.
+- Report and group actions were ambiguously named, and several access keys collided.
+- Escape could close the main window while the user was only dismissing a dropdown.
+- The results screen never stated that no copy is the original.
+- Coverage reported counts but could not name the location that failed.
+- Setup validation could be cleared before the user read it, and the PowerShell launcher left a console open.
+
+Fixes:
+
+- Removed the separate header from every view. Each view now starts with one page title; the read-only guarantee lives in the setup description, running status, results subtitle, and footer.
+- Renamed the footer actions to `Show report folder` and `Copy report path`, and the detail action to `Copy group paths`. Assigned unique access keys and a visual left-to-right Tab order.
+- Removed `CancelButton` from the main window so Escape never closes it. Escape still asks before stopping a running scan.
+- Added the no-original statement to the results metadata and the path list's accessible description.
+- Added per-location coverage rows, an all-locations or partial read verdict, and the names of unread roots.
+- Made the drive picker accept Enter, honor Escape, and fall back to the highlighted drive when no row is checked.
+- Added a quiet launcher, `Run DupliView.cmd`, backed by `tools\Start-DupliView.ps1`. Kept `Run DupliView.bat` as the visible diagnostic path.
+- Raised the compact-detail threshold so the minimum results path list keeps about five rows.
+- Fixed a stale native scroll range that left a horizontal scrollbar under the setup location list after the window was resized.
+
+Result: the setup page shows every section without scrolling at 980x720 at 96 DPI, and the minimum results path list has room for five rows and shows all three fixture paths fully. The UI is clearer and more trustworthy, but it still uses classic WinForms chrome and is not a Fluent or WinUI surface.
 
 ## Remaining risks
 
@@ -57,6 +84,7 @@ Fixes and decisions:
 - Large-share performance is not measured beyond the 2,417-file fixture.
 - The logical extra-copy size is not a promise of recoverable disk space.
 - The user interface has not been tested with the first intended operator.
+- At 125 percent display scaling, the current minimum window is taller than a 1366x768 work area. High-DPI fit and Narrator behavior still need target-hardware checks.
 
 ## Evidence
 

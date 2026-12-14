@@ -75,6 +75,11 @@ function New-DupliViewResultsView {
         $valueLabel.Margin = New-DupliViewPadding 0 0 0 0
     }
 
+    # Duplicate groups are the lead result. Make the supporting measures
+    # quieter so the eye lands on what the scan found.
+    $groupCountValueLabel.Font = New-DupliViewFont -Size 22 -Style ([System.Drawing.FontStyle]::Bold)
+    $comparedValueLabel.Font = New-DupliViewFont -Size 17 -Style ([System.Drawing.FontStyle]::Bold)
+
     $metricDefinitions = @(
         @{ Name = 'Duplicate groups'; Value = $groupCountValueLabel; Definition = 'Groups with two or more files that have identical contents.'; Column = 0 },
         @{ Name = 'Extra paths'; Value = $extraPathsValueLabel; Definition = 'Copies beyond the first path in each group.'; Column = 1 },
@@ -156,7 +161,7 @@ function New-DupliViewResultsView {
     [void] $filtersPanel.Controls.Add($searchTextBox, 1, 0)
     $filtersPanel.SetColumnSpan($searchTextBox, 5)
 
-    $clearFiltersButton = New-DupliViewButton -Text 'Clear &filters' -Width 108
+    $clearFiltersButton = New-DupliViewButton -Text 'C&lear filters' -Width 108
     $clearFiltersButton.Anchor = 'Right'
     $clearFiltersButton.Margin = New-DupliViewPadding 0 0 0 4
     [void] $filtersPanel.Controls.Add($clearFiltersButton, 6, 0)
@@ -222,6 +227,7 @@ function New-DupliViewResultsView {
     $groupsGrid.AllowUserToDeleteRows = $false
     $groupsGrid.AllowUserToResizeRows = $false
     $groupsGrid.ReadOnly = $true
+    $groupsGrid.StandardTab = $true
     $groupsGrid.MultiSelect = $false
     $groupsGrid.SelectionMode = [System.Windows.Forms.DataGridViewSelectionMode]::FullRowSelect
     $groupsGrid.RowHeadersVisible = $false
@@ -231,18 +237,19 @@ function New-DupliViewResultsView {
     $groupsGrid.RowTemplate.Height = 28
     $groupsGrid.BackgroundColor = [System.Drawing.SystemColors]::Window
     $groupsGrid.GridColor = [System.Drawing.SystemColors]::ControlDark
+    $groupsGrid.CellBorderStyle = [System.Windows.Forms.DataGridViewCellBorderStyle]::SingleHorizontal
     $groupsGrid.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
     $groupsGrid.AccessibleName = 'Duplicate groups'
     $groupsGrid.AccessibleDescription = 'Each row is a group of files with identical contents. Select a row to see every path.'
     [void] $splitContainer.Panel1.Controls.Add($groupsGrid)
 
     $groupColumns = @(
-        @{ Name = 'Group'; Header = 'Group'; Weight = 16; Align = 'MiddleLeft' },
-        @{ Name = 'FileName'; Header = 'File name'; Weight = 40; Align = 'MiddleLeft' },
-        @{ Name = 'Size'; Header = 'Size'; Weight = 13; Align = 'MiddleRight' },
+        @{ Name = 'Group'; Header = '#'; Weight = 8; Align = 'MiddleRight' },
+        @{ Name = 'FileName'; Header = 'File name'; Weight = 42; Align = 'MiddleLeft' },
+        @{ Name = 'Size'; Header = 'Size each'; Weight = 13; Align = 'MiddleRight' },
         @{ Name = 'Copies'; Header = 'Copies'; Weight = 11; Align = 'MiddleRight' },
         @{ Name = 'ExtraSize'; Header = 'Extra size'; Weight = 16; Align = 'MiddleRight' },
-        @{ Name = 'Drives'; Header = 'Drives'; Weight = 14; Align = 'MiddleLeft' }
+        @{ Name = 'Drives'; Header = 'Locations'; Weight = 14; Align = 'MiddleLeft' }
     )
 
     foreach ($columnDefinition in $groupColumns) {
@@ -284,8 +291,8 @@ function New-DupliViewResultsView {
     $selectedPathTextBox.Height = 24
     $selectedPathTextBox.Font = $script:DupliViewBaseFont
     $selectedPathTextBox.BackColor = [System.Drawing.SystemColors]::Window
-    $selectedPathTextBox.ForeColor = [System.Drawing.SystemColors]::GrayText
-    $selectedPathTextBox.Text = 'Select a path to see its full location.'
+    $selectedPathTextBox.ForeColor = [System.Drawing.SystemColors]::WindowText
+    $selectedPathTextBox.Text = 'Select a path. No copy is the original.'
     $selectedPathTextBox.AccessibleName = 'Selected path'
     $selectedPathTextBox.Margin = New-DupliViewPadding 0 1 0 3
     [void] $detailPanel.Controls.Add($selectedPathTextBox, 0, 2)
@@ -298,9 +305,9 @@ function New-DupliViewResultsView {
     $pathsListView.HideSelection = $false
     $pathsListView.ShowItemToolTips = $true
     $pathsListView.AccessibleName = 'Matching paths in the selected group'
-    $pathsListView.AccessibleDescription = 'DupliView does not choose which copy to keep. Double-click a path to open its folder.'
+    $pathsListView.AccessibleDescription = 'These paths have identical contents, but names and dates may differ. DupliView does not choose which copy to keep. Double-click a path to open its folder.'
     [void] $pathsListView.Columns.Add('Path', 300)
-    [void] $pathsListView.Columns.Add('Modified', 90)
+    [void] $pathsListView.Columns.Add('Modified', 120)
     $pathsListView.Add_SizeChanged({
         param($sender, $eventArgs)
 
@@ -319,7 +326,7 @@ function New-DupliViewResultsView {
     $pathActionsPanel.Margin = New-DupliViewPadding 0 4 0 0
     [void] $detailPanel.Controls.Add($pathActionsPanel, 0, 4)
 
-    $copyPathsButton = New-DupliViewButton -Text 'Copy &paths' -Width 108
+    $copyPathsButton = New-DupliViewButton -Text 'Copy &group paths' -Width 132
     $showFolderButton = New-DupliViewButton -Text 'Show &folder' -Width 108
     $showFolderButton.Enabled = $false
     [void] $pathActionsPanel.Controls.Add($copyPathsButton)
@@ -378,6 +385,7 @@ function New-DupliViewResultsView {
     $locationGrid.VirtualMode = $true
     $locationGrid.AllowUserToAddRows = $false
     $locationGrid.ReadOnly = $true
+    $locationGrid.StandardTab = $true
     $locationGrid.MultiSelect = $false
     $locationGrid.SelectionMode = [System.Windows.Forms.DataGridViewSelectionMode]::FullRowSelect
     $locationGrid.RowHeadersVisible = $false
@@ -387,6 +395,7 @@ function New-DupliViewResultsView {
     $locationGrid.RowTemplate.Height = 28
     $locationGrid.BackgroundColor = [System.Drawing.SystemColors]::Window
     $locationGrid.GridColor = [System.Drawing.SystemColors]::ControlDark
+    $locationGrid.CellBorderStyle = [System.Windows.Forms.DataGridViewCellBorderStyle]::SingleHorizontal
     $locationGrid.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
     $locationGrid.AccessibleName = 'Locations with matching paths'
     [void] $locationsTabLayout.Controls.Add($locationGrid, 0, 2)
@@ -439,6 +448,7 @@ function New-DupliViewResultsView {
     $coverageGrid.AllowUserToAddRows = $false
     $coverageGrid.AllowUserToDeleteRows = $false
     $coverageGrid.ReadOnly = $true
+    $coverageGrid.StandardTab = $true
     $coverageGrid.RowHeadersVisible = $false
     $coverageGrid.SelectionMode = [System.Windows.Forms.DataGridViewSelectionMode]::FullRowSelect
     $coverageGrid.AutoSizeColumnsMode = [System.Windows.Forms.DataGridViewAutoSizeColumnsMode]::Fill
@@ -447,6 +457,7 @@ function New-DupliViewResultsView {
     $coverageGrid.RowTemplate.Height = 26
     $coverageGrid.BackgroundColor = [System.Drawing.SystemColors]::Window
     $coverageGrid.GridColor = [System.Drawing.SystemColors]::ControlDark
+    $coverageGrid.CellBorderStyle = [System.Windows.Forms.DataGridViewCellBorderStyle]::SingleHorizontal
     $coverageGrid.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
     $coverageGrid.AccessibleName = 'Scan coverage details'
     [void] $coverageLayout.Controls.Add($coverageGrid, 0, 2)
@@ -737,10 +748,10 @@ function Update-DupliViewResultsLayout {
         $split.SplitterDistance = $distance
     }
 
-    # The results area is only about 180 pixels tall at the minimum window
-    # size. The metadata and hint rows would leave the path list with just its
-    # header, so collapse them when space is short.
-    $compact = $split.Height -lt 240
+    # The results area is only about 250 pixels tall at the minimum window
+    # size. The metadata and hint rows would leave the path list with barely
+    # two rows, so collapse them when space is short.
+    $compact = $split.Height -lt 300
     $Context.GroupDetailMetaLabel.Visible = -not $compact
     $Context.PathHintLabel.Visible = -not $compact
 }
@@ -754,7 +765,7 @@ function Set-DupliViewSelectedPathPreview {
     )
 
     if ($null -eq $PathRecord) {
-        $Context.SelectedPathTextBox.Text = 'Select a path to see its full location.'
+        $Context.SelectedPathTextBox.Text = 'Select a path. No copy is the original.'
         $Context.SelectedPathTextBox.ForeColor = [System.Drawing.SystemColors]::GrayText
         return
     }
@@ -810,7 +821,7 @@ function Select-DupliViewGroupAtRow {
     $context = $State.Context
 
     $context.GroupDetailTitleLabel.Text = ('{0}  |  {1}' -f $group.FileName, $group.SizeText)
-    $context.GroupDetailMetaLabel.Text = ('{0} matching paths. {1:N0} extra. Extra-copy estimate: {2}.' -f $group.CopyCount, $group.ExtraPathCount, $group.ExtraBytesText)
+    $context.GroupDetailMetaLabel.Text = ('{0} matching paths. {1:N0} extra. Extra-copy estimate: {2}. Identical contents; names and dates may differ. No copy is the original.' -f $group.CopyCount, $group.ExtraPathCount, $group.ExtraBytesText)
     $context.PathHintLabel.Text = 'Double-click a path to open its folder.'
     Set-DupliViewSelectedPathPreview -Context $context -PathRecord $null
     $context.PathsListView.Items.Clear()
@@ -844,7 +855,7 @@ function Get-DupliViewGroupCellText {
     $group = $State.FilteredGroups[$RowIndex]
 
     switch ($ColumnIndex) {
-        0 { return $group.GroupId }
+        0 { return ('{0:N0}' -f ($RowIndex + 1)) }
         1 { return $group.FileName }
         2 { return $group.SizeText }
         3 { return ('{0:N0}' -f $group.CopyCount) }

@@ -39,7 +39,7 @@ Watch the progress screen to see whether DupliView is discovering files, groupin
 
 `Eligible candidates`, `Contents compared`, `Skipped`, and `Problems` can help explain the final count. Some files may be locked by another program or hidden from your account. If many expected files are skipped, ask IT whether your Windows account has read access to that location.
 
-If you need to stop a long scan, click `Cancel scan`. DupliView stops the active scan and leaves scanned files unchanged. A cancelled scan is not a complete report. Start a new scan later if you need complete results.
+If you need to stop a long scan, click `Stop scan`. DupliView stops the active scan and leaves scanned files unchanged. A stopped scan is not a complete report. Start a new scan later if you need complete results.
 
 After the scan, open the `Coverage` tab. It separates intentional exclusions from files or folders that could not be read. If a folder could not be read, the report covers only what was readable.
 

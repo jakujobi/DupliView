@@ -6,7 +6,7 @@ DupliView is report-only. It reads selected folders and writes CSV reports. It d
 
 ## The window opens and then closes
 
-If DupliView opens for a moment and disappears, check the launcher window. `Run DupliView.cmd` and `Run DupliView.bat` both pause after PowerShell exits so you can read the message.
+If DupliView opens for a moment and disappears, run `Run DupliView.bat`. That launcher keeps the console visible and pauses after PowerShell exits so you can read the message. `Run DupliView.cmd` hides the console, so it does not show startup errors.
 
 Common causes:
 
@@ -65,7 +65,7 @@ Check:
 
 For a first test, scan a small folder before scanning a full shared drive.
 
-If you need to stop waiting, click `Cancel scan`. DupliView stops the active scan and opens a stopped-results screen. A cancelled scan is not a complete report. Start a new scan later if you still need the results.
+If you need to stop waiting, click `Stop scan`. DupliView stops the active scan and opens a stopped-results screen. A stopped scan is not a complete report. Start a new scan later if you still need the results.
 
 ## The CSV is empty
 
@@ -85,7 +85,7 @@ Open `Coverage` to see which exclusions applied and whether any location could n
 
 ## The results are hard to read in a small window
 
-At the minimum window size, the results detail pane hides the group metadata and the double-click hint so the path list keeps some height. The path list is still short. Enlarge the window, or use `Copy paths` and review the CSV in Excel.
+At the minimum window size, the setup page shows every section without scrolling. In results, the detail pane hides the group metadata and the double-click hint so the path list keeps about five rows. If the window is still too small for your screen, enlarge it, or use `Copy group paths` and review the CSV in Excel.
 
 ## What this does not do
 

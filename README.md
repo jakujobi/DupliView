@@ -41,12 +41,12 @@ The results screen can open Explorer at a selected file or report folder. Those 
 - Keeps one scan-location entry when the same folder is added again with different trailing slashes.
 - Warns when one selected folder is inside another.
 - Collapsed advanced scan options with a plain-language summary.
-- Real scan phases, observed counts, elapsed time, and an in-window Cancel scan action.
+- Real scan phases, observed counts, elapsed time, and an in-window Stop scan action.
 - Technical details stay behind an expander instead of competing with setup.
 - Results show duplicate groups, extra paths, logical extra-copy size, and files compared.
 - Search, drive filter, and sort across the duplicate groups.
 - Selected group shows every matching path and a full-path preview.
-- Copy paths for the selected group, or reveal a selected file in Explorer.
+- Copy group paths for the selected group, or reveal a selected file in Explorer.
 - By-location summaries and a Coverage tab that separates intentional exclusions, unreadable items, and unknown inaccessible folder sizes.
 - Built-in help with the report-only and privacy reminders.
 - Finds exact duplicates by size plus SHA-256 hash.
@@ -93,10 +93,10 @@ Places to watch:
 1. Download or clone the repository.
 2. Open the DupliView folder.
 3. For release ZIPs, read `START HERE.txt`.
-4. Double-click `Run DupliView.cmd`.
-5. If needed, use `Run DupliView.bat` instead.
+4. Double-click `Run DupliView.cmd`. It starts the window without leaving a PowerShell console open.
+5. If the window does not open, run `Run DupliView.bat` instead. That launcher keeps the console visible and pauses after any error.
 
-The launchers run:
+`Run DupliView.cmd` starts a hidden PowerShell host that runs `tools\Start-DupliView.ps1`. `Run DupliView.bat` is the visible diagnostic launcher. Both run:
 
 ```cmd
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0DupliView.ps1"
@@ -112,11 +112,11 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0DupliView.ps1
 4. Optionally open `Show advanced scan options` to change hidden, System, Office lock, empty-file, minimum-size, or error-CSV behavior.
 5. Click `Start scan`.
 6. Watch the progress screen. Discovery, size grouping, content comparison, and report writing are shown separately.
-7. Use `Cancel scan` if you need to stop. Closing the window during a scan also asks before stopping.
+7. Use `Stop scan` if you need to stop. Closing the window during a scan also asks before stopping.
 8. Review the duplicate groups. Select a group to see every matching path and a full-path preview.
 9. Use the search box, drive filter, and sort list to find large groups.
 10. Open `By location` or `Coverage` for scope and error details.
-11. Use `Copy paths`, `Show folder`, `Open CSV`, or `Copy path` as needed.
+11. Use `Copy group paths`, `Show folder`, `Open CSV`, `Copy report path`, or `Show report folder` as needed.
 
 ## Scan Options
 

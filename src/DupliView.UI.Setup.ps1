@@ -91,15 +91,34 @@ function New-DupliViewSetupView {
     $locationsListView.ShowItemToolTips = $true
     $locationsListView.HeaderStyle = [System.Windows.Forms.ColumnHeaderStyle]::Nonclickable
     $locationsListView.Margin = New-DupliViewPadding 0 0 0 4
+    $locationsListView.AccessibleName = 'Selected scan locations'
+    $locationsListView.AccessibleDescription = 'Select a location to remove. Use Add drives, Add folders, or Enter path to add another location.'
     [void] $locationsListView.Columns.Add('Location', 560)
     [void] $locationsListView.Columns.Add('Type', 135)
     [void] $locationsListView.Columns.Add('Status', 120)
+    $script:DupliViewLocationResizeGuard = $false
     $resizeLocationColumns = {
         param($sender, $eventArgs)
 
-        $availableWidth = $sender.ClientSize.Width - $sender.Columns[1].Width - $sender.Columns[2].Width - 12
-        if ($availableWidth -gt 300) {
-            $sender.Columns[0].Width = $availableWidth
+        # Changing Scrollable recalculates the native scrollbar range, but it
+        # also raises ClientSizeChanged. Do not let that re-enter this handler.
+        if ($script:DupliViewLocationResizeGuard) { return }
+        $script:DupliViewLocationResizeGuard = $true
+        try {
+            $availableWidth = $sender.ClientSize.Width - $sender.Columns[1].Width - $sender.Columns[2].Width - 24
+            if ($availableWidth -gt 300) {
+                $sender.Columns[0].Width = $availableWidth
+            }
+
+            # The native ListView can keep its old scroll range after the
+            # window shrinks, leaving a horizontal bar over content that now
+            # fits. Toggling Scrollable forces the range to be recalculated.
+            $wasScrollable = $sender.Scrollable
+            $sender.Scrollable = $false
+            $sender.Scrollable = $wasScrollable
+        }
+        finally {
+            $script:DupliViewLocationResizeGuard = $false
         }
     }
     $locationsListView.Add_SizeChanged($resizeLocationColumns)
@@ -128,6 +147,8 @@ function New-DupliViewSetupView {
 
     $overlapLabel = New-DupliViewInfoBanner -Text '' -Warning
     $overlapLabel.Visible = $false
+    $overlapLabel.Height = 54
+    $overlapLabel.MinimumSize = New-DupliViewSize 0 54
     $overlapLabel.Margin = New-DupliViewPadding 0 4 0 0
     [void] $locationsLayout.Controls.Add($overlapLabel, 0, 3)
 
@@ -135,12 +156,14 @@ function New-DupliViewSetupView {
     $validationLabel.Text = ''
     $validationLabel.Dock = 'Fill'
     $validationLabel.AutoSize = $false
-    $validationLabel.Height = 36
-    $validationLabel.MinimumSize = New-DupliViewSize 0 36
+    $validationLabel.Height = 52
+    $validationLabel.MinimumSize = New-DupliViewSize 0 52
     $validationLabel.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
     $validationLabel.Font = New-DupliViewFont -Size $script:DupliViewBaseFont.Size -Style ([System.Drawing.FontStyle]::Bold)
     $validationLabel.ForeColor = [System.Drawing.SystemColors]::WindowText
     $validationLabel.Visible = $false
+    $validationLabel.AccessibleName = 'Setup validation message'
+    $validationLabel.AccessibleRole = [System.Windows.Forms.AccessibleRole]::Alert
     $validationLabel.Margin = New-DupliViewPadding 0 4 0 0
     [void] $locationsLayout.Controls.Add($validationLabel, 0, 4)
 
@@ -695,6 +718,8 @@ function Show-DupliViewDrivePickerDialog {
     $driveList.HideSelection = $false
     $driveList.ShowItemToolTips = $true
     $driveList.Margin = New-DupliViewPadding 0 0 0 8
+    $driveList.AccessibleName = 'Available drives'
+    $driveList.AccessibleDescription = 'Check the drives to include, then choose Add selected. A highlighted drive can also be added. Network drives show Not checked until they are added.'
     [void] $driveList.Columns.Add('Drive', 70)
     [void] $driveList.Columns.Add('Label', 230)
     [void] $driveList.Columns.Add('Type', 150)
@@ -703,6 +728,8 @@ function Show-DupliViewDrivePickerDialog {
 
     $messageLabel = New-DupliViewTextLabel -Text '' -Muted
     $messageLabel.Visible = $false
+    $messageLabel.AccessibleName = 'Drive selection message'
+    $messageLabel.AccessibleRole = [System.Windows.Forms.AccessibleRole]::Alert
     [void] $layout.Controls.Add($messageLabel, 0, 3)
 
     $buttonPanel = New-Object System.Windows.Forms.FlowLayoutPanel
@@ -711,15 +738,21 @@ function Show-DupliViewDrivePickerDialog {
     $buttonPanel.WrapContents = $false
     [void] $layout.Controls.Add($buttonPanel, 0, 4)
 
-    $cancelButton = New-DupliViewButton -Text 'Cancel' -Width 88
+    $cancelButton = New-DupliViewButton -Text '&Cancel' -Width 88
     $cancelButton.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
+    $cancelButton.TabIndex = 2
     [void] $buttonPanel.Controls.Add($cancelButton)
 
-    $addSelectedButton = New-DupliViewButton -Text 'Add selected' -Width 120 -Primary
+    $addSelectedButton = New-DupliViewButton -Text '&Add selected' -Width 120 -Primary
+    $addSelectedButton.TabIndex = 1
     [void] $buttonPanel.Controls.Add($addSelectedButton)
 
-    $refreshButton = New-DupliViewButton -Text 'Refresh list' -Width 104
+    $refreshButton = New-DupliViewButton -Text '&Refresh list' -Width 104
+    $refreshButton.TabIndex = 0
     [void] $buttonPanel.Controls.Add($refreshButton)
+
+    $dialog.AcceptButton = $addSelectedButton
+    $dialog.CancelButton = $cancelButton
 
     $script:DupliViewDrivePickerState = [pscustomobject] @{
         Dialog = $dialog
@@ -765,8 +798,15 @@ function Show-DupliViewDrivePickerDialog {
                 ForEach-Object { [string] $_.Tag.Path }
         )
 
+        if ($selectedPaths.Count -eq 0 -and $state.DriveList.SelectedItems.Count -gt 0) {
+            $selectedPaths = @(
+                $state.DriveList.SelectedItems |
+                    ForEach-Object { [string] $_.Tag.Path }
+            )
+        }
+
         if ($selectedPaths.Count -eq 0) {
-            $state.MessageLabel.Text = 'Select at least one drive.'
+            $state.MessageLabel.Text = 'Check or highlight at least one drive.'
             $state.MessageLabel.Visible = $true
             return
         }

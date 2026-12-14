@@ -75,3 +75,43 @@ The minimum-size path list shows three rows with the third clipped, and setup st
 - `6db258d docs: record compact results layout verification`
 - `a96543b docs: update backlog test count`
 - Pushed to `origin/ui-ux-redesign`. Not merged and not released.
+
+## 2026-12-13: trust, accessibility, and minimum-layout pass
+
+**Context**
+
+Five independent reviews were complete and synthesized into `MODERNIZATION_PLAN.md`. The user asked for more modern UI and more review, so this pass implemented the highest-severity trust and accessibility findings before returning to visual polish.
+
+**Changes**
+
+- Removed the separate wordmark, tagline, and boxed report-only badge from every view. Each view now starts with one page title; the read-only guarantee lives in the page copy, running status, results subtitle, and footer.
+- Renamed the footer actions to `Show report folder` and `Copy report path`, and the detail action to `Copy group paths`. Assigned unique access keys and a visual left-to-right footer Tab order.
+- Removed `Form.CancelButton` from the main window so Escape never closes it. Escape still asks before stopping a running scan.
+- Set `StandardTab` on all three results grids so Tab leaves read-only cells.
+- Added the no-original statement to the results metadata, the selected-path placeholder, and the path list's accessible description.
+- Added per-location coverage rows, an all-locations or partial read verdict, and unread root names.
+- Gave the drive picker mnemonics, Accept and Cancel buttons, and a highlighted-row fallback. Setup validation now persists, wraps, and exposes an accessible alert name and role.
+- Added `Run DupliView.cmd` as a quiet launcher backed by `tools\Start-DupliView.ps1`; kept `Run DupliView.bat` as the visible diagnostic path.
+- Changed the action to `Stop scan` and aligned the stopping, stopped-results, and close-confirmation copy.
+- Raised the compact-detail threshold to 300 pixels and fixed a stale native scrollbar under the setup location list.
+
+**Verification**
+
+- Pester 4.10.1: 84 passed, 0 failed, 0 skipped.
+- Portable package `ui-test.23`: 39 files. The package was built, staged at the harness path, and exercised through the full synthetic desktop flow.
+- At 980x720 and 96 DPI, the setup page shows locations, report folder, scan settings, and the advanced toggle without scrolling. The results path list measures 153 pixels, has room for five rows, and shows all three fixture paths fully. The no-original statement remains visible through the selected-path placeholder.
+- The quiet launcher was checked separately: `Run DupliView.cmd` starts a PowerShell process whose main window title is `DupliView`, with no persistent console, and closes cleanly.
+- Updated README, START HERE, guides, release checklist, test report, design review, modernization plan, handoff, backlog, changelog, screenshots, and this journal.
+
+**Known limits**
+
+- The chrome is still classic WinForms: GroupBox cards, tab borders, and dense grids remain. It is clearer and more trustworthy, not a Fluent or WinUI surface.
+- Body text is still 9pt, and the full type hierarchy and page-title redesign from the plan are not done.
+- The window has no `Screen.WorkingArea` clamp. At 125 percent scaling, the minimum window is taller than a 1366x768 work area. Narrator, high contrast, and scaled-DPI behavior are unverified.
+- Help is still one multiline text block, and the running view still has a large empty lower area.
+- Report-write failure still leaves in-memory results that New scan or Close can discard without confirmation.
+- No user testing with office staff was performed.
+
+**Commits and push**
+
+- Pending. This entry will be updated with the commit identifiers after the branch is pushed.

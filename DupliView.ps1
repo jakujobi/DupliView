@@ -47,6 +47,11 @@ if ([System.Threading.Thread]::CurrentThread.GetApartmentState() -ne [System.Thr
     throw 'DupliView must run in a single-threaded apartment. Start it with "Run DupliView.cmd".'
 }
 
+# Use the current Windows visual style for native controls. This must run
+# before any form or control is created.
+Add-Type -AssemblyName System.Windows.Forms
+[System.Windows.Forms.Application]::EnableVisualStyles()
+
 $ScriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $CoreScript = Join-Path $ScriptRoot 'src\DupliView.Core.ps1'
 if (-not (Test-Path -LiteralPath $CoreScript -PathType Leaf)) {

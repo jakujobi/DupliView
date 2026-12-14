@@ -1,4 +1,4 @@
-﻿# DupliView window shell: header, state switching, worker lifecycle, actions,
+﻿# DupliView window shell: state switching, worker lifecycle, actions,
 # and the only place where WinForms event handlers are connected.
 
 function Show-DupliViewMainWindow {
@@ -17,53 +17,20 @@ function Show-DupliViewMainWindow {
     $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
     $form.AutoScaleDimensions = New-DupliViewSize 96 96
     $form.AccessibleName = 'DupliView duplicate file finder'
-    $form.KeyPreview = $false
 
     $mainLayout = New-Object System.Windows.Forms.TableLayoutPanel
     $mainLayout.Dock = 'Fill'
     $mainLayout.ColumnCount = 1
-    $mainLayout.RowCount = 3
+    $mainLayout.RowCount = 2
     $mainLayout.Padding = New-DupliViewPadding 18 12 18 12
     Add-DupliViewColumnStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
-    Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Percent) -Height 100
     Add-DupliViewRowStyle -Layout $mainLayout -SizeType ([System.Windows.Forms.SizeType]::Absolute) -Height 54
     [void] $form.Controls.Add($mainLayout)
 
-    $header = New-Object System.Windows.Forms.TableLayoutPanel
-    $header.Dock = 'Fill'
-    $header.AutoSize = $true
-    $header.AutoSizeMode = [System.Windows.Forms.AutoSizeMode]::GrowAndShrink
-    $header.ColumnCount = 2
-    $header.RowCount = 2
-    Add-DupliViewColumnStyle -Layout $header -SizeType ([System.Windows.Forms.SizeType]::Percent) -Width 100
-    Add-DupliViewColumnStyle -Layout $header -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
-    Add-DupliViewRowStyle -Layout $header -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
-    Add-DupliViewRowStyle -Layout $header -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
-    $header.Margin = New-DupliViewPadding 0 0 0 10
-    [void] $mainLayout.Controls.Add($header, 0, 0)
-
-    $titleLabel = New-DupliViewHeadingLabel -Text 'DupliView' -Size 20
-    [void] $header.Controls.Add($titleLabel, 0, 0)
-
-    $safetyBadge = New-DupliViewInfoBanner -Text 'Report-only. Existing files are not changed.'
-    $safetyBadge.AutoSize = $true
-    $safetyBadge.Dock = 'None'
-    $safetyBadge.Height = 28
-    $safetyBadge.MinimumSize = New-DupliViewSize 300 28
-    $safetyBadge.Padding = New-DupliViewPadding 10 3 10 3
-    $safetyBadge.Anchor = 'Right'
-    $safetyBadge.Margin = New-DupliViewPadding 12 4 0 0
-    [void] $header.Controls.Add($safetyBadge, 1, 0)
-
-    $taglineLabel = New-DupliViewTextLabel -Text 'Find duplicate files across folders and drives, then review the matching paths.' -Muted
-    $taglineLabel.Margin = New-DupliViewPadding 0 2 0 0
-    [void] $header.Controls.Add($taglineLabel, 0, 1)
-    $header.SetColumnSpan($taglineLabel, 2)
-
     $contentHost = New-Object System.Windows.Forms.Panel
     $contentHost.Dock = 'Fill'
-    [void] $mainLayout.Controls.Add($contentHost, 0, 1)
+    [void] $mainLayout.Controls.Add($contentHost, 0, 0)
 
     $footer = New-Object System.Windows.Forms.TableLayoutPanel
     $footer.Dock = 'Fill'
@@ -73,7 +40,7 @@ function Show-DupliViewMainWindow {
     Add-DupliViewColumnStyle -Layout $footer -SizeType ([System.Windows.Forms.SizeType]::AutoSize)
     Add-DupliViewRowStyle -Layout $footer -SizeType ([System.Windows.Forms.SizeType]::Percent) -Height 100
     $footer.Margin = New-DupliViewPadding 0 8 0 0
-    [void] $mainLayout.Controls.Add($footer, 0, 2)
+    [void] $mainLayout.Controls.Add($footer, 0, 1)
 
     $footerStatusLabel = New-Object System.Windows.Forms.Label
     $footerStatusLabel.Text = 'Start stays disabled until a location is selected and the report folder is writable.'
@@ -93,21 +60,33 @@ function Show-DupliViewMainWindow {
 
     $startScanButton = New-DupliViewButton -Text '&Start scan' -Width 124 -Primary
     $closeButton = New-DupliViewButton -Text 'Cl&ose' -Width 86
-    $cancelScanButton = New-DupliViewButton -Text '&Cancel scan' -Width 120
+    $cancelScanButton = New-DupliViewButton -Text '&Stop scan' -Width 120
     $openCsvButton = New-DupliViewButton -Text '&Open CSV' -Width 104 -Primary
-    $showReportFolderButton = New-DupliViewButton -Text 'Show &folder' -Width 104
-    $copyReportPathButton = New-DupliViewButton -Text 'Copy &path' -Width 96
+    $showReportFolderButton = New-DupliViewButton -Text 'Show &report folder' -Width 136
+    $copyReportPathButton = New-DupliViewButton -Text 'Copy report &path' -Width 124
     $newScanButton = New-DupliViewButton -Text '&New scan' -Width 100
     $helpButton = New-DupliViewButton -Text '&Help' -Width 72
+
+    # The footer flows right-to-left. Assign tab indexes in visual
+    # left-to-right order so keyboard order matches what the user sees.
+    $helpButton.TabIndex = 0
+    $closeButton.TabIndex = 1
+    $startScanButton.TabIndex = 2
+    $cancelScanButton.TabIndex = 3
+    $copyReportPathButton.TabIndex = 4
+    $showReportFolderButton.TabIndex = 5
+    $newScanButton.TabIndex = 6
+    $openCsvButton.TabIndex = 7
 
     foreach ($button in @($openCsvButton, $newScanButton, $showReportFolderButton, $copyReportPathButton, $cancelScanButton, $startScanButton, $closeButton, $helpButton)) {
         $button.Margin = New-DupliViewPadding 8 8 0 8
         [void] $footerActions.Controls.Add($button)
     }
 
-    # Escape uses the same close confirmation path as the title bar, so it
-    # never silently cancels an active scan.
-    $form.CancelButton = $closeButton
+    # Escape is handled by dialogs and by the running-scan confirmation.
+    # The main window must not close on Escape: users press it to dismiss
+    # dropdowns and edits, and losing setup or results would be surprising.
+    $form.KeyPreview = $false
 
     $defaults = $Configuration.Defaults
     if (-not $defaults) {
@@ -650,7 +629,7 @@ function Show-DupliViewMainWindow {
 
         $choice = [System.Windows.Forms.MessageBox]::Show(
             $shell.Form,
-            'A scan is running. Cancel it and close DupliView?',
+            'A scan is running. Stop it and close DupliView?',
             'DupliView',
             [System.Windows.Forms.MessageBoxButtons]::YesNo,
             [System.Windows.Forms.MessageBoxIcon]::Question,
@@ -697,6 +676,9 @@ function Set-DupliViewShellView {
     $shell.Running.Panel.Visible = ($View -eq 'Running')
     $shell.Results.Panel.Visible = ($View -eq 'Results')
 
+    # The window title already names the product. Each view carries its own
+    # page heading, so the shell has no separate wordmark or tagline.
+
     $shell.StartScanButton.Visible = ($View -eq 'Setup')
     $shell.CloseButton.Visible = $true
     $shell.CancelScanButton.Visible = ($View -eq 'Running')
@@ -711,7 +693,7 @@ function Set-DupliViewShellView {
         }
         'Running' {
             $shell.CancelScanButton.Enabled = $true
-            Set-DupliViewShellStatus -Text 'A scan is running. Closing the window asks before stopping it.'
+            Set-DupliViewShellStatus -Text 'A scan is running. Files are only read. Closing the window asks before stopping it.'
         }
         'Results' {
             $state = $script:DupliViewResultsState
@@ -721,10 +703,10 @@ function Set-DupliViewShellView {
             $shell.CopyReportPathButton.Enabled = $hasReport
 
             if ($hasReport) {
-                Set-DupliViewShellStatus -Text 'Report ready. Report paths may include staff names; share only with authorized people.'
+                Set-DupliViewShellStatus -Text 'Report ready. Share report paths only with authorized people.'
             }
             else {
-                Set-DupliViewShellStatus -Text 'No report was created for this run.'
+                Set-DupliViewShellStatus -Text 'No report was created. Files were not changed.'
             }
         }
     }
@@ -773,20 +755,25 @@ function Update-DupliViewShellStartState {
     $snapshot = Get-DupliViewSetupSnapshot -Context $shell.Setup
     $shell.StartEnabled = [bool] $snapshot.Validation.CanStart
     $shell.StartScanButton.Enabled = $shell.StartEnabled
+    $startReason = ''
 
     if ($snapshot.Locations.Count -eq 0) {
         Set-DupliViewSetupValidation -Context $shell.Setup -Message ''
         Set-DupliViewShellStatus -Text 'Start stays disabled until a location is selected and the report folder is writable.'
+        $startReason = 'Select at least one location and choose a writable report folder.'
     }
     elseif (-not $snapshot.Validation.CanStart) {
         Set-DupliViewSetupValidation -Context $shell.Setup -Message $snapshot.Validation.Errors[0]
-        Set-DupliViewShellStatus -Text 'Start is disabled. Fix the highlighted problem, then try again.'
+        Set-DupliViewShellStatus -Text 'Start is disabled. Fix the problem shown above, then try again.'
+        $startReason = [string] $snapshot.Validation.Errors[0]
     }
     else {
         Set-DupliViewSetupValidation -Context $shell.Setup -Message ''
         $locationWord = if ($snapshot.Locations.Count -eq 1) { 'location' } else { 'locations' }
         Set-DupliViewShellStatus -Text ('Ready to scan {0:N0} {1}. Existing files are never changed.' -f $snapshot.Locations.Count, $locationWord)
     }
+
+    $shell.StartScanButton.AccessibleDescription = $startReason
 }
 
 function Add-DupliViewShellSetupLocation {
@@ -799,6 +786,11 @@ function Add-DupliViewShellSetupLocation {
 
     try {
         $addResult = Add-DupliViewSetupLocation -Context $shell.Setup -Path $Path
+
+        # Refresh generic validation first so a user-triggered message set
+        # below is not cleared by the state refresh.
+        Update-DupliViewShellStartState
+
         if ($addResult.Added) {
             Set-DupliViewSetupValidation -Context $shell.Setup -Message ''
         }
@@ -807,15 +799,12 @@ function Add-DupliViewShellSetupLocation {
             $shell.Setup.ValidationLabel.Visible = $true
             $shell.Setup.Content.PerformLayout()
         }
-
-        Update-DupliViewShellStartState
     }
     catch {
-        Set-DupliViewSetupValidation -Context $shell.Setup -Message ''
-        $shell.Setup.ValidationLabel.Text = ('That location could not be added: {0}' -f $_.Exception.Message)
+        Update-DupliViewShellStartState
+        $shell.Setup.ValidationLabel.Text = ('That location could not be added: {0} Check that the drive or folder is available, then try again.' -f $_.Exception.Message)
         $shell.Setup.ValidationLabel.Visible = $true
         $shell.Setup.Content.PerformLayout()
-        Update-DupliViewShellStartState
     }
 }
 
@@ -891,7 +880,7 @@ function Request-DupliViewShellCancel {
 
     $shell.CancelRequested = $true
     $shell.CancelScanButton.Enabled = $false
-    $shell.CancelScanButton.Text = 'Cancelling...'
+    $shell.CancelScanButton.Text = 'Stopping...'
     Set-DupliViewRunningCancelling -Context $shell.Running
     Set-DupliViewShellStatus -Text 'Stopping the scan. Waiting for the current file operation to stop...'
 
@@ -992,7 +981,7 @@ function Show-DupliViewShellSuccessResults {
     }
 
     $locationWord = if ($shell.RequestedLocations.Count -eq 1) { 'location' } else { 'locations' }
-    $subtitle = ('{0:N0} {1} | {2:N0} files compared | Finished in {3} | {4:g}' -f `
+    $subtitle = ('{0:N0} {1} | {2:N0} files compared | Finished in {3} | {4:g} | Files unchanged' -f `
         $shell.RequestedLocations.Count, `
         $locationWord, `
         [int64] $scanResult.ReadableFileCount, `
@@ -1061,7 +1050,7 @@ function Show-DupliViewShellCancelledResults {
     $outcome = Get-DupliViewResultOutcome -Succeeded $false -Cancelled $true
     $locationWord = if ($shell.RequestedLocations.Count -eq 1) { 'location' } else { 'locations' }
     $subtitle = ('{0:N0} selected {1} | Stopped after {2}' -f $shell.RequestedLocations.Count, $locationWord, (Format-DupliViewElapsed -Elapsed $elapsed))
-    $bannerText = 'The scan was stopped on request. No complete report was confirmed by this run. Check the report folder if you are unsure.'
+    $bannerText = 'The scan was stopped on request. No report was created for this run.'
 
     $script:DupliViewResultsState = Set-DupliViewResultsData `
         -Context $shell.Results `

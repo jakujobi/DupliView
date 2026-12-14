@@ -600,6 +600,58 @@ function Get-DupliViewCoverageModel {
         $unavailableRootCount = 0
     }
 
+    $unavailableRoots = New-Object System.Collections.ArrayList
+    foreach ($requestedRoot in $requestedRoots) {
+        $matchingRoot = @(
+            $rootResults |
+                Where-Object { [string]::Equals([string] $_.Root, [string] $requestedRoot, [System.StringComparison]::OrdinalIgnoreCase) }
+        )
+
+        if ($matchingRoot.Count -eq 0 -or -not $matchingRoot[0].Exists) {
+            [void] $unavailableRoots.Add([string] $requestedRoot)
+        }
+    }
+
+    $coverageVerdict = if (-not $ScanResult) {
+        'Not available'
+    }
+    elseif ($unavailableRoots.Count -eq 0) {
+        'All locations read'
+    }
+    else {
+        ('{0:N0} of {1:N0} locations read' -f ($requestedRoots.Count - $unavailableRoots.Count), $requestedRoots.Count)
+    }
+    $coverageDetail = if (-not $ScanResult) {
+        'Coverage is recorded after a scan finishes.'
+    }
+    elseif ($unavailableRoots.Count -eq 0) {
+        'Every requested location was available when the scan started.'
+    }
+    else {
+        ('Not read: {0}' -f ($unavailableRoots -join '; '))
+    }
+    [void] $rows.Add([pscustomobject] @{ Category = 'Summary'; Item = 'Coverage result'; Value = $coverageVerdict; Detail = $coverageDetail })
+
+    foreach ($requestedRoot in $requestedRoots) {
+        $matchingRoot = @(
+            $rootResults |
+                Where-Object { [string]::Equals([string] $_.Root, [string] $requestedRoot, [System.StringComparison]::OrdinalIgnoreCase) }
+        )
+        $wasRead = ($matchingRoot.Count -gt 0 -and $matchingRoot[0].Exists)
+        $rootValue = if (-not $ScanResult) { 'Not available' } elseif ($wasRead) { 'Read' } else { 'Not read' }
+        $rootDetail = if (-not $ScanResult) {
+            'This location will be checked when a scan runs.'
+        }
+        elseif ($wasRead) {
+            ('{0:N0} file(s) discovered in this location.' -f $matchingRoot[0].DiscoveredFileCount)
+        }
+        else {
+            'Windows could not reach this location when the scan started.'
+        }
+
+        [void] $rows.Add([pscustomobject] @{ Category = 'Location'; Item = [string] $requestedRoot; Value = $rootValue; Detail = $rootDetail })
+    }
+
     [void] $rows.Add([pscustomobject] @{ Category = 'Scope'; Item = 'Requested locations'; Value = ('{0:N0}' -f $requestedRoots.Count); Detail = ($requestedRoots -join '; ') })
     $settingsSummary = if ($Settings) { Get-DupliViewAdvancedSummary -Settings $Settings } else { 'Not available for this run.' }
     [void] $rows.Add([pscustomobject] @{ Category = 'Scope'; Item = 'Scan settings'; Value = $(if ($Settings) { 'Recorded' } else { 'Not available' }); Detail = $settingsSummary })
@@ -651,7 +703,8 @@ function Get-DupliViewCoverageModel {
     [void] $rows.Add([pscustomobject] @{ Category = 'Report'; Item = 'Error report'; Value = $(if ($ErrorReportPath) { 'Saved' } else { 'Not created' }); Detail = [string] $ErrorReportPath })
 
     if ($unavailableRootCount -gt 0) {
-        [void] $warnings.Add(('{0:N0} selected location(s) were unavailable.' -f $unavailableRootCount))
+        $namedRoots = if ($unavailableRoots.Count -gt 0) { $unavailableRoots -join '; ' } else { 'the requested location(s)' }
+        [void] $warnings.Add(('Could not read: {0}' -f $namedRoots))
     }
 
     if ($errorRecords.Count -gt 0) {

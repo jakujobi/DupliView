@@ -1,6 +1,6 @@
 # Backlog status
 
-Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 79-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
+Stable IDs from `06_Original_Design_Backlog.md`. Status is updated as implementation proceeds. "Baseline" means existing behavior is verified by the 74-test baseline. "Done" means implemented on `ui-ux-redesign` and covered by the 84-test suite, source inspection, or desktop evidence. "Partial" means the main behavior exists but a named evidence gap remains. "Deferred" means intentionally out of scope for this review candidate.
 
 Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`. It is not merged and not released.
 
@@ -19,14 +19,14 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-011 | P1 | Done | Attribute options have independent plain-language descriptions. |
 | DV-012 | P1 | Done | Report folder is validated, the default is created lazily, the path is visible and copyable, and existing reports are not overwritten. |
 | DV-013 | P1 | Done | Four real phases, observed counts, elapsed time, and honest "not calculated yet" states. |
-| DV-014 | P1 | Done | Cancel scan, cancelling state, close confirmation, and stopped-results outcome. |
+| DV-014 | P1 | Done | Stop scan, stopping state, close confirmation, and stopped-results outcome. |
 | DV-015 | P1 | Done | Technical log is behind `Show technical details` on the progress screen. |
 | DV-016 | P1 | Done | Duplicate groups, extra paths, logical extra-copy size, and files compared. |
 | DV-017 | P1 | Done | Open CSV, show report folder, and copy report path are explicit output actions. |
-| DV-018 | P1 | Done | No duplicates, partial coverage, failure, cancellation, and report-write failure have separate messages. |
+| DV-018 | P1 | Done | No duplicates, partial coverage, failure, stop, and report-write failure have separate messages. |
 | DV-019 | P2 promoted | Done | Native grouped results grid with a master path list and selected-path preview. |
 | DV-020 | P2 promoted | Done | Search, drive filter, sort, filtered versus global group count, and clear filters. |
-| DV-021 | P2 promoted | Done | Copy paths and reveal in Explorer with literal paths and existence checks. |
+| DV-021 | P2 promoted | Done | Copy group paths and reveal in Explorer with literal paths and existence checks. |
 | DV-022 | P2 | Deferred | Subfolder or file-type filters require new scan semantics approval. |
 | DV-023 | P2 | Deferred | Recent locations or presets are out of scope. |
 | DV-024 | P0 | Investigating | Junction, symlink, mount point, hard-link, and alias policy needs controlled tests. No semantic change without owner approval. |
@@ -39,8 +39,8 @@ Branch status: `ui-ux-redesign` is stacked on the verified filter tip `1881314`.
 | DV-031 | P3 | Deferred | Pause and resume are not implemented. |
 | DV-032 | P2 | Deferred | Opening a previous CSV offline is not implemented. |
 | DV-033 | P2 | Deferred | A separate human-readable summary export is not implemented. |
-| DV-034 | P0 | Partial | Access keys, tab order, accessible names, and minimum-size reachability exist. Compact results mode is verified at 96 DPI. Narrator, high contrast, and high DPI are not tested on target hardware. |
-| DV-035 | P1 | Done | Two competing concepts and two screenshot-based review cycles are recorded in `DESIGN_REVIEW.md`. |
+| DV-034 | P0 | Partial | Access keys, visual Tab order, accessible names and descriptions, no Escape-to-close, and minimum-size reachability are implemented. The setup page and five-row path list are verified at 980x720 at 96 DPI. Narrator, high contrast, and high DPI are not tested on target hardware. |
+| DV-035 | P1 | Done | Two competing concepts, two screenshot-based review cycles, and five independent review reports are recorded in `DESIGN_REVIEW.md`. |
 | DV-036 | P2 | Done | Setup has a path-privacy reminder and Help repeats the sharing caution. No redacted export in this candidate. |
 | DV-037 | P2 | Deferred | The native viewer displays data safely; CSV formula handling is unchanged. |
 | DV-038 | P2 promoted | Partial | Results are virtualized and location summaries exist. Scale is not proven beyond the synthetic 1,203-group run. |

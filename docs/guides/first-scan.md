@@ -42,21 +42,21 @@ The counts are:
 - `Duplicate groups`: shown when the groups have been calculated.
 - `Elapsed`: time since the scan started.
 
-Click `Show technical details` only if you need the detailed log. Use `Cancel scan` if you need to stop.
+Click `Show technical details` only if you need the detailed log. Use `Stop scan` if you need to stop.
 
 ## When The Scan Finishes
 
 The results screen opens on the `Duplicate groups` tab.
 
 1. Read the summary numbers: duplicate groups, extra paths, logical extra-copy size, and files compared.
-2. Select a group in the list. Every matching path for that group appears below.
+2. Select a group in the list. Every matching path for that group appears below. The paths have identical contents, but names and dates may differ. No copy is marked as the original.
 3. Click a path to see its full location in the `Selected path` box.
-4. Use `Copy paths` if you want to paste the matching paths into an email or note.
+4. Use `Copy group paths` if you want to paste the matching paths into an email or note.
 5. Use `Show folder` to open the folder for the selected path in File Explorer.
 6. Open the `By location` tab to see matching paths summarized by drive or folder.
 7. Open the `Coverage` tab to see whether every location could be read completely.
 8. Read the `Report file` path at the bottom of the window.
-9. Click `Open CSV` to open the report in Excel, or `Copy path` to copy the report path.
+9. Click `Open CSV` to open the report in Excel, or `Copy report path` to copy the report path.
 
 ## What This Does Not Do
 

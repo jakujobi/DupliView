@@ -138,8 +138,8 @@ To adapt:
 - Counts: files found, candidates, compared, skipped, errors, groups found only when actually available.
 - Elapsed time.
 - Current location only when known.
-- Cancel button. After click: "Cancelling…", disable Cancel, keep the window responsive, and show "Stopped" only after the worker is stopped.
-- Close while running: confirmation "A scan is running. Cancel it and close DupliView?" If Yes, stop the worker and close. Never silently cancel on Escape.
+- Stop button. After click: "Stopping…", disable Stop, keep the window responsive, and show "Stopped" only after the worker is stopped.
+- Close while running: confirmation "A scan is running. Stop it and close DupliView?" If Yes, stop the worker and close. Never silently stop on Escape.
 - "Technical details" expander contains the log, capped to a bounded number of lines.
 
 ### Results view
@@ -208,14 +208,14 @@ Use system colors and native control rendering wherever possible. Hard-coded col
 
 - Every interactive control has a visible text label and an accessible name.
 - Tab order follows reading order: scope actions, location list, report destination, advanced options, Start.
-- Unique access keys: `&Add drives`, `Add &folders`, `&Enter path`, `&Browse`, `&Start scan`, `&Cancel scan`, `&Open CSV`, `&New scan`.
-- `AcceptButton` is Start in setup and results; it is never Cancel during a scan.
-- Escape does not cancel a running scan. Dialogs may use Escape to close.
+- Unique access keys per state. Setup: `&Add drives`, `Add &folders`, `&Enter path`, `&Browse`, `Copy &path`, `&Start scan`, `Cl&ose`, `&Help`. Running: `&Stop scan`, `Cl&ose`, `&Help`. Results: `&Open CSV`, `&New scan`, `Show &report folder`, `Copy report &path`, `Copy &group paths`, `Show &folder`, `C&lear filters`, `Cl&ose`, `&Help`.
+- `AcceptButton` is Start in setup. Enter never starts a scan while results or running is active.
+- Escape does not close the main window or stop a running scan. Dialogs may use Escape to close; the running close confirmation handles Escape like Cancel.
 - Focus moves to the first invalid field when Start validation fails, and to the results heading when results appear.
 - Progress bar exposes an accessible name and a description with processed and total counts.
 - No color-only status. Coverage warnings include text.
 - High contrast uses system colors; no custom-drawn progress or icon replaces text.
-- Test at 100%, 125%, 150%, and 200% scale where available. At 960 x 680, no essential action is clipped.
+- Test at 100%, 125%, 150%, and 200% scale where available. At 980 x 720 and 96 DPI, no essential action is clipped.
 - Narrator reads state headings, metrics, and warnings; avoid per-file announcements.
 
 ## Implementation constraints

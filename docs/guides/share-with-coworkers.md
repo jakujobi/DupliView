@@ -33,9 +33,9 @@ They should not need admin rights for a normal report-only scan of folders their
    They can keep the default `Reports` folder or click `Browse...` to choose another writable folder.
 5. Leave `Show advanced scan options` collapsed unless they need hidden files, Windows System files, Office lock files, empty files, a minimum size, or a separate error CSV.
 6. Click `Start scan`.
-7. Watch the progress screen. Use `Cancel scan` if a scan needs to stop.
+7. Watch the progress screen. Use `Stop scan` if a scan needs to stop.
 8. When finished, select a duplicate group to see every matching path.
-9. Use `Copy paths`, `Show folder`, `Open CSV`, or `Copy path` as needed.
+9. Use `Copy group paths`, `Show folder`, `Open CSV`, `Copy report path`, or `Show report folder` as needed.
 10. Open `Coverage` if they need to check whether every location could be read.
 
 ## What This Does Not Do

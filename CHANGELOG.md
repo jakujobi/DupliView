@@ -17,7 +17,12 @@
 - Split the UI into `src/DupliView.UI.*.ps1` modules while keeping the scanner and CSV contract in `src/DupliView.Core.ps1`.
 - Added six documented screenshots and updated the user guides, release checklist, and packaging manifest.
 - Made the duplicate-group columns fill the available width and added compact results detail at short heights.
-- Expanded the Pester suite from 74 to 79 tests, including UI state, progress, results, setup validation, drive records, help, compact layout, and packaging coverage.
+- Removed the separate wordmark and tagline header, leaving one page title per view.
+- Gave report and group actions distinct labels and unique access keys, fixed the visual Tab order, and prevented Escape from closing the main window.
+- Added the no-original statement, per-location coverage verdicts, and unread root names.
+- Added a quiet launcher, `Run DupliView.cmd`, and kept `Run DupliView.bat` as the visible diagnostic launcher.
+- Made the setup page fit without scrolling at 980x720 at 96 DPI, and gave the minimum results path list room for five rows.
+- Expanded the Pester suite from 74 to 84 tests, including UI state, progress, results, setup validation, drive records, help, keyboard access, coverage detail, compact layout, and packaging coverage.
 
 The UI redesign is a review candidate on the `ui-ux-redesign` branch. It is not merged and not released.
 
