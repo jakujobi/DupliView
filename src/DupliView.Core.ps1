@@ -4,6 +4,14 @@ if (-not $script:DupliViewCoreScriptPath) {
 
 $script:DupliViewSupportedHashAlgorithms = @('SHA1', 'SHA256', 'SHA384', 'SHA512', 'MD5')
 
+# Office owner/lock files use a literal ~$ prefix. Only these document
+# extensions are treated as lock files; other ~$ names stay ordinary files.
+$script:DupliViewOfficeLockFileExtensions = @(
+    '.doc', '.docx', '.docm', '.dot', '.dotx', '.dotm',
+    '.xls', '.xlsx', '.xlsm', '.xlsb', '.xlt', '.xltx', '.xltm',
+    '.ppt', '.pptx', '.pptm', '.pot', '.potx', '.potm', '.pps', '.ppsx', '.ppsm'
+)
+
 function Invoke-DupliViewProgress {
     param(
         [scriptblock] $ProgressCallback,
@@ -291,6 +299,62 @@ function Get-DupliViewDriveOrSource {
     return $root.TrimEnd([char[]] @('\', '/'))
 }
 
+function Test-DupliViewOfficeLockFile {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $FileName,
+
+        [string] $Extension
+    )
+
+    if (-not $FileName.StartsWith('~$', [System.StringComparison]::Ordinal)) {
+        return $false
+    }
+
+    $normalizedExtension = ([string] $Extension).ToLowerInvariant()
+    return $script:DupliViewOfficeLockFileExtensions -contains $normalizedExtension
+}
+
+function Test-DupliViewFileIncludedByAdvancedOptions {
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.IO.FileAttributes] $Attributes,
+
+        [Parameter(Mandatory = $true)]
+        [string] $FileName,
+
+        [string] $Extension,
+
+        [bool] $IncludeHiddenFiles = $false,
+
+        [bool] $IncludeSystemFiles = $false,
+
+        [bool] $IncludeOfficeLockFiles = $false
+    )
+
+    $isHidden = ($Attributes -band [System.IO.FileAttributes]::Hidden) -ne 0
+    $isSystem = ($Attributes -band [System.IO.FileAttributes]::System) -ne 0
+    $isOfficeLockFile = Test-DupliViewOfficeLockFile -FileName $FileName -Extension $Extension
+
+    # The System option is always required for anything marked System,
+    # including Office lock files.
+    if ($isSystem -and -not $IncludeSystemFiles) {
+        return $false
+    }
+
+    # Office lock files always require the Office option, even when they are
+    # also hidden. The Hidden option alone never includes them.
+    if ($isOfficeLockFile) {
+        return $IncludeOfficeLockFiles
+    }
+
+    if ($isHidden -and -not $IncludeHiddenFiles) {
+        return $false
+    }
+
+    return $true
+}
+
 function Get-DupliViewCandidateFiles {
     param(
         [Parameter(Mandatory = $true)]
@@ -298,7 +362,13 @@ function Get-DupliViewCandidateFiles {
 
         [int64] $MinimumSizeBytes = 0,
 
-        [bool] $SkipEmptyFiles = $true
+        [bool] $SkipEmptyFiles = $true,
+
+        [bool] $IncludeHiddenFiles = $false,
+
+        [bool] $IncludeSystemFiles = $false,
+
+        [bool] $IncludeOfficeLockFiles = $false
     )
 
     $files = New-Object System.Collections.ArrayList
@@ -328,6 +398,19 @@ function Get-DupliViewCandidateFiles {
                 }
 
                 $seenFullPaths[$item.FullName] = $true
+
+                $isIncludedByAdvancedOptions = Test-DupliViewFileIncludedByAdvancedOptions `
+                    -Attributes $item.Attributes `
+                    -FileName $item.Name `
+                    -Extension $item.Extension `
+                    -IncludeHiddenFiles $IncludeHiddenFiles `
+                    -IncludeSystemFiles $IncludeSystemFiles `
+                    -IncludeOfficeLockFiles $IncludeOfficeLockFiles
+
+                if (-not $isIncludedByAdvancedOptions) {
+                    continue
+                }
+
                 $sizeBytes = [int64] $item.Length
 
                 if ($SkipEmptyFiles -and $sizeBytes -eq 0) {
@@ -402,6 +485,12 @@ function Get-DupliViewDuplicateRecords {
 
         [bool] $SkipEmptyFiles = $true,
 
+        [bool] $IncludeHiddenFiles = $false,
+
+        [bool] $IncludeSystemFiles = $false,
+
+        [bool] $IncludeOfficeLockFiles = $false,
+
         [string] $HashAlgorithm = 'SHA256',
 
         [scriptblock] $HashFileScriptBlock = {
@@ -415,8 +504,14 @@ function Get-DupliViewDuplicateRecords {
     Assert-DupliViewHashAlgorithm -HashAlgorithm $HashAlgorithm
 
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message 'Step 2: Collecting files from selected locations...'
-    $candidateResult = Get-DupliViewCandidateFiles -ScanLocations $ScanLocations -MinimumSizeBytes $MinimumSizeBytes -SkipEmptyFiles $SkipEmptyFiles
-    Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Found {0:N0} files after size and empty-file filters.' -f $candidateResult.CandidateFileCount)
+    $candidateResult = Get-DupliViewCandidateFiles `
+        -ScanLocations $ScanLocations `
+        -MinimumSizeBytes $MinimumSizeBytes `
+        -SkipEmptyFiles $SkipEmptyFiles `
+        -IncludeHiddenFiles $IncludeHiddenFiles `
+        -IncludeSystemFiles $IncludeSystemFiles `
+        -IncludeOfficeLockFiles $IncludeOfficeLockFiles
+    Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Found {0:N0} files after scan filters.' -f $candidateResult.CandidateFileCount)
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message ('Scan errors before hashing: {0:N0}.' -f $candidateResult.ErrorRecords.Count)
 
     Invoke-DupliViewProgress -ProgressCallback $ProgressCallback -Message 'Step 3: Grouping files by size...'
@@ -560,6 +655,9 @@ function Invoke-DupliViewScanOperation {
             -ScanLocations $Arguments.ScanLocations `
             -MinimumSizeBytes $minimumSizeBytes `
             -SkipEmptyFiles $Arguments.SkipEmptyFiles `
+            -IncludeHiddenFiles ([bool] $Arguments.IncludeHiddenFiles) `
+            -IncludeSystemFiles ([bool] $Arguments.IncludeSystemFiles) `
+            -IncludeOfficeLockFiles ([bool] $Arguments.IncludeOfficeLockFiles) `
             -HashAlgorithm $Arguments.HashAlgorithm `
             -ProgressCallback $ProgressCallback
 

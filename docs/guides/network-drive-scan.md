@@ -24,7 +24,8 @@ For setup and basic requirements, see the README.
 7. Set `Minimum size (MB)` if you want to ignore very small files.
 8. Leave `Skip empty files` checked if zero-byte files are not useful for this scan.
 9. Check `Create error CSV` if you want a separate CSV for unreadable or locked files.
-10. Click `Start Scan`.
+10. Leave `Advanced Scan Options` unchecked unless you need hidden files, Windows System files, or Office lock files in the report.
+11. Click `Start Scan`.
 
 ## Add A Shared Path
 

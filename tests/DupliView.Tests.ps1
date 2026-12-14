@@ -45,6 +45,124 @@ function New-EmptyTestFile {
     [System.IO.File]::WriteAllBytes($Path, [byte[]] @())
 }
 
+function New-TestFileWithAttributes {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Path,
+
+        [Parameter(Mandatory = $true)]
+        [string] $Content,
+
+        [switch] $Hidden,
+
+        [switch] $System
+    )
+
+    New-TestFile -Path $Path -Content $Content
+
+    $attributes = [System.IO.FileAttributes] 0
+    if ($Hidden) {
+        $attributes = $attributes -bor [System.IO.FileAttributes]::Hidden
+    }
+
+    if ($System) {
+        $attributes = $attributes -bor [System.IO.FileAttributes]::System
+    }
+
+    if ($Hidden -or $System) {
+        [System.IO.File]::SetAttributes($Path, $attributes)
+    }
+}
+
+function Add-TestDuplicatePair {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Root,
+
+        [Parameter(Mandatory = $true)]
+        [string] $FolderA,
+
+        [Parameter(Mandatory = $true)]
+        [string] $FolderB,
+
+        [Parameter(Mandatory = $true)]
+        [string] $FileName,
+
+        [Parameter(Mandatory = $true)]
+        [string] $Content,
+
+        [switch] $Hidden,
+
+        [switch] $System
+    )
+
+    New-TestFileWithAttributes -Path (Join-Path $Root (Join-Path $FolderA $FileName)) -Content $Content -Hidden:$Hidden -System:$System
+    New-TestFileWithAttributes -Path (Join-Path $Root (Join-Path $FolderB $FileName)) -Content $Content -Hidden:$Hidden -System:$System
+}
+
+function New-TestHashSpy {
+    $paths = New-Object System.Collections.ArrayList
+    $scriptBlock = {
+        param($Path, $Algorithm)
+        [void] $paths.Add([string] $Path)
+        Get-FileHash -LiteralPath $Path -Algorithm $Algorithm -ErrorAction Stop
+    }.GetNewClosure()
+
+    return [pscustomobject] @{
+        Paths = $paths
+        ScriptBlock = $scriptBlock
+    }
+}
+
+function Get-TestFileSnapshot {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Root
+    )
+
+    $snapshot = @{}
+    foreach ($file in @(Get-ChildItem -LiteralPath $Root -File -Recurse -Force)) {
+        $snapshot[$file.FullName] = [pscustomobject] @{
+            Length = $file.Length
+            LastWriteTimeUtcTicks = $file.LastWriteTimeUtc.Ticks
+            Attributes = [int] $file.Attributes
+            Hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+        }
+    }
+
+    return $snapshot
+}
+
+function Get-TestHashedFileNames {
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.Collections.ArrayList] $Paths
+    )
+
+    return @($Paths | ForEach-Object { Split-Path -Leaf $_ } | Sort-Object -Unique)
+}
+
+function Assert-TestFileHasAttributes {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Path,
+
+        [switch] $Hidden,
+
+        [switch] $System
+    )
+
+    $attributes = (Get-Item -LiteralPath $Path -Force).Attributes
+
+    if ($Hidden) {
+        ([int] ($attributes -band [System.IO.FileAttributes]::Hidden)) | Should Not Be 0
+    }
+
+    if ($System) {
+        ([int] ($attributes -band [System.IO.FileAttributes]::System)) | Should Not Be 0
+    }
+}
+
 function New-DupliViewTestRoot {
     $root = Join-Path ([System.IO.Path]::GetTempPath()) ("DupliViewTests_{0}" -f ([guid]::NewGuid().ToString('N')))
     New-Item -ItemType Directory -Path $root -Force | Out-Null
@@ -334,6 +452,277 @@ Describe 'DupliView core duplicate detection' {
     }
 }
 
+Describe 'DupliView advanced scan options' {
+    BeforeEach {
+        $script:TestRoot = New-DupliViewTestRoot
+        $script:FixtureRoot = Join-Path $script:TestRoot 'Scan'
+        $script:ExportRoot = Join-Path $script:TestRoot 'Out'
+        New-Item -ItemType Directory -Path $script:FixtureRoot -Force | Out-Null
+        New-Item -ItemType Directory -Path $script:ExportRoot -Force | Out-Null
+    }
+
+    AfterEach {
+        if ($script:TestRoot -and (Test-Path -LiteralPath $script:TestRoot)) {
+            Remove-Item -LiteralPath $script:TestRoot -Recurse -Force
+        }
+    }
+
+    It 'excludes hidden, System, and Office lock files by default while keeping visible non-Office ~$ files' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'TildeA' -FolderB 'TildeB' -FileName '~$notes.txt' -Content 'tilde duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'HiddenA' -FolderB 'HiddenB' -FileName 'hidden.txt' -Content 'hidden duplicate content' -Hidden
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'SystemA' -FolderB 'SystemB' -FileName 'system.txt' -Content 'system duplicate content' -System
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'LockA' -FolderB 'LockB' -FileName '~$Report.xlsx' -Content ('x' * 165) -Hidden
+
+        Assert-TestFileHasAttributes -Path (Join-Path $script:FixtureRoot 'HiddenA\hidden.txt') -Hidden
+        Assert-TestFileHasAttributes -Path (Join-Path $script:FixtureRoot 'SystemA\system.txt') -System
+        Assert-TestFileHasAttributes -Path (Join-Path $script:FixtureRoot 'LockA\~$Report.xlsx') -Hidden
+
+        $spy = New-TestHashSpy
+        $result = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -HashFileScriptBlock $spy.ScriptBlock
+
+        $result.CandidateFileCount | Should Be 4
+        $result.MatchingSizeFileCount | Should Be 4
+        $result.HashedFileCount | Should Be 4
+        $result.DuplicateGroupCount | Should Be 2
+        $result.DuplicateRecords.Count | Should Be 4
+        $hashedNames = Get-TestHashedFileNames -Paths $spy.Paths
+        @(Compare-Object -ReferenceObject @('visible.txt', '~$notes.txt') -DifferenceObject $hashedNames).Count | Should Be 0
+    }
+
+    It 'includes ordinary hidden files only when Include hidden files is on, without including Office lock files' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'HiddenA' -FolderB 'HiddenB' -FileName 'hidden.txt' -Content 'hidden duplicate content' -Hidden
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'LockA' -FolderB 'LockB' -FileName '~$Report.xlsx' -Content ('x' * 165) -Hidden
+
+        $spy = New-TestHashSpy
+        $result = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeHiddenFiles $true -HashFileScriptBlock $spy.ScriptBlock
+
+        $result.CandidateFileCount | Should Be 4
+        $result.DuplicateGroupCount | Should Be 2
+        $result.DuplicateRecords.Count | Should Be 4
+        $hashedNames = Get-TestHashedFileNames -Paths $spy.Paths
+        @(Compare-Object -ReferenceObject @('visible.txt', 'hidden.txt') -DifferenceObject $hashedNames).Count | Should Be 0
+        @($spy.Paths | Where-Object { $_ -like '*\~$Report.xlsx' }).Count | Should Be 0
+    }
+
+    It 'includes hidden non-System Excel lock files only when Include Office lock files is on' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'LockA' -FolderB 'LockB' -FileName '~$Report.xlsx' -Content ('x' * 165) -Hidden
+
+        Assert-TestFileHasAttributes -Path (Join-Path $script:FixtureRoot 'LockA\~$Report.xlsx') -Hidden
+
+        $hiddenSpy = New-TestHashSpy
+        $hiddenOnly = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeHiddenFiles $true -HashFileScriptBlock $hiddenSpy.ScriptBlock
+
+        $hiddenOnly.DuplicateGroupCount | Should Be 1
+        @(Get-TestHashedFileNames -Paths $hiddenSpy.Paths).Count | Should Be 1
+        @($hiddenSpy.Paths | Where-Object { $_ -like '*\~$Report.xlsx' }).Count | Should Be 0
+
+        $officeSpy = New-TestHashSpy
+        $officeOnly = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeOfficeLockFiles $true -HashFileScriptBlock $officeSpy.ScriptBlock
+
+        $officeOnly.CandidateFileCount | Should Be 4
+        $officeOnly.DuplicateGroupCount | Should Be 2
+        $officeOnly.DuplicateRecords.Count | Should Be 4
+        $hashedNames = Get-TestHashedFileNames -Paths $officeSpy.Paths
+        @(Compare-Object -ReferenceObject @('visible.txt', '~$Report.xlsx') -DifferenceObject $hashedNames).Count | Should Be 0
+    }
+
+    It 'requires Include Windows System files for System-only files' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'SystemA' -FolderB 'SystemB' -FileName 'system.txt' -Content 'system duplicate content' -System
+
+        Assert-TestFileHasAttributes -Path (Join-Path $script:FixtureRoot 'SystemA\system.txt') -System
+
+        $hiddenSpy = New-TestHashSpy
+        $hiddenOnly = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeHiddenFiles $true -HashFileScriptBlock $hiddenSpy.ScriptBlock
+
+        $hiddenOnly.DuplicateGroupCount | Should Be 1
+        @(Get-TestHashedFileNames -Paths $hiddenSpy.Paths).Count | Should Be 1
+
+        $systemSpy = New-TestHashSpy
+        $systemOnly = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeSystemFiles $true -HashFileScriptBlock $systemSpy.ScriptBlock
+
+        $systemOnly.CandidateFileCount | Should Be 4
+        $systemOnly.DuplicateGroupCount | Should Be 2
+        $hashedNames = Get-TestHashedFileNames -Paths $systemSpy.Paths
+        @(Compare-Object -ReferenceObject @('visible.txt', 'system.txt') -DifferenceObject $hashedNames).Count | Should Be 0
+    }
+
+    It 'requires both options for an ordinary file marked Hidden and System' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'BothA' -FolderB 'BothB' -FileName 'both.txt' -Content 'both duplicate content' -Hidden -System
+
+        Assert-TestFileHasAttributes -Path (Join-Path $script:FixtureRoot 'BothA\both.txt') -Hidden -System
+
+        $hiddenSpy = New-TestHashSpy
+        $hiddenOnly = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeHiddenFiles $true -HashFileScriptBlock $hiddenSpy.ScriptBlock
+
+        $hiddenOnly.DuplicateGroupCount | Should Be 1
+        @($hiddenSpy.Paths | Where-Object { $_ -like '*\both.txt' }).Count | Should Be 0
+
+        $systemSpy = New-TestHashSpy
+        $systemOnly = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeSystemFiles $true -HashFileScriptBlock $systemSpy.ScriptBlock
+
+        $systemOnly.DuplicateGroupCount | Should Be 1
+        @($systemSpy.Paths | Where-Object { $_ -like '*\both.txt' }).Count | Should Be 0
+
+        $bothSpy = New-TestHashSpy
+        $both = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeHiddenFiles $true -IncludeSystemFiles $true -HashFileScriptBlock $bothSpy.ScriptBlock
+
+        $both.CandidateFileCount | Should Be 4
+        $both.DuplicateGroupCount | Should Be 2
+        $hashedNames = Get-TestHashedFileNames -Paths $bothSpy.Paths
+        @(Compare-Object -ReferenceObject @('visible.txt', 'both.txt') -DifferenceObject $hashedNames).Count | Should Be 0
+    }
+
+    It 'requires the Office and System options for an Office lock file also marked System' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'SystemLockA' -FolderB 'SystemLockB' -FileName '~$Locked.xlsx' -Content ('y' * 165) -Hidden -System
+
+        Assert-TestFileHasAttributes -Path (Join-Path $script:FixtureRoot 'SystemLockA\~$Locked.xlsx') -Hidden -System
+
+        $officeSpy = New-TestHashSpy
+        $officeOnly = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeOfficeLockFiles $true -HashFileScriptBlock $officeSpy.ScriptBlock
+
+        $officeOnly.DuplicateGroupCount | Should Be 1
+        @($officeSpy.Paths | Where-Object { $_ -like '*\~$Locked.xlsx' }).Count | Should Be 0
+
+        $systemSpy = New-TestHashSpy
+        $systemOnly = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeSystemFiles $true -HashFileScriptBlock $systemSpy.ScriptBlock
+
+        $systemOnly.DuplicateGroupCount | Should Be 1
+        @($systemSpy.Paths | Where-Object { $_ -like '*\~$Locked.xlsx' }).Count | Should Be 0
+
+        $bothSpy = New-TestHashSpy
+        $both = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeOfficeLockFiles $true -IncludeSystemFiles $true -HashFileScriptBlock $bothSpy.ScriptBlock
+
+        $both.CandidateFileCount | Should Be 4
+        $both.DuplicateGroupCount | Should Be 2
+        $hashedNames = Get-TestHashedFileNames -Paths $bothSpy.Paths
+        @(Compare-Object -ReferenceObject @('visible.txt', '~$Locked.xlsx') -DifferenceObject $hashedNames).Count | Should Be 0
+    }
+
+    It 'treats a visible non-Office ~$ name as an ordinary file and a visible Office ~$ name as a lock file' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'TildeA' -FolderB 'TildeB' -FileName '~$notes.txt' -Content 'tilde duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleLockA' -FolderB 'VisibleLockB' -FileName '~$Report.docx' -Content ('z' * 165)
+
+        $defaultSpy = New-TestHashSpy
+        $defaultResult = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -HashFileScriptBlock $defaultSpy.ScriptBlock
+
+        $defaultResult.DuplicateGroupCount | Should Be 2
+        $hashedNames = Get-TestHashedFileNames -Paths $defaultSpy.Paths
+        @(Compare-Object -ReferenceObject @('visible.txt', '~$notes.txt') -DifferenceObject $hashedNames).Count | Should Be 0
+
+        $officeSpy = New-TestHashSpy
+        $officeResult = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeOfficeLockFiles $true -HashFileScriptBlock $officeSpy.ScriptBlock
+
+        $officeResult.DuplicateGroupCount | Should Be 3
+        $hashedNames = Get-TestHashedFileNames -Paths $officeSpy.Paths
+        @(Compare-Object -ReferenceObject @('visible.txt', '~$notes.txt', '~$Report.docx') -DifferenceObject $hashedNames).Count | Should Be 0
+    }
+
+    It 'applies every advanced option combination before hashing' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'TildeA' -FolderB 'TildeB' -FileName '~$notes.txt' -Content 'tilde duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'HiddenA' -FolderB 'HiddenB' -FileName 'hidden.txt' -Content 'hidden duplicate content' -Hidden
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'SystemA' -FolderB 'SystemB' -FileName 'system.txt' -Content 'system duplicate content' -System
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'BothA' -FolderB 'BothB' -FileName 'both.txt' -Content 'both duplicate content' -Hidden -System
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'LockA' -FolderB 'LockB' -FileName '~$Report.xlsx' -Content ('x' * 165) -Hidden
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'SystemLockA' -FolderB 'SystemLockB' -FileName '~$Locked.xlsx' -Content ('y' * 165) -Hidden -System
+
+        $cases = @(
+            @{ Name = 'none'; Hidden = $false; System = $false; Office = $false; ExpectedNames = @('visible.txt', '~$notes.txt') },
+            @{ Name = 'hidden'; Hidden = $true; System = $false; Office = $false; ExpectedNames = @('visible.txt', '~$notes.txt', 'hidden.txt') },
+            @{ Name = 'system'; Hidden = $false; System = $true; Office = $false; ExpectedNames = @('visible.txt', '~$notes.txt', 'system.txt') },
+            @{ Name = 'office'; Hidden = $false; System = $false; Office = $true; ExpectedNames = @('visible.txt', '~$notes.txt', '~$Report.xlsx') },
+            @{ Name = 'hidden-system'; Hidden = $true; System = $true; Office = $false; ExpectedNames = @('visible.txt', '~$notes.txt', 'hidden.txt', 'system.txt', 'both.txt') },
+            @{ Name = 'hidden-office'; Hidden = $true; System = $false; Office = $true; ExpectedNames = @('visible.txt', '~$notes.txt', 'hidden.txt', '~$Report.xlsx') },
+            @{ Name = 'system-office'; Hidden = $false; System = $true; Office = $true; ExpectedNames = @('visible.txt', '~$notes.txt', 'system.txt', '~$Report.xlsx', '~$Locked.xlsx') },
+            @{ Name = 'all'; Hidden = $true; System = $true; Office = $true; ExpectedNames = @('visible.txt', '~$notes.txt', 'hidden.txt', 'system.txt', 'both.txt', '~$Report.xlsx', '~$Locked.xlsx') }
+        )
+
+        foreach ($case in $cases) {
+            $spy = New-TestHashSpy
+            $result = Get-DupliViewDuplicateRecords -ScanLocations @($script:FixtureRoot) -MinimumSizeBytes 0 -SkipEmptyFiles $true -HashAlgorithm 'SHA256' -IncludeHiddenFiles $case.Hidden -IncludeSystemFiles $case.System -IncludeOfficeLockFiles $case.Office -HashFileScriptBlock $spy.ScriptBlock
+
+            $result.DuplicateGroupCount | Should Be $case.ExpectedNames.Count
+            $result.DuplicateRecords.Count | Should Be (2 * $case.ExpectedNames.Count)
+            $hashedNames = Get-TestHashedFileNames -Paths $spy.Paths
+            @(Compare-Object -ReferenceObject $case.ExpectedNames -DifferenceObject $hashedNames).Count | Should Be 0
+        }
+    }
+
+    It 'changes report results with the options, preserves the CSV schema, and leaves fixtures unchanged' {
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'TildeA' -FolderB 'TildeB' -FileName '~$notes.txt' -Content 'tilde duplicate content'
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'HiddenA' -FolderB 'HiddenB' -FileName 'hidden.txt' -Content 'hidden duplicate content' -Hidden
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'SystemA' -FolderB 'SystemB' -FileName 'system.txt' -Content 'system duplicate content' -System
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'BothA' -FolderB 'BothB' -FileName 'both.txt' -Content 'both duplicate content' -Hidden -System
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'LockA' -FolderB 'LockB' -FileName '~$Report.xlsx' -Content ('x' * 165) -Hidden
+        Add-TestDuplicatePair -Root $script:FixtureRoot -FolderA 'SystemLockA' -FolderB 'SystemLockB' -FileName '~$Locked.xlsx' -Content ('y' * 165) -Hidden -System
+
+        $before = Get-TestFileSnapshot -Root $script:FixtureRoot
+        $before.Count | Should Be 14
+
+        $offArguments = [pscustomobject] @{
+            ScanLocations = @($script:FixtureRoot)
+            ExportFolder = $script:ExportRoot
+            MinimumSizeMB = 0
+            SkipEmptyFiles = $true
+            CreateErrorLog = $false
+            IncludeHiddenFiles = $false
+            IncludeSystemFiles = $false
+            IncludeOfficeLockFiles = $false
+            HashAlgorithm = 'SHA256'
+            CsvColumns = $TestCsvColumns
+        }
+
+        $offResult = Invoke-DupliViewScanOperation -Arguments $offArguments
+        $offResult.Success | Should Be $true
+        $offResult.ScanResult.DuplicateGroupCount | Should Be 2
+        $offRows = @(Import-Csv -LiteralPath $offResult.ReportPath)
+        $offRows.Count | Should Be 4
+        [System.IO.File]::ReadAllLines($offResult.ReportPath)[0] | Should Be ('"{0}"' -f ($TestCsvColumns -join '","'))
+        @($offRows | Where-Object { $_.FileName -eq '~$Locked.xlsx' }).Count | Should Be 0
+
+        $onArguments = [pscustomobject] @{
+            ScanLocations = @($script:FixtureRoot)
+            ExportFolder = $script:ExportRoot
+            MinimumSizeMB = 0
+            SkipEmptyFiles = $true
+            CreateErrorLog = $false
+            IncludeHiddenFiles = $true
+            IncludeSystemFiles = $true
+            IncludeOfficeLockFiles = $true
+            HashAlgorithm = 'SHA256'
+            CsvColumns = $TestCsvColumns
+        }
+
+        $onResult = Invoke-DupliViewScanOperation -Arguments $onArguments
+        $onResult.Success | Should Be $true
+        $onResult.ScanResult.DuplicateGroupCount | Should Be 7
+        $onRows = @(Import-Csv -LiteralPath $onResult.ReportPath)
+        $onRows.Count | Should Be 14
+        [System.IO.File]::ReadAllLines($onResult.ReportPath)[0] | Should Be ('"{0}"' -f ($TestCsvColumns -join '","'))
+        @($onRows | Where-Object { $_.FileName -eq '~$Locked.xlsx' }).Count | Should Be 2
+
+        $after = Get-TestFileSnapshot -Root $script:FixtureRoot
+        $after.Count | Should Be $before.Count
+        foreach ($path in $before.Keys) {
+            $after.ContainsKey($path) | Should Be $true
+            $after[$path].Length | Should Be $before[$path].Length
+            $after[$path].LastWriteTimeUtcTicks | Should Be $before[$path].LastWriteTimeUtcTicks
+            $after[$path].Attributes | Should Be $before[$path].Attributes
+            $after[$path].Hash | Should Be $before[$path].Hash
+        }
+
+        @(Get-ChildItem -LiteralPath $script:FixtureRoot -Filter '*.csv' -Recurse -Force).Count | Should Be 0
+    }
+}
+
 Describe 'DupliView report filenames and size conversion' {
     It 'converts minimum size from MB to bytes' {
         Convert-DupliViewMinimumSizeToBytes -MinimumSizeMB 1.5 | Should Be 1572864
@@ -567,6 +956,53 @@ Describe 'DupliView async scanning' {
         (Test-Path -LiteralPath $result.ReportPath) | Should Be $true
         (@($allMessages) | Where-Object { $_ -like 'Step 2:*' }).Count | Should Be 1
         (@($allMessages) | Where-Object { $_ -like 'Step 6:*' }).Count | Should Be 1
+    }
+
+    It 'threads advanced scan options through the async worker' {
+        Add-TestDuplicatePair -Root $script:TestRoot -FolderA 'VisibleA' -FolderB 'VisibleB' -FileName 'visible.txt' -Content 'visible duplicate content'
+        Add-TestDuplicatePair -Root $script:TestRoot -FolderA 'LockA' -FolderB 'LockB' -FileName '~$Report.xlsx' -Content ('x' * 165) -Hidden
+
+        $baseArguments = @{
+            ScanLocations = @($script:TestRoot)
+            ExportFolder = $script:TestRoot
+            MinimumSizeMB = 0
+            SkipEmptyFiles = $true
+            CreateErrorLog = $false
+            HashAlgorithm = 'SHA256'
+            CsvColumns = $TestCsvColumns
+        }
+
+        $offArguments = [pscustomobject] ($baseArguments + @{
+            IncludeHiddenFiles = $false
+            IncludeSystemFiles = $false
+            IncludeOfficeLockFiles = $false
+        })
+
+        $script:ScanOperation = Start-DupliViewAsyncScan -CoreScriptPath $CoreScript -Arguments $offArguments
+        [void] (Wait-DupliViewAsyncScan -ScanOperation $script:ScanOperation)
+        $offUpdate = Read-DupliViewAsyncScanUpdate -ScanOperation $script:ScanOperation
+        $script:ScanOperation = $null
+
+        $offUpdate.Result.Success | Should Be $true
+        $offUpdate.Result.ScanResult.DuplicateGroupCount | Should Be 1
+        $offRows = @(Import-Csv -LiteralPath $offUpdate.Result.ReportPath)
+        @($offRows | Where-Object { $_.FileName -eq '~$Report.xlsx' }).Count | Should Be 0
+
+        $onArguments = [pscustomobject] ($baseArguments + @{
+            IncludeHiddenFiles = $false
+            IncludeSystemFiles = $false
+            IncludeOfficeLockFiles = $true
+        })
+
+        $script:ScanOperation = Start-DupliViewAsyncScan -CoreScriptPath $CoreScript -Arguments $onArguments
+        [void] (Wait-DupliViewAsyncScan -ScanOperation $script:ScanOperation)
+        $onUpdate = Read-DupliViewAsyncScanUpdate -ScanOperation $script:ScanOperation
+        $script:ScanOperation = $null
+
+        $onUpdate.Result.Success | Should Be $true
+        $onUpdate.Result.ScanResult.DuplicateGroupCount | Should Be 2
+        $onRows = @(Import-Csv -LiteralPath $onUpdate.Result.ReportPath)
+        @($onRows | Where-Object { $_.FileName -eq '~$Report.xlsx' }).Count | Should Be 2
     }
 }
 
@@ -835,17 +1271,43 @@ Describe 'DupliView GUI refresh' {
             'Scan locations',
             'Report destination',
             'Scan options',
+            'Advanced Scan Options',
             'Scan status',
             'Live log',
             'Minimum size \(MB\)',
             'Skip empty files',
             'Create error CSV',
+            'Include hidden files',
+            'Include Windows System files',
+            'Include Office lock files',
             'Copy Report Path'
         )
 
         foreach ($text in $requiredText) {
             $script:GuiScriptContent | Should Match $text
         }
+    }
+
+    It 'defaults the advanced scan options to off and threads them into the worker' {
+        $gui = $script:GuiScriptContent
+
+        $gui | Should Match '\$IncludeHiddenFiles\s*=\s*\$false'
+        $gui | Should Match '\$IncludeSystemFiles\s*=\s*\$false'
+        $gui | Should Match '\$IncludeOfficeLockFiles\s*=\s*\$false'
+
+        $gui | Should Match '\$includeHiddenFilesCheckBox\.Checked\s*=\s*\$IncludeHiddenFiles'
+        $gui | Should Match '\$includeSystemFilesCheckBox\.Checked\s*=\s*\$IncludeSystemFiles'
+        $gui | Should Match '\$includeOfficeLockFilesCheckBox\.Checked\s*=\s*\$IncludeOfficeLockFiles'
+
+        $gui | Should Match 'IncludeHiddenFiles\s*=\s*\[bool\]\s*\$includeHiddenFilesCheckBox\.Checked'
+        $gui | Should Match 'IncludeSystemFiles\s*=\s*\[bool\]\s*\$includeSystemFilesCheckBox\.Checked'
+        $gui | Should Match 'IncludeOfficeLockFiles\s*=\s*\[bool\]\s*\$includeOfficeLockFilesCheckBox\.Checked'
+
+        $gui | Should Match '\$includeHiddenFilesCheckBox\.Enabled\s*=\s*\$Enabled'
+        $gui | Should Match '\$includeSystemFilesCheckBox\.Enabled\s*=\s*\$Enabled'
+        $gui | Should Match '\$includeOfficeLockFilesCheckBox\.Enabled\s*=\s*\$Enabled'
+
+        $gui | Should Match "New-DupliViewGroupBox -Text 'Advanced Scan Options'"
     }
 
     It 'uses a runspace-backed scan runner instead of a background worker' {

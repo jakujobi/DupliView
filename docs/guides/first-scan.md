@@ -22,10 +22,12 @@ For setup and basic requirements, see the README.
 5. In `Scan options`, leave `Minimum size (MB)` at the value you want for this first test.
 6. Leave `Skip empty files` checked if you do not want zero-byte files included.
 7. Check `Create error CSV` only if you want a separate report for files DupliView could not read.
-8. Click `Start Scan`.
-9. Watch `Phase`, `Readable files`, `Skipped`, and `Duplicate groups` while the scan runs.
-10. When the scan finishes, read `Final report path`.
-11. Click `Copy Report Path` if you want to paste the report path into File Explorer, an email, or a note.
+8. In `Advanced Scan Options`, leave all three boxes unchecked for a normal first scan.
+   Check them only when you need hidden files, Windows System files, or Office lock files included.
+9. Click `Start Scan`.
+10. Watch `Phase`, `Readable files`, `Skipped`, and `Duplicate groups` while the scan runs.
+11. When the scan finishes, read `Final report path`.
+12. Click `Copy Report Path` if you want to paste the report path into File Explorer, an email, or a note.
 
 ## What The Status Area Means
 
@@ -34,6 +36,8 @@ For setup and basic requirements, see the README.
 `Readable files` shows how many files passed the selected filters.
 
 `Skipped` shows files that were not included because they were unreadable, empty, or below the `Minimum size (MB)` setting.
+
+Files left out by `Advanced Scan Options` are not counted in `Skipped`; they are excluded before the scan counts begin.
 
 `Duplicate groups` shows how many exact-match groups were found.
 

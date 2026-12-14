@@ -14,7 +14,7 @@ No install is needed on normal Windows 10 or Windows 11 desktop computers.
 7. Keep the default "Reports" folder or choose another export folder.
 8. The default "Reports" folder is created when the scan starts.
 9. If this folder is read-only, click "Choose Folder" and pick a writable export folder.
-10. Review the scan options.
+10. Review the scan options. The three Advanced Scan Options are off by default.
 11. Click "Start Scan".
 12. Open the CSV report in Excel.
 
