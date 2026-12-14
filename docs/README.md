@@ -21,6 +21,7 @@ DupliView is report-only. It reads selected folders and writes CSV reports. It d
 - [Screenshots](SCREENSHOTS.md): a short description of the current Windows interface.
 - [Contributing](../CONTRIBUTING.md): safety rules and development notes.
 - [Release Packaging Script](../tools/New-ReleasePackage.ps1): creates the release ZIP and SHA-256 checksum.
+- UI redesign design notes, independent reviews, screenshots, and verification evidence are kept in the repository under `docs/developer_docs/ui-redesign/` and are not included in the release ZIP.
 
 ## Safety reminder
 

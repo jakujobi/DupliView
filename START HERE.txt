@@ -8,15 +8,20 @@ No install is needed on normal Windows 10 or Windows 11 desktop computers.
 1. If this came as a ZIP, extract the ZIP first.
 2. Keep the extracted DupliView files together in one folder.
 3. Open the extracted DupliView folder.
-4. Double-click "Run DupliView.cmd".
-5. Click "Add Folder".
-6. Choose the folder or drive to scan.
-7. Keep the default "Reports" folder or choose another export folder.
-8. The default "Reports" folder is created when the scan starts.
-9. If this folder is read-only, click "Choose Folder" and pick a writable export folder.
-10. Review the scan options. The three Advanced Scan Options are off by default.
-11. Click "Start Scan".
-12. Open the CSV report in Excel.
+4. Double-click "Run DupliView.cmd". If the window does not open, run "Run DupliView.bat" and read the error.
+5. Click "Add drives..." for whole drives, "Add folders..." for folders, or "Enter path..." for a mapped drive or network path.
+6. Add one or more locations. Check that each location shows "Ready".
+7. Keep the default "Reports" folder or use "Browse..." to choose another existing folder.
+8. Open "Show advanced scan options" only if you need hidden, System, Office lock, empty-file, minimum-size, or error-CSV changes.
+9. Click "Start scan".
+10. Watch the progress screen. Use "Stop scan" if you need to stop.
+11. Review the duplicate groups. Select a group to see every matching path.
+12. Use "Copy group paths" to copy the paths, or "Show folder" to reveal a selected file.
+13. Open the "Coverage" tab to see whether every location could be read.
+14. Click "Open CSV" to open the report in Excel.
+15. Open "More actions" for "Copy report path", "Show report folder", "Help", or "Close".
+
+Reports contain full file paths, which may include staff names or sensitive file names. Share reports only with authorized people.
 
 If your computer blocks the launcher, do not disable antivirus.
 Ask IT or the repository owner to review the DupliView folder.

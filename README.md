@@ -8,9 +8,9 @@ DupliView is report-only. It never deletes, moves, renames, overwrites, uploads,
 
 ## Screenshot
 
-The refreshed window keeps scan locations, report destination, scan options, advanced scan options, scan status, and the live log on one screen.
+The redesigned window separates choosing locations, watching a scan, and reviewing results. The setup screen keeps locations, report destination, and scan options together.
 
-![DupliView main window](docs/images/dupliview-main-window.png)
+![DupliView setup](docs/images/dupliview-main-window.png)
 
 More screenshots are in [DupliView screenshots](docs/SCREENSHOTS.md).
 
@@ -29,19 +29,28 @@ DupliView never:
 - Requires administrator rights.
 - Installs services, scheduled tasks, registry entries, or executables.
 
-The app also avoids "open folder" shortcuts that launch other programs. When a scan finishes, use `Copy Report Path` if you need the report location.
+The results screen can open Explorer at a selected file or report folder. Those buttons only reveal existing paths; they do not change files.
+
+Reports contain full file paths, which may include staff names or sensitive file names. Share reports only with authorized people. DupliView does not upload anything or contact the internet.
 
 ## Features
 
 - No install required.
 - Runs through a `.cmd` or `.bat` launcher.
-- Clean Windows Forms interface with one main screen.
-- Supports folders, drives, mapped drives such as `L:\`, and UNC paths such as `\\server\share`.
+- Three clear states: choose locations, watch progress, review results.
+- Supports whole drives, folders, mapped drives such as `L:\`, and UNC paths such as `\\server\share`.
+- Drive picker shows local, removable, optical, and network drives without blocking on disconnected network drives.
 - Keeps one scan-location entry when the same folder is added again with different trailing slashes.
-- Live status for current phase, readable files, skipped files, duplicate groups, and final report path.
-- Live log that shows each scan step.
-- Scan options for minimum file size, empty-file handling, optional error CSV output, and advanced filters for hidden, Windows System, and Office lock files.
-- Background scanning so the window stays responsive during longer scans.
+- Warns when one selected folder is inside another.
+- Collapsed advanced scan options with a plain-language summary.
+- Real scan phases, observed counts, elapsed time, and an in-window Stop scan action.
+- A short technical log preview stays visible during a scan and expands on demand.
+- Results show duplicate groups, extra paths, an estimated extra copy size, and files compared.
+- Search, drive filter, and sort across the duplicate groups.
+- Selected group shows every matching path and a full-path preview.
+- Copy group paths for the selected group, or reveal a selected file in Explorer.
+- By-location summaries and a Coverage tab that separates intentional exclusions, unreadable items, and unknown inaccessible folder sizes.
+- Built-in help with the report-only and privacy reminders.
 - Finds exact duplicates by size plus SHA-256 hash.
 - Exports duplicate groups to CSV for Excel review.
 - Optional error CSV for unreadable or failed-hash files.
@@ -86,10 +95,12 @@ Places to watch:
 1. Download or clone the repository.
 2. Open the DupliView folder.
 3. For release ZIPs, read `START HERE.txt`.
-4. Double-click `Run DupliView.cmd`.
-5. If needed, use `Run DupliView.bat` instead.
+4. Double-click `Run DupliView.cmd`. It starts the window without leaving a PowerShell console open.
+5. If the window does not open, run `Run DupliView.bat` instead. That launcher keeps the console visible and pauses after any error.
 
-The launchers run:
+`Run DupliView.cmd` starts a hidden PowerShell host that runs `tools\Start-DupliView.ps1`. That wrapper starts `DupliView.ps1` and shows a message box if startup fails.
+
+`Run DupliView.bat` is the visible diagnostic launcher. It runs:
 
 ```cmd
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0DupliView.ps1"
@@ -99,23 +110,21 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0DupliView.ps1
 
 ## How To Scan
 
-1. Click `Add Folder`.
-2. Choose one or more folders or drives.
-3. Use `Add Manual Path` for mapped drives or UNC paths.
-   If you add the same location again with a trailing-slash difference, DupliView keeps one entry.
-4. Keep the default `Reports` folder or choose an existing export folder.
-   DupliView creates the default `Reports` folder when the scan starts. If the DupliView folder is read-only, click `Choose Folder` and pick another writable location.
-5. Adjust scan options if needed.
-6. Click `Start Scan`.
-7. Watch the scan status and live log.
-8. Use `Cancel Scan` if you need to stop a long scan before it finishes.
-   The status changes to `Stopped`; rerun the scan later if you need a complete report.
-9. Use `Copy Report Path` if you need to paste the report location elsewhere.
-10. Open the saved CSV report in Excel.
+1. Click `Add drives...` to choose whole drives, `Add folders...` for a normal folder, or `Enter path...` for a mapped drive or UNC path.
+2. Add one or more locations. The list shows each location, its type, and whether it is available.
+3. Keep the default `Reports` folder or use `Browse...` to choose another existing folder.
+4. Optionally open `Show advanced scan options` to change hidden, System, Office lock, empty-file, minimum-size, or error-CSV behavior.
+5. Click `Start scan`.
+6. Watch the progress screen. Discovery, size grouping, content comparison, and report writing are shown separately.
+7. Use `Stop scan` if you need to stop. Closing the window during a scan also asks before stopping.
+8. Review the duplicate groups. Select a group to see every matching path and a full-path preview.
+9. Use the search box, drive filter, and sort list to find large groups.
+10. Open `By location` or `Coverage` for scope and error details.
+11. Use `Copy group paths`, `Show folder`, and `Open CSV` directly. Open `More actions` for `Copy report path`, `Show report folder`, `Help`, and `Close`.
 
 ## Scan Options
 
-- `Minimum size (MB)`: skips files smaller than the selected size.
+- `Minimum file size (MB)`: skips files smaller than the selected size.
 - `Skip empty files`: skips zero-byte files when checked.
 - `Create error CSV`: writes a separate CSV for unreadable files or failed hash attempts when errors occur.
 
@@ -131,17 +140,22 @@ These options are unchecked by default. DupliView uses Windows file attributes, 
 
 An ordinary file marked both Hidden and System needs both `Include hidden files` and `Include Windows System files`. A visible non-Office file whose name starts with `~$` is treated as an ordinary file.
 
-## Status And Log
+## Progress, Results, And Coverage
 
-The status area gives a quick summary:
+The progress screen shows:
 
-- `Phase`: what DupliView is doing now.
-- `Readable files`: files that passed the selected filters.
-- `Skipped`: unreadable files plus files skipped by the empty-file and minimum-size options.
-- `Duplicate groups`: groups of matching files found in this scan.
-- `Final report path`: where the CSV was saved.
+- `Files found`: files seen during discovery.
+- `Files after filters`: files that passed visibility, size, and attribute filters.
+- `Files compared`: same-size files whose contents have been read and compared.
+- `Skipped`: errors plus empty-file, minimum-size, and advanced-filter exclusions.
+- `Duplicate groups`: shown only when the scan can calculate them.
+- `Elapsed` and the current phase.
 
-The live log gives the step-by-step record. It is useful for long network-drive scans where the file count can be large.
+The results screen shows duplicate groups, extra paths, an estimated extra copy size, and files compared. Extra copy size is a path-based estimate. It is not a guarantee of recoverable disk space.
+
+`By location` summarizes matching paths by drive, share, or folder. Matching-path sizes overlap between locations, so they are not additive.
+
+`Coverage` separates intentional exclusions from access errors and unknown inaccessible-folder sizes. If a location could not be read completely, the result covers only what was readable. Windows does not report the size of an inaccessible subtree, so that total is unknown, not zero.
 
 ## How To Read The CSV
 
@@ -167,7 +181,7 @@ Review duplicate groups manually. DupliView does not decide which file to keep a
 
 ## Configuration
 
-The current script keeps defaults inside `DupliView.ps1` near the top:
+The launcher keeps defaults near the top of `DupliView.ps1`:
 
 ```powershell
 $MinimumSizeMB = 0
@@ -188,8 +202,10 @@ The GUI exposes the common options directly. The script configuration remains us
 
 ## Known Limitations
 
-- Large network drives may take a long time.
-- The user must have permission to read files.
+- The redesigned UI is a review candidate on the `ui-ux-redesign` branch. It is not merged into `main` and not released.
+- At the 900x560 minimum, setup scrolls through its cards and the results detail pane is compact: group metadata and the double-click hint are hidden, and the path list shows one row at a time. At 980x720 the results path list is taller and setup needs only a small scroll for the advanced toggle. Enlarging the window is recommended for comparing long path lists.
+- Whole-drive scanning can take a long time and may include junctions, mount points, or cloud placeholders depending on Windows and policy. Those behaviors are not certified by this branch.
+- Disconnected network drives are not queried while the drive picker is being built. Adding or scanning a network path can still wait for Windows to answer.
 - Locked or unreadable files may be skipped.
 - Files that change while a scan is running may produce stale results.
 - This finds exact duplicates, not similar photos or fuzzy matches.
@@ -235,13 +251,13 @@ GitHub Actions also runs the Pester suite on Windows for pushes and pull request
 
 ## Create A Release ZIP
 
-Maintainers can build the release ZIP from a clean checkout:
+Maintainers can build the release ZIP from a clean checkout. Replace `0.3.0` with the new release version; do not reuse the published `0.2.0` version:
 
 ```powershell
-.\tools\New-ReleasePackage.ps1 -Version 0.2.0
+.\tools\New-ReleasePackage.ps1 -Version 0.3.0
 ```
 
-The script writes `dist\DupliView-0.2.0.zip` and `dist\DupliView-0.2.0.zip.sha256`. The ZIP is source-inclusive: it includes the user-facing files, source, tests, maintainer docs, screenshots, packaging script, and `Reports\.gitkeep`; it does not include generated CSV reports, old ZIPs, `.git`, or local temp files. Normal users can ignore the developer files and start with `START HERE.txt`.
+The script writes `dist\DupliView-0.3.0.zip` and `dist\DupliView-0.3.0.zip.sha256`. The ZIP is source-inclusive: it includes the user-facing files, source modules, tests, maintainer docs, screenshots, packaging script, and `Reports\.gitkeep`; it does not include generated CSV reports, old ZIPs, `.git`, or local temp files. Normal users can ignore the developer files and start with `START HERE.txt`.
 
 ## License
 

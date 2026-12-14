@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<title>DupliView concept A: results</title>
+<style>
+  :root {
+    --ink: #1b1b1b;
+    --muted: #616161;
+    --line: #dedede;
+    --card: #ffffff;
+    --canvas: #f3f3f3;
+    --accent: #0f6cbd;
+    --accent-soft: #e8f2fb;
+    --warn: #8a5a00;
+    --warn-soft: #fff4ce;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #e7e7e7; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 14px; }
+  .window { width: 1120px; height: 760px; margin: 0 auto; background: var(--canvas); border: 1px solid #cfcfcf; border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.18); overflow: hidden; display: flex; flex-direction: column; }
+  .titlebar { height: 36px; background: #f7f7f7; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 12px; gap: 8px; }
+  .app-mark { width: 16px; height: 16px; border-radius: 4px; background: var(--accent); display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 700; }
+  .titlebar .name { font-size: 12px; color: #333; }
+  .titlebar .drag { flex: 1; }
+  .window-controls { display: flex; gap: 18px; color: #444; font-size: 12px; }
+  .content { padding: 22px 30px 16px; display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  h1 { margin: 0; font-size: 25px; line-height: 31px; font-weight: 600; letter-spacing: -.2px; }
+  .subtitle { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  .head-actions { display: flex; gap: 8px; align-items: center; }
+  .btn { height: 32px; padding: 0 12px; border-radius: 5px; border: 1px solid #d0d0d0; background: #fff; color: var(--ink); font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .btn svg { width: 14px; height: 14px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 0 18px; }
+  .warn { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--warn-soft); border: 1px solid #e7cf8b; border-radius: 6px; color: #5d4300; font-size: 13px; }
+  .warn svg { width: 16px; height: 16px; flex: none; }
+  .warn .link { margin-left: auto; color: #5d4300; font-weight: 600; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .metric { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .metric .label { color: var(--muted); font-size: 12px; }
+  .metric .value { font-size: 24px; font-weight: 600; line-height: 32px; margin-top: 2px; }
+  .metric .value small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .metric .note { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .workspace { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(0,0,0,.04); display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .tab { padding: 11px 12px 10px; color: var(--muted); font-size: 13px; border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #ededed; }
+  .search { flex: 1; height: 32px; border: 1px solid #cfcfcf; border-radius: 5px; background: #fff; display: flex; align-items: center; padding: 0 10px; gap: 7px; color: #777; font-size: 13px; }
+  .search svg { width: 14px; height: 14px; }
+  .select { height: 32px; border: 1px solid #cfcfcf; border-radius: 5px; background: #fff; padding: 0 8px; font: inherit; font-size: 12px; color: #333; }
+  .grid-wrap { display: grid; grid-template-columns: 1.35fr .95fr; flex: 1; min-height: 0; }
+  .grid { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+  thead th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); background: #fafafa; position: sticky; top: 0; }
+  thead th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  tbody tr { cursor: default; }
+  tbody tr.selected { background: var(--accent-soft); }
+  tbody tr.selected td { color: #0b3f66; }
+  .group-id { font-weight: 600; color: var(--accent); }
+  .detail { padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; }
+  .detail-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .detail-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+  .detail-head span { color: var(--muted); font-size: 12px; }
+  .detail-list { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex: 1; }
+  .detail-row { padding: 9px 10px; border-bottom: 1px solid #f0f0f0; }
+  .detail-row:last-child { border-bottom: 0; }
+  .detail-path { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .detail-meta { color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .detail-actions { display: flex; gap: 8px; padding-top: 10px; }
+  .status-line { padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; display: flex; gap: 12px; }
+  .status-line .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<div class="window" data-variant="concept-a-results">
+  <div class="titlebar">
+    <div class="app-mark">D</div>
+    <div class="name">DupliView</div>
+    <div class="drag"></div>
+    <div class="window-controls"><span>—</span><span>□</span><span>×</span></div>
+  </div>
+  <div class="content">
+    <div class="page-head">
+      <div>
+        <h1>Scan complete</h1>
+        <p class="subtitle">3 locations • 12,480 files compared • 4 min 18 s</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn">Show coverage</button>
+        <button class="btn">Open report folder</button>
+        <button class="btn primary">Open CSV</button>
+      </div>
+    </div>
+
+    <div class="warn">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l7 13H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7v4M10 13.4v.4" stroke="currentColor" stroke-width="1.5"/></svg>
+      Some locations could not be fully read. The report may not include every duplicate.
+      <span class="link">View coverage</span>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="label">Duplicate groups</div>
+        <div class="value">58</div>
+        <div class="note">Sets of files with identical contents</div>
+      </div>
+      <div class="metric">
+        <div class="label">Extra paths</div>
+        <div class="value">142</div>
+        <div class="note">Matching paths beyond the first in each group</div>
+      </div>
+      <div class="metric">
+        <div class="label">Logical extra-copy size</div>
+        <div class="value">2.84 <small>GB</small></div>
+        <div class="note">Path-based estimate, not guaranteed recoverable space</div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="tabs">
+        <div class="tab active">Duplicate groups</div>
+        <div class="tab">By location</div>
+        <div class="tab">Coverage</div>
+      </div>
+      <div class="toolbar">
+        <div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 12l4 4" stroke="currentColor" stroke-width="1.5"/></svg>Search file names, paths, or drives</div>
+        <select class="select"><option>All drives</option><option>D:</option><option>E:</option></select>
+        <select class="select"><option>Largest extra size</option><option>Most copies</option><option>File name</option></select>
+      </div>
+      <div class="grid-wrap">
+        <div class="grid">
+          <table>
+            <thead><tr><th style="width:58px">Group</th><th>File name</th><th class="num" style="width:70px">Size</th><th class="num" style="width:56px">Copies</th><th class="num" style="width:82px">Extra size</th></tr></thead>
+            <tbody>
+              <tr><td class="group-id">G001</td><td>Project_Plan.docx</td><td class="num">420 MB</td><td class="num">3</td><td class="num">840 MB</td></tr>
+              <tr class="selected"><td class="group-id">G002</td><td>Budget.xlsx</td><td class="num">615 MB</td><td class="num">2</td><td class="num">615 MB</td></tr>
+              <tr><td class="group-id">G003</td><td>Contact_List.txt</td><td class="num">12 KB</td><td class="num">4</td><td class="num">36 KB</td></tr>
+              <tr><td class="group-id">G004</td><td>Staff_Handbook.pdf</td><td class="num">88 MB</td><td class="num">2</td><td class="num">88 MB</td></tr>
+              <tr><td class="group-id">G005</td><td>Event_Photos.zip</td><td class="num">1.2 GB</td><td class="num">2</td><td class="num">1.2 GB</td></tr>
+              <tr><td class="group-id">G006</td><td>Grant_Report.xlsx</td><td class="num">45 MB</td><td class="num">2</td><td class="num">45 MB</td></tr>
+              <tr><td class="group-id">G007</td><td>Board_Minutes.docx</td><td class="num">3 MB</td><td class="num">3</td><td class="num">6 MB</td></tr>
+              <tr><td class="group-id">G008</td><td>Logo_Vector.ai</td><td class="num">9 MB</td><td class="num">2</td><td class="num">9 MB</td></tr>
+              <tr><td class="group-id">G009</td><td>Training_Deck.pptx</td><td class="num">120 MB</td><td class="num">2</td><td class="num">120 MB</td></tr>
+              <tr><td class="group-id">G010</td><td>Contacts.csv</td><td class="num">2 MB</td><td class="num">2</td><td class="num">2 MB</td></tr>
+              <tr><td class="group-id">G011</td><td>Invoice_2024.pdf</td><td class="num">1 MB</td><td class="num">2</td><td class="num">1 MB</td></tr>
+              <tr><td class="group-id">G012</td><td>Map_Site.png</td><td class="num">34 MB</td><td class="num">2</td><td class="num">34 MB</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="detail">
+          <div class="detail-head"><h2>G002 • Budget.xlsx</h2><span>2 copies • 615 MB each</span></div>
+          <div class="detail-list">
+            <div class="detail-row"><div class="detail-path">D:\Shared\Finance\Budget.xlsx</div><div class="detail-meta">615 MB • Modified 12 Mar 2026, 14:20</div></div>
+            <div class="detail-row"><div class="detail-path">E:\FormerStaff\J.\Budget.xlsx</div><div class="detail-meta">615 MB • Modified 2 Feb 2026, 09:11</div></div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn">Copy path</button>
+            <button class="btn">Copy group</button>
+            <button class="btn">Show in Explorer</button>
+          </div>
+          <div style="margin-top:10px;color:var(--muted);font-size:11px;line-height:17px">Identical contents do not prove which copy to keep. Review with the file owner.</div>
+        </div>
+      </div>
+      <div class="status-line"><span>Showing 12 of 58 groups</span><span>Filtered size: 2.84 GB</span><div class="spacer"></div><span>Report: Duplicate_Report_D_2026-12-12_14-32-01.csv</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
