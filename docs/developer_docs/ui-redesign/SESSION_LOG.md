@@ -114,4 +114,5 @@ Five independent reviews were complete and synthesized into `MODERNIZATION_PLAN.
 
 **Commits and push**
 
-- Pending. This entry will be updated with the commit identifiers after the branch is pushed.
+- `2644277 feat(ui): add trust and accessibility pass`
+- Pushed to `origin/ui-ux-redesign`. PR #6 remains a draft. Not merged and not released.
